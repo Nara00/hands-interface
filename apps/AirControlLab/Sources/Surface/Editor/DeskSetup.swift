@@ -8,13 +8,15 @@ import simd
 /// only after both the physical target and its behaviour have been chosen.
 @MainActor @Observable final class DeskSetup {
     enum Page: Equatable {
-        case home, objects, corners, areaAction, gesture, motion, tap, numbers, record, finish
+        case home, objects, corners, areaAction, gesture, motion, windowApp, tap, numbers, record, finish
         case pick, edit, reposition, confirmRemoval
     }
     enum Choice: String {
         case area = "Add area", object = "Objects", finish = "Finish"
         case turn = "Turn", move = "Slide", tap = "Tap", next = "Next object", back = "Back"
         case apps = "Switch apps", windows = "App windows", numbers = "⌘ + number", keys = "Shortcut"
+        /// Whose windows an object steps through: the app in front, or one app the object is bound to.
+        case front = "Front app", chrome = "Chrome", iterm = "iTerm", cursor = "Cursor"
         case play = "Play / Pause", desktop = "Desktop", volume = "Volume", mute = "Mute", trackpad = "Trackpad"
         case undo = "Undo last", preview = "Preview", start = "Go live", cancel = "Cancel"
         case three = "⌘1 – 3", five = "⌘1 – 5", nine = "⌘1 – 9"
@@ -36,7 +38,8 @@ import simd
             case .next: "forward.end"
             case .back, .cancel: "chevron.left"
             case .apps: "square.stack.3d.up"
-            case .windows: "macwindow.on.rectangle"
+            case .windows, .front: "macwindow.on.rectangle"
+            case .chrome, .iterm, .cursor: "macwindow"
             case .numbers, .three, .five, .nine: "number"
             case .keys: "keyboard"
             case .play: "playpause.fill"
@@ -50,6 +53,11 @@ import simd
             }
         }
     }
+
+    /// The apps an object can be bound to, by bundle identifier: one object per app, each a dial for that
+    /// app's windows. A fixed short list because the choices are tiles touched on the desk (six at most).
+    static let dialApps: [Choice: String] = [.chrome: "com.google.Chrome", .iterm: "com.googlecode.iterm2",
+                                             .cursor: "com.todesktop.230313mzl4w4u92"]
 
     private(set) var page = Page.home
     private(set) var selected: Int?
@@ -77,6 +85,7 @@ import simd
         case .areaAction: return [.play, .volume, .trackpad, .desktop, .keys, .back]
         case .gesture: return [.turn, .move, .tap, .next, .back] + (boundID == nil ? [] : [.remove])
         case .motion: return [.apps, .windows, .numbers, .keys, .volume, .back]
+        case .windowApp: return [.front, .chrome, .iterm, .cursor, .back]
         case .tap: return [.play, .mute, .desktop, .keys, .back]
         case .numbers: return [.three, .five, .nine, .back]
         case .record: return [.cancel]
@@ -99,6 +108,7 @@ import simd
         case .areaAction: "What should this area do?"
         case .gesture: "How will you use this object?"
         case .motion: trigger == .turn ? "What should turning do?" : "What should sliding do?"
+        case .windowApp: "Whose windows?"
         case .tap: "What should a tap do?"
         case .numbers: "Choose the shortcut range"
         case .record: trigger == .turn || trigger == .move ? (forward == nil ? "Press the forward shortcut" : "Press the back shortcut") : "Press your shortcut"
@@ -119,7 +129,11 @@ import simd
         case .gesture:
             if selectedObject(model)?.angle == nil { return "Rotation is unclear. Slide or tap this object, or try a longer card." }
             return "Turn clockwise to advance, slide horizontally or tap the object like a button."
-        case .motion: return (trigger == .turn ? "Turn 25° per step. " : "Slide 4 cm per step. ") + "App windows uses ⌘` and ⇧⌘`. Shortcut records both directions."
+        case .motion: return (trigger == .turn ? "Turn 25° per step. " : "Slide 4 cm per step. ") + "App windows goes through one app's windows. Shortcut records both directions."
+        case .windowApp:
+            // The key is this Mac's own: it moves with the keyboard layout.
+            return "Front app: the windows of whatever app is in front (\(EditorKeys.nextWindow().title) and \(EditorKeys.nextWindow(back: true).title)). "
+                + "An app's name binds this object to it: the first step brings that app forward, the next ones go through its windows."
         case .tap: return "Tap once and lift your finger. Use Shortcut to record a keyboard combination."
         case .numbers: return "Starts at ⌘1. Each step picks the next or previous number and wraps at the ends."
         case .record: return "Press the keys on your Mac. Esc cancels recording."
@@ -292,6 +306,7 @@ import simd
         case .back, .cancel:
             switch page {
             case .motion, .tap: go(.gesture)
+            case .windowApp: go(.motion)
             case .confirmRemoval: go(region == nil ? .gesture : .edit)
             case .numbers: go(.motion)
             case .record: go(shape != nil ? .areaAction : trigger == .tap(count: 1, fingers: 1) ? .tap : .motion)
@@ -300,7 +315,10 @@ import simd
         case .turn, .move, .tap:
             trigger = choice == .turn ? .turn : choice == .move ? .move : .tap(count: 1, fingers: 1)
             go(choice == .tap ? .tap : .motion)
-        case .apps, .windows: steps(choice == .apps ? .apps : .windows, model)
+        case .apps: steps(.apps, model)
+        case .windows: go(.windowApp)
+        case .front: steps(.windows, model)
+        case .chrome, .iterm, .cursor: steps(.windows, model, app: Self.dialApps[choice], name: choice.rawValue)
         case .numbers:
             go(.numbers)
         case .three, .five, .nine: steps(.numbers(count: choice == .three ? 3 : choice == .five ? 5 : 9), model)
@@ -338,12 +356,15 @@ import simd
         }
     }
 
-    private func steps(_ output: ObjectSteps.Output, _ model: SurfaceModel) {
-        apply(model, drive: .objectSteps(ObjectSteps(output, trigger: trigger)))
+    private func steps(_ output: ObjectSteps.Output, _ model: SurfaceModel, app: String? = nil, name: String = "") {
+        apply(model, drive: .objectSteps(ObjectSteps(output, trigger: trigger)), app: app, appName: name)
     }
 
+    /// `app`: the object is bound to that app (bundle identifier). Two rules on the same gesture do it, with
+    /// what the mapping engine already has: the steps count only while the app is in front, and with any
+    /// other app in front the gesture's start brings it forward.
     private func apply(_ model: SurfaceModel, action: Action = .none, drive: Drive? = nil,
-                       quick: QuickArea? = nil, kind: Region.Kind = .button) {
+                       quick: QuickArea? = nil, kind: Region.Kind = .button, app: String? = nil, appName: String = "") {
         guard !model.workspace.isLocked, model.setup === self else { return }
         let before = model.workspace
         var result: String
@@ -366,12 +387,19 @@ import simd
                 message = "Lift your hand or remove look-alike objects, then try again."
                 return
             }
-            let mapping = Mapping(target: id, trigger: trigger, action: action, drives: drive,
+            let mapping = Mapping(target: id, trigger: trigger, conditions: Condition(app: app), action: action, drives: drive,
                                   curve: EditorRules.defaultCurve(for: trigger))
-            let existing = model.workspace.mappings.firstIndex { $0.target == id && $0.trigger == trigger && $0.conditions == Condition() }
-            if let existing { model.workspace.mappings[existing] = mapping }
-            else { model.workspace.mappings.append(mapping) }
-            result = mapping.title
+            if let app {
+                // This gesture now belongs to the app: whatever it did before goes, in front of any app.
+                model.workspace.mappings.removeAll { $0.target == id && $0.trigger == trigger }
+                model.workspace.mappings += [mapping, Mapping(target: id, trigger: trigger, action: .launch(bundleID: app))]
+                result = appName + " windows"
+            } else {
+                let existing = model.workspace.mappings.firstIndex { $0.target == id && $0.trigger == trigger && $0.conditions == Condition() }
+                if let existing { model.workspace.mappings[existing] = mapping }
+                else { model.workspace.mappings.append(mapping) }
+                result = mapping.title
+            }
         }
         history.append(before)
         go(.home, "Added · " + result)
@@ -459,10 +487,34 @@ extension DeskSetup {
         check("objectOffered", setup.page == .gesture)
         choose(.turn)
         choose(.windows)
+        choose(.front)
         check("assignedWindowDial", desk.workspace.things.count == 1 &&
               desk.workspace.mappings.last?.drives == .objectSteps(ObjectSteps(.windows, trigger: .turn)))
         card.identity = desk.workspace.things.first?.id
         objects = [card]
+        // One object per app: bound to Chrome, a turn with another app in front brings Chrome forward and
+        // nothing else; with Chrome in front it steps through its windows. Then back to the front app's.
+        do {
+            let unbound = desk.workspace
+            choose(.object)
+            choose(.turn)
+            choose(.windows)
+            choose(.chrome)
+            let chrome = Self.dialApps[.chrome] ?? ""
+            let id = card.identity ?? ""
+            func turned(front: String) -> [MappingEngine.Command] {
+                var engine = MappingEngine()
+                let events = [InteractionEvent(target: id, trigger: .turn, phase: .began, time: 1),
+                              InteractionEvent(target: id, trigger: .turn, value: SIMD2(-0.6, 0), phase: .changed, time: 1)]
+                return engine.step(time: 1, events: events, workspace: desk.workspace, context: Context(frontApp: front))
+            }
+            let away = turned(front: "com.apple.finder"), there = turned(front: chrome)
+            let broughtForward = away.count == 1 && { if case .perform(.launch(bundleID: chrome), _, _)? = away.first { return true }; return false }()
+            let stepped = there.count == 1 && { if case .drive(.objectSteps(let s), let change, _, _, _)? = there.first { return s.output == .windows && change.x == 1 }; return false }()
+            check("objectBoundToOneApp", desk.workspace.mappings.filter { $0.target == id && $0.trigger == .turn }.count == 2
+                  && broughtForward && stepped && setup.message == "Added · Chrome windows")
+            desk.workspace = unbound
+        }
         choose(.object)
         choose(.move)
         choose(.numbers)
