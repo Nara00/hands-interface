@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HI · Hands Interface</title>
+<meta name="claude:search" content="A short full-screen title animation that introduces the name HI, for Hands Interface. White letters on black: UI and User Interface turn into HI and Hands Interface, and it ends on a waving hand. Click or press Space to replay; F for full screen. A keynote-style name reveal.">
+<!--
+  Title animation that introduces the product name for the pitch.
+  Story: "UI · User Interface" -> a hand swaps the U for an H -> "Hands Interface" -> HI -> a waving hand.
+  Click or Space: replay. F: full screen. It holds on the last frame.
+  Everything is inline; no network. The emoji are plain characters, so the Mac draws them with its own font.
+  ?t=<ms> freezes the frame at that time (used to render a video frame by frame).
+-->
+<style>
+  :root {
+    --ink: #f5f5f7;
+    --muted: #86868b;
+    --dim: #3a3a3c;
+    --mark: min(30vw, 44vh);   /* size of the big letters */
+    --sub: min(3.4vw, 5vh);    /* size of the subtitle */
+  }
+  html, body {
+    margin: 0; height: 100%;
+    background: #000; color: var(--ink);
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none; -webkit-user-select: none;
+  }
+  body.idle { cursor: none; }
+  #stage {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-weight: 400; }
+
+  /* The big word. Line-height 1 so the subtitle sits close underneath. */
+  #mark {
+    display: flex; align-items: baseline;
+    font-size: var(--mark); font-weight: 600; letter-spacing: -0.02em; line-height: 1;
+  }
+  #mark > span { display: inline-block; }
+  /* U and H share one slot; H waits on top of it, invisible. */
+  #slot { position: relative; }
+  #U, #H { display: inline-block; }
+  #H { position: absolute; left: 50%; top: 0; transform: translateX(-50%); opacity: 0; }
+  #U, #I { opacity: 0; }
+  /* The hand that swaps the letters waits off to the left of the slot, at mid-height. */
+  #pointer {
+    position: absolute; right: 100%; top: 50%;
+    font-size: 0.32em; line-height: 1; margin-top: -0.5em; margin-right: 0.04em;
+    opacity: 0;
+  }
+  /* The final waving hand: its slot opens from zero width so "HI" glides left to make room. */
+  #waveSlot { width: 0; overflow: visible; position: relative; }
+  #wave {
+    position: absolute; left: 0.16em; bottom: 0.02em;
+    font-size: 0.6em; line-height: 1;
+    transform-origin: 72% 82%;  /* roughly the wrist */
+    opacity: 0;
+  }
+
+  #sub {
+    margin-top: calc(var(--mark) * 0.12);
+    font-size: var(--sub); font-weight: 500; letter-spacing: -0.005em;
+    color: var(--muted); white-space: nowrap;
+    opacity: 0;
+  }
+  #word { display: inline-block; position: relative; vertical-align: bottom; }
+  #word > span { position: absolute; left: 0; bottom: 0; white-space: nowrap; }
+  #sub .ch { display: inline-block; }
+  #hands .ch { opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="mark" aria-label="HI">
+    <span id="slot"><span id="U">U</span><span id="H">H</span><span id="pointer" class="emoji">👉</span></span><span id="I">I</span><span id="waveSlot"><span id="wave" class="emoji">👋</span></span>
+  </div>
+  <div id="sub"><span id="word"><span id="user"></span><span id="hands"></span></span>&nbsp;<span id="iface"></span></div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const split = (el, text) => {
+    el.textContent = '';
+    return [...text].map((c) => {
+      const s = document.createElement('span');
+      s.className = 'ch'; s.textContent = c; el.appendChild(s); return s;
+    });
+  };
+  const userCh = split($('user'), 'User');
+  const handsCh = split($('hands'), 'Hands');
+  const ifaceCh = split($('iface'), 'Interface');
+
+  // Easing curves in the spirit of Apple's motion: slow, decelerating, never bouncy.
+  const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';      // arrives and settles
+  const INOUT = 'cubic-bezier(0.65, 0, 0.35, 1)';   // glides
+  const IN = 'cubic-bezier(0.55, 0, 0.75, 0.25)';   // leaves under gravity
+  const SOFT = 'cubic-bezier(0.25, 0.1, 0.25, 1)';  // fades
+
+  // The first animation on an element fills backwards so it holds its start state from t = 0;
+  // later ones only fill forwards, or their start state would hide the earlier animation.
+  const anim = (el, frames, delay, duration, easing, first = false) =>
+    el.animate(frames, { delay, duration, easing, fill: first ? 'both' : 'forwards' });
+
+  let all = [];
+  const add = (...a) => all.push(...a);
+
+  function build() {
+    all.forEach((a) => a.cancel());
+    all = [];
+
+    // Width of the word slot in the subtitle, in pixels, so "Interface" slides as the word changes.
+    const wUser = $('user').getBoundingClientRect().width;
+    const wHands = $('hands').getBoundingClientRect().width;
+    const lineH = $('iface').getBoundingClientRect().height;
+    $('word').style.height = lineH + 'px';
+
+    // 1. "UI" and "User Interface" appear out of a soft blur.
+    const blurIn = [
+      { opacity: 0, filter: 'blur(18px)', transform: 'scale(1.06)' },
+      { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' },
+    ];
+    add(anim($('U'), blurIn, 500, 1600, OUT, true));
+    add(anim($('I'), blurIn, 500, 1600, OUT, true));
+    add(anim($('sub'), [
+      { opacity: 0, transform: 'translateY(0.6em)', filter: 'blur(6px)' },
+      { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' },
+    ], 1400, 1300, OUT, true));
+    add(anim($('word'), [{ width: wUser + 'px' }, { width: wUser + 'px' }], 0, 1, 'linear', true));
+
+    // 2. A hand glides in from the left and taps the U.
+    add(anim($('pointer'), [
+      { opacity: 0, transform: 'translateX(-55vw)' },
+      { opacity: 1, transform: 'translateX(-0.25em)' },
+    ], 2900, 1300, OUT, true));
+    add(anim($('pointer'), [
+      { opacity: 1, transform: 'translateX(-0.25em)' },
+      { opacity: 1, transform: 'translateX(0.42em)', offset: 0.45 },
+      { opacity: 1, transform: 'translateX(0.1em)' },
+    ], 4200, 380, INOUT));
+    // ...and leaves the way it came.
+    add(anim($('pointer'), [
+      { opacity: 1, transform: 'translateX(0.1em)' },
+      { opacity: 0, transform: 'translateX(-40vw)' },
+    ], 4750, 1000, IN));
+
+    // 3. The U tips over and drops away.
+    add(anim($('U'), [
+      { opacity: 1, filter: 'blur(0px)', transform: 'translate(0, 0) rotate(0deg)' },
+      { opacity: 0, filter: 'blur(10px)', transform: 'translate(0.08em, 0.55em) rotate(14deg)' },
+    ], 4370, 850, IN));
+
+    // 4. The H comes down into its place.
+    add(anim($('H'), [
+      { opacity: 0, filter: 'blur(14px)', transform: 'translate(-50%, -0.45em)' },
+      { opacity: 1, filter: 'blur(0px)', transform: 'translate(-50%, 0)' },
+    ], 4900, 1200, OUT, true));
+
+    // 5. The subtitle rewrites itself: "User" erases right to left, "Hands" writes in.
+    userCh.slice().reverse().forEach((c, i) => add(anim(c, [
+      { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' },
+      { opacity: 0, filter: 'blur(4px)', transform: 'translateY(-0.15em)' },
+    ], 5700 + i * 75, 380, SOFT, true)));
+    add(anim($('word'), [{ width: wUser + 'px' }, { width: wHands + 'px' }], 6000, 650, INOUT));
+    handsCh.forEach((c, i) => add(anim(c, [
+      { opacity: 0, filter: 'blur(4px)', transform: 'translateY(0.15em)' },
+      { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' },
+    ], 6250 + i * 85, 520, OUT, true)));
+
+    // 6. The initials light up: H-ands I-nterface. Everything else fades back.
+    const initials = [handsCh[0], ifaceCh[0]];
+    const rest = [...handsCh.slice(1), ...ifaceCh.slice(1)];
+    initials.forEach((c) => add(anim(c, [{ color: '#86868b' }, { color: '#f5f5f7' }], 7400, 800, SOFT)));
+    rest.forEach((c) => add(anim(c, [{ color: '#86868b' }, { color: '#3a3a3c' }], 7400, 800, SOFT)));
+
+    // 7. The subtitle leaves; "HI" stands alone and reads as a greeting.
+    add(anim($('sub'), [
+      { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' },
+      { opacity: 0, filter: 'blur(6px)', transform: 'translateY(0.3em)' },
+    ], 8700, 1000, SOFT));
+
+    // 8. "HI" glides left to make room, and the hand waves hello.
+    add(anim($('waveSlot'), [{ width: '0em' }, { width: '0.8em' }], 9500, 1200, INOUT, true));
+    add(anim($('wave'), [
+      { opacity: 0, filter: 'blur(12px)', transform: 'scale(0.6) translateY(0.15em)' },
+      { opacity: 1, filter: 'blur(0px)', transform: 'scale(1) translateY(0)' },
+    ], 9900, 900, OUT, true));
+    add(anim($('wave'), [
+      { transform: 'rotate(0deg)' },
+      { transform: 'rotate(16deg)' },
+      { transform: 'rotate(-8deg)' },
+      { transform: 'rotate(16deg)' },
+      { transform: 'rotate(-6deg)' },
+      { transform: 'rotate(10deg)' },
+      { transform: 'rotate(0deg)' },
+    ], 10600, 1900, INOUT));
+  }
+
+  // Seek to a frozen moment, in milliseconds (for rendering a video frame by frame).
+  window.__seek = (t) => { all.forEach((a) => { a.pause(); a.currentTime = t; }); };
+  window.__duration = 12800;
+
+  const t = new URLSearchParams(location.search).get('t');
+  const start = () => {
+    build();
+    if (t !== null) window.__seek(Number(t));
+  };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
+
+  // Click or Space replays; F toggles full screen.
+  addEventListener('click', build);
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); build(); }
+    else if (e.key === 'f' || e.key === 'F') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  });
+  // Re-measure the subtitle if the window is resized, then replay.
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(build, 250); });
+
+  // Hide the pointer while presenting.
+  let idle;
+  addEventListener('mousemove', () => {
+    document.body.classList.remove('idle');
+    clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 1500);
+  });
+})();
+</script>
+</body>
+</html>
