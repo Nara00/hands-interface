@@ -93,18 +93,19 @@ struct EditorDesk: View {
 
     private var locked: Bool { model.workspace.isLocked }
 
-    /// Named controls get first pick of space when painting and selecting objects.
+    /// Named controls get first pick of space when painting and selecting objects. A thing without a name is
+    /// drawn (and can be clicked) when it could be a control; the clutter around it only when asked for.
     static func visibleObjects(_ objects: [SurfaceObject], things: [Thing], showUnrecognised: Bool) -> [SurfaceObject] {
         var named: [SurfaceObject] = [], unknown: [SurfaceObject] = []
         for o in objects where o.outline.count >= 2 {
             if let id = o.identity, things.contains(where: { $0.id == id }) { named.append(o) }
-            else if showUnrecognised && o.isSettled && !o.isCovered { unknown.append(o) }
+            else if o.isSettled && !o.isCovered && (showUnrecognised || ObjectSight.isCandidate(o)) { unknown.append(o) }
         }
         return named + unknown
     }
 
     private var visibleObjects: [SurfaceObject] {
-        Self.visibleObjects(model.mapObjects, things: model.workspace.things, showUnrecognised: showUnrecognised || model.setup != nil)
+        Self.visibleObjects(model.mapObjects, things: model.workspace.things, showUnrecognised: showUnrecognised)
     }
 
     private var editingArea: Bool { adjusting && !locked && model.deskPhoto.coverage != nil }

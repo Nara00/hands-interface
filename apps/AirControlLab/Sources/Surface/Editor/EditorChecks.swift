@@ -49,8 +49,8 @@ enum EditorChecks {
             check("objectsSeenInWords", lines.map(\.state) == ["seen, 35°", "under a hand", "seen, no direction: a turn cannot be read", "not seen"]
                   && lines.map(\.ok) == [true, true, false, false]
                   && alike == [ObjectSight.Line(name: "Cup 1", state: "one of 2 look-alikes: cannot tell which", ok: false)]
-                  && ObjectSight.strangers(objects: seen) == "1 thing without a name, 1 still being looked at"
-                  && ObjectSight.strangers(objects: [twin, other]) == nil, lines.map(\.state))
+                  && ObjectSight.strangers(objects: seen) == "1 thing you can add, 1 still being looked at"
+                  && ObjectSight.strangers(objects: [twin, other]) == "2 things you can add", lines.map(\.state))
         }
 
         // Activity in plain words: "shown only" is spelt out, anything else is left alone, and the empty bar
@@ -152,7 +152,16 @@ enum EditorChecks {
             EditorDesk.visibleObjects([unknown, moving, covered, named], things: [Thing(id: "card", name: "Card")],
                                       showUnrecognised: show).map(\.id)
         }
-        check("onlySettledUnknownsWhenAsked", visible(false) == [4] && visible(true) == [4, 1])
+        // A thing the size of a control is outlined without asking; clutter (here 3 cm and 30 cm across) only when asked.
+        func sized(_ id: Int, _ metres: Double) -> SurfaceObject {
+            SurfaceObject(id: id, outline: [.zero, SIMD2(metres, 0), SIMD2(metres, 0.01), SIMD2(0, 0.01)], centre: .zero)
+        }
+        let scene = [sized(7, 0.03), sized(8, 0.10), sized(9, 0.30)]
+        func outlined(_ show: Bool) -> [Int] { EditorDesk.visibleObjects(scene, things: [], showUnrecognised: show).map(\.id) }
+        // (the unknown card is 7 cm across: a control's size, so it is outlined without being asked for)
+        check("onlySettledUnknowns", visible(false) == [4, 1] && visible(true) == [4, 1])
+        check("clutterIsNotOfferedAsAControl", outlined(false) == [8] && outlined(true) == [7, 8, 9]
+              && ObjectSight.strangers(objects: scene) == "1 thing you can add, 2 other things", outlined(false))
 
         var labels = EditorDeskLabels(bounds: CGRect(x: 0, y: 0, width: 200, height: 160))
         let point = CGPoint(x: 10, y: 10), pill = CGSize(width: 112, height: 38)
