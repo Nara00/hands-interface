@@ -1,0 +1,74 @@
+/* An Apple-style deck: the product is built on ARKit, Core ML, the Neural Engine and the LiDAR sensor,
+   so it speaks Apple's visual language. Inter stands in for SF Pro (not a web font). */
+:root{
+  --bg:#F5F5F7;        /* Apple's light grey page */
+  --tile:#FBFBFD;      /* tile on light */
+  --ink:#1D1D1F;       /* Apple's near-black text and dark slides */
+  --tile-dark:#2C2C2E; /* tile on dark */
+  --grey:#6E6E73;      /* secondary text on light */
+  --grey-dark:#A1A1A6; /* secondary text on dark */
+  --blue:#0071E3;      /* Apple blue, on light */
+  --blue-dark:#2997FF; /* Apple blue, on dark */
+}
+section{padding:128px;font-family:'Inter',-apple-system,Arial,sans-serif;color:var(--grey);background:var(--bg);box-sizing:border-box;}
+section h1,section h2,section h3{font-family:'Inter',-apple-system,Arial,sans-serif;color:var(--ink);margin:0;font-weight:700;}
+section h1{font-size:120px;line-height:1.02;letter-spacing:-0.045em;}
+section h2{font-size:72px;line-height:1.05;letter-spacing:-0.035em;}
+section h3{font-size:32px;line-height:1.2;letter-spacing:-0.015em;font-weight:650;}
+section p{font-size:32px;line-height:1.35;margin:0;letter-spacing:-0.01em;}
+.light{background:var(--bg);}
+.dark{background:var(--ink);color:var(--grey-dark);}
+.dark h1,.dark h2,.dark h3{color:#F5F5F7;}
+.eyebrow{font-size:32px;font-weight:600;color:var(--blue);}
+.dark .eyebrow{color:var(--blue-dark);}
+.center{text-align:center;}
+
+/* Apple's continuous corner: a squircle where the renderer knows corner-shape, a plain round corner elsewhere */
+.tile{background:var(--tile);border-radius:44px;corner-shape:squircle;padding:48px;display:flex;flex-direction:column;gap:16px;}
+.dark .tile{background:var(--tile-dark);}
+
+/* cover */
+.cover{display:flex;flex-direction:column;align-items:center;text-align:center;padding:112px 128px 0;}
+.cover .lede{font-size:40px;line-height:1.3;color:var(--grey);margin-top:28px;width:1200px;}
+.cover svg{margin-top:24px;}
+@keyframes land{from{transform:translateY(-36px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes ripple{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+.hand{animation:land .7s cubic-bezier(.2,.7,.2,1) .2s both;}
+.ring{animation:ripple .5s ease-out .85s both;transform-origin:center;transform-box:fill-box;}
+
+/* use case */
+.row3{display:flex;gap:32px;margin-top:64px;}
+.row3 .tile{flex:1;}
+.icon{width:120px;height:120px;}
+.tile .n{font-size:28px;font-weight:600;color:var(--blue);}
+.dark .tile .n{color:var(--blue-dark);}
+.footnote{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:var(--grey);}
+.dark .footnote{color:var(--grey-dark);}
+
+/* how */
+.pipe{display:flex;align-items:center;gap:20px;margin-top:64px;}
+.pipe .tile{flex:1;align-self:stretch;}
+.pipe .tile.wire{flex:0 0 400px;}
+.tile .big{font-size:48px;line-height:1.08;font-weight:700;letter-spacing:-0.03em;color:#F5F5F7;}
+.tile .sub{font-size:26px;line-height:1.4;color:var(--grey-dark);}
+.chev{flex:0 0 40px;font-size:56px;font-weight:300;color:var(--grey-dark);text-align:center;}
+
+/* millimetres */
+.mm{display:flex;gap:32px;margin-top:56px;}
+.mm .tile.fig{flex:0 0 1060px;padding:24px 40px;}
+.mm .side{flex:1;display:flex;flex-direction:column;gap:32px;}
+.mm .side .tile{flex:1;}
+.mm .side p{font-size:28px;}
+
+/* measured: a bento grid */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px;}
+.bento .tile{padding:40px 44px;gap:10px;}
+.bento .num{font-size:96px;font-weight:700;letter-spacing:-0.05em;line-height:1;color:var(--ink);}
+.bento .num.blue{color:var(--blue);}
+.bento .what{font-size:26px;line-height:1.35;color:var(--grey);}
+
+/* close */
+.closer{display:flex;flex-direction:column;align-items:center;text-align:center;}
+.closer h1{margin-top:20px;}
+.closer .row3{width:100%;text-align:left;margin-top:88px;}
+.closer .row3 p{font-size:26px;color:var(--grey-dark);}
