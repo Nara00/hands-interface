@@ -387,12 +387,13 @@ import simd
                 message = "Lift your hand or remove look-alike objects, then try again."
                 return
             }
-            let mapping = Mapping(target: id, trigger: trigger, conditions: Condition(app: app), action: action, drives: drive,
+            let mapping = Mapping(target: id, trigger: trigger, action: action, drives: drive,
                                   curve: EditorRules.defaultCurve(for: trigger))
             if let app {
                 // This gesture now belongs to the app: whatever it did before goes, in front of any app.
                 model.workspace.mappings.removeAll { $0.target == id && $0.trigger == trigger }
-                model.workspace.mappings += [mapping, Mapping(target: id, trigger: trigger, action: .launch(bundleID: app))]
+                model.workspace.mappings.append(mapping)
+                model.editorBindWindows(mapping.id, to: app, appName: appName)
                 result = appName + " windows"
             } else {
                 let existing = model.workspace.mappings.firstIndex { $0.target == id && $0.trigger == trigger && $0.conditions == Condition() }
@@ -511,8 +512,16 @@ extension DeskSetup {
             let away = turned(front: "com.apple.finder"), there = turned(front: chrome)
             let broughtForward = away.count == 1 && { if case .perform(.launch(bundleID: chrome), _, _)? = away.first { return true }; return false }()
             let stepped = there.count == 1 && { if case .drive(.objectSteps(let s), let change, _, _, _)? = there.first { return s.output == .windows && change.x == 1 }; return false }()
-            check("objectBoundToOneApp", desk.workspace.mappings.filter { $0.target == id && $0.trigger == .turn }.count == 2
-                  && broughtForward && stepped && setup.message == "Added · Chrome windows")
+            // The same binding from the editor (a click): freed, the rule works in any app and its companion
+            // is gone; bound again to another app, there is one companion, for that app.
+            let rule = desk.workspace.mappings.first { $0.target == id && $0.drives != nil && $0.trigger == .turn }
+            let named = desk.workspace.things.first?.name == "Chrome" && rule.flatMap(desk.editorBoundApp) == chrome
+            desk.editorBindWindows(rule?.id ?? "", to: nil)
+            let freed = desk.workspace.mappings.filter { $0.target == id && $0.trigger == .turn }.map(\.conditions.app) == [nil]
+            desk.editorBindWindows(rule?.id ?? "", to: "com.googlecode.iterm2", appName: "iTerm")
+            let rebound = desk.workspace.mappings.filter { $0.target == id && $0.trigger == .turn }.map(\.action)
+                == [.none, .launch(bundleID: "com.googlecode.iterm2")] && desk.workspace.things.first?.name == "Chrome"
+            check("objectBoundToOneApp", broughtForward && stepped && setup.message == "Added · Chrome windows" && named && freed && rebound)
             desk.workspace = unbound
         }
         choose(.object)

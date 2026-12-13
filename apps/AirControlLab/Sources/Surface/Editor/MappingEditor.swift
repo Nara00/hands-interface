@@ -216,6 +216,20 @@ struct EditorMappingCard: View {
             }
             if EditorRules.isContinuous(m.trigger) {
                 EditorDriveEditor(mapping: m, tint: tint) { new in update { $0.drives = new.drives; $0.curve = new.curve } }
+                if case .objectSteps(let steps)? = m.drives, steps.output == .windows {
+                    // One object per app: the same binding as setup by touch, reached with a click.
+                    let bound = model.editorBoundApp(m)
+                    VStack(alignment: .leading, spacing: 8) {
+                        EditorSectionLabel("Whose windows")
+                        EditorAppPicker(bundleID: bound, none: "The app in front", tint: tint) { id in
+                            model.editorBindWindows(mappingID, to: id, appName: id.map(EditorApps.name))
+                        }
+                        .disabled(locked)
+                        Text(bound.map { "With another app in front, the first step brings \(EditorApps.name($0)) forward. After that each step is its next window." }
+                             ?? "Each step goes to the next window of whatever app is in front. Choose an app to make this a dial for that app only.")
+                            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     EditorSectionLabel("Action")

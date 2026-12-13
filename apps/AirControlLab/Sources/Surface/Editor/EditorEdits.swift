@@ -57,6 +57,38 @@ extension SurfaceModel {
         return DeskFootprint(lo: area.lo, hi: area.hi, visible: visible?.contains(area) == false ? visible?.vertices : nil)
     }
 
+    /// The app an "App windows" rule belongs to, by bundle identifier; nil: the windows of whatever app is in
+    /// front. Bound means two rules on the same gesture: this one counts steps only while the app is in front,
+    /// and a companion with no condition brings the app forward when another one is.
+    func editorBoundApp(_ m: Mapping) -> String? {
+        guard let app = m.conditions.app, case .objectSteps(let steps)? = m.drives, steps.output == .windows,
+              workspace.mappings.contains(where: { Self.bringsForward($0, for: m) && $0.action == .launch(bundleID: app) }) else { return nil }
+        return app
+    }
+
+    private static func bringsForward(_ other: Mapping, for m: Mapping) -> Bool {
+        guard other.id != m.id, other.target == m.target, other.trigger == m.trigger, other.drives == nil,
+              other.conditions == Condition(), case .launch = other.action else { return false }
+        return true
+    }
+
+    /// Binds an "App windows" rule to one app, or (nil) frees it again. An object still called "Object 3"
+    /// takes the app's name, so the map, the Objects line and Activity say "Chrome" instead of a number.
+    func editorBindWindows(_ mappingID: String, to app: String?, appName: String? = nil) {
+        guard !workspace.isLocked, let m = workspace.mappings.first(where: { $0.id == mappingID }),
+              case .objectSteps(let steps)? = m.drives, steps.output == .windows else { return }
+        workspace.mappings.removeAll { Self.bringsForward($0, for: m) }
+        guard let i = workspace.mappings.firstIndex(where: { $0.id == mappingID }) else { return }
+        workspace.mappings[i].conditions.app = app
+        guard let app else { return }
+        workspace.mappings.insert(Mapping(target: m.target, trigger: m.trigger, action: .launch(bundleID: app)), at: i + 1)
+        if let t = workspace.things.firstIndex(where: { $0.id == m.target }), let appName, !appName.isEmpty,
+           workspace.things[t].name.range(of: #"^Object \d+$"#, options: .regularExpression) != nil,
+           !workspace.things.contains(where: { $0.name == appName }) {
+            workspace.things[t].name = appName
+        }
+    }
+
     /// The areas the desk in view does not hold whole, by name: what the "outside what the phone sees" row
     /// lists and its button brings back.
     func editorOutOfView() -> [String] {
