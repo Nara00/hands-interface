@@ -1,0 +1,219 @@
+{
+  "deskArea" : {
+    "lo" : [-0.17, 0.11],
+    "hi" : [0.17, 0.44]
+  },
+  "isLocked" : true,
+  "mappings" : [
+    {
+      "action" : {
+        "media" : {
+          "_0" : "playPause"
+        }
+      },
+      "conditions" : {
+
+      },
+      "curve" : {
+        "deadZone" : 0,
+        "gain" : 1,
+        "step" : 0
+      },
+      "id" : "play-pause",
+      "isAuthorized" : false,
+      "target" : "play",
+      "trigger" : {
+        "tap" : {
+          "count" : 1,
+          "fingers" : 1
+        }
+      }
+    },
+    {
+      "action" : {
+        "system" : {
+          "_0" : "missionControl"
+        }
+      },
+      "conditions" : {
+
+      },
+      "curve" : {
+        "deadZone" : 0,
+        "gain" : 1,
+        "step" : 0
+      },
+      "id" : "mission-control",
+      "isAuthorized" : false,
+      "target" : "knock",
+      "trigger" : {
+        "knock" : {
+          "count" : 2
+        }
+      }
+    },
+    {
+      "action" : {
+        "none" : {
+
+        }
+      },
+      "conditions" : {
+
+      },
+      "curve" : {
+        "deadZone" : 0,
+        "gain" : 1,
+        "step" : 0
+      },
+      "drives" : {
+        "volume" : {
+
+        }
+      },
+      "id" : "set-volume",
+      "isAuthorized" : false,
+      "target" : "volume",
+      "trigger" : {
+        "slide" : {
+
+        }
+      }
+    },
+    {
+      "action" : {
+        "canvas" : {
+          "_0" : {
+            "pickColour" : {
+
+            }
+          }
+        }
+      },
+      "conditions" : {
+
+      },
+      "curve" : {
+        "deadZone" : 0,
+        "gain" : 1,
+        "step" : 0
+      },
+      "id" : "pick-colour",
+      "isAuthorized" : false,
+      "target" : "paper",
+      "trigger" : {
+        "tap" : {
+          "count" : 1,
+          "fingers" : 1
+        }
+      }
+    }
+  ],
+  "name" : "Stage",
+  "regions" : [
+    {
+      "id" : "play",
+      "isEnabled" : true,
+      "kind" : "button",
+      "name" : "Play/Pause",
+      "priority" : 0,
+      "shape" : {
+        "rect" : {
+          "angle" : 0,
+          "centre" : [
+            -0.1,
+            0.275
+          ],
+          "size" : [
+            0.1,
+            0.06
+          ]
+        }
+      }
+    },
+    {
+      "id" : "knock",
+      "isEnabled" : true,
+      "kind" : "button",
+      "name" : "Knock",
+      "priority" : 0,
+      "shape" : {
+        "rect" : {
+          "angle" : 0,
+          "centre" : [
+            0.1,
+            0.18
+          ],
+          "size" : [
+            0.1,
+            0.1
+          ]
+        }
+      }
+    },
+    {
+      "id" : "volume",
+      "isEnabled" : true,
+      "kind" : "slider",
+      "name" : "Volume",
+      "priority" : 0,
+      "shape" : {
+        "rect" : {
+          "angle" : 0,
+          "centre" : [
+            0.06,
+            0.275
+          ],
+          "size" : [
+            0.18,
+            0.06
+          ]
+        }
+      }
+    },
+    {
+      "id" : "canvas",
+      "isEnabled" : true,
+      "kind" : "canvas",
+      "name" : "Canvas",
+      "priority" : 0,
+      "shape" : {
+        "rect" : {
+          "angle" : 0,
+          "centre" : [
+            0.06,
+            0.37
+          ],
+          "size" : [
+            0.18,
+            0.1
+          ]
+        }
+      }
+    },
+    {
+      "id" : "paper",
+      "isEnabled" : true,
+      "kind" : "button",
+      "name" : "Paper",
+      "priority" : 0,
+      "shape" : {
+        "rect" : {
+          "angle" : 0,
+          "centre" : [
+            -0.1,
+            0.37
+          ],
+          "size" : [
+            0.1,
+            0.1
+          ]
+        }
+      }
+    }
+  ],
+  "things" : [
+
+  ],
+  "version" : 1
+}

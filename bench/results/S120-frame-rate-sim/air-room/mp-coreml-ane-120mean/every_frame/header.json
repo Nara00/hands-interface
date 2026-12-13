@@ -1,0 +1,36 @@
+{
+  "tracker": {
+    "name": "mp-coreml-ane",
+    "family": "mediapipe-hand-landmarker-full",
+    "runtime": "coreml",
+    "compute": "CPU_AND_NE",
+    "precision": "fp16",
+    "provides": [
+      "z_rel",
+      "world",
+      "handedness"
+    ],
+    "max_hands": 2,
+    "license": "Apache-2.0 (weights, Google) + MIT (pipeline port, fasthands)",
+    "models": {
+      "detector": "models/coreml/det_fp16_b1.mlpackage",
+      "landmark": "models/coreml/lm_fp16_b1.mlpackage",
+      "landmark_b2": "models/coreml/lm_fp16_b2.mlpackage"
+    },
+    "notes": "policy=DetectorPolicy(fill_interval=1, search_interval=1), fast_crop=True, batched_two_hands=True"
+  },
+  "recording": "air-room",
+  "mode": "every_frame",
+  "frame_w": 1920,
+  "frame_h": 1080,
+  "fps": 119.94302051555114,
+  "n_source_frames": 21253,
+  "extra": {
+    "timestamps_synthetic": false,
+    "max_side": null,
+    "start": 0,
+    "stop": null,
+    "last_arrival_s": 0.0,
+    "arrival_source": "recorded timestamps"
+  }
+}

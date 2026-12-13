@@ -1,0 +1,242 @@
+{
+  "tracker": "mp-coreml-cpu",
+  "recording": "finger-counting-dutch",
+  "mode": "every_frame",
+  "frame": [
+    1280,
+    720
+  ],
+  "fps": 30.0,
+  "latency_ms": {
+    "stages": {
+      "det_infer": {
+        "n": 397,
+        "mean": 0.009602750651538372,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 3.8122920086607337
+      },
+      "det_post": {
+        "n": 397,
+        "mean": 0.0006694987243843695,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.26579099358059466
+      },
+      "det_pre": {
+        "n": 397,
+        "mean": 0.0002799118442052708,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.1111250021494925
+      },
+      "lm_infer": {
+        "n": 397,
+        "mean": 6.977962109249118,
+        "p50": 6.9315420114435256,
+        "p95": 7.530233805300668,
+        "p99": 7.97739033820108,
+        "max": 9.343165991595015
+      },
+      "lm_post": {
+        "n": 397,
+        "mean": 0.1633308339049988,
+        "p50": 0.15983302728272974,
+        "p95": 0.20536664524115622,
+        "p99": 0.23067878209985798,
+        "max": 0.40416602860204875
+      },
+      "lm_pre": {
+        "n": 397,
+        "mean": 0.4811945999737932,
+        "p50": 0.5103329895064235,
+        "p95": 0.6295413884799927,
+        "p99": 0.6951363559346648,
+        "max": 0.8200409938581288
+      },
+      "total": {
+        "n": 397,
+        "mean": 7.654875384934566,
+        "p50": 7.6029589981772006,
+        "p95": 8.338542003184557,
+        "p99": 8.939750326098876,
+        "max": 11.9125829951372
+      },
+      "wall": {
+        "n": 397,
+        "mean": 7.656994158160457,
+        "p50": 7.605082995723933,
+        "p95": 8.341241994639859,
+        "p99": 8.942993682576345,
+        "max": 11.914500006241724
+      }
+    },
+    "total_by_n_hands": {
+      "2": {
+        "n": 397,
+        "mean": 7.654875384934566,
+        "p50": 7.6029589981772006,
+        "p95": 8.338542003184557,
+        "p99": 8.939750326098876,
+        "max": 11.9125829951372
+      }
+    },
+    "total_when_detector_ran": {
+      "n": 1,
+      "mean": 11.9125829951372,
+      "p50": 11.9125829951372,
+      "p95": 11.9125829951372,
+      "p99": 11.9125829951372,
+      "max": 11.9125829951372
+    },
+    "total_tracking_only": {
+      "n": 396,
+      "mean": 7.644123598040115,
+      "p50": 7.60158350749407,
+      "p95": 8.30838548426982,
+      "p99": 8.918462206202094,
+      "max": 10.002791997976601
+    },
+    "detector_run_fraction": 0.0025188916876574307
+  },
+  "live": {},
+  "tracking": {
+    "frames": 397,
+    "frames_with_hand_fraction": 1.0,
+    "hands_per_frame_hist": {
+      "2": 397
+    },
+    "n_tracks": 2,
+    "track_len_frames": {
+      "n": 2,
+      "mean": 397.0,
+      "p50": 397.0,
+      "p95": 397.0,
+      "p99": 397.0,
+      "max": 397.0
+    },
+    "interior_gaps": 0,
+    "short_gaps": 0,
+    "short_gap_frames": 0,
+    "short_gaps_per_min": 0.0,
+    "handedness_flips": 29,
+    "handedness_flips_per_min": 131.48614609571834,
+    "note": "gaps are intervals with zero hands between detections; without visibility ground truth a gap can be a real dropout or the hand genuinely leaving the frame"
+  },
+  "jitter": {
+    "n_tracks": 2,
+    "median_palm_px": 203.1110382080078,
+    "assumed_palm_mm": 90.0,
+    "note": "sigma of per-axis high-frequency noise (MAD of 2nd differences); mm values assume the stated palm size and are indicative only",
+    "all": {
+      "px": 0.8180151711129043,
+      "pct_of_palm": 0.40624522884703945,
+      "approx_mm": 0.36562070596233553
+    },
+    "wrist": {
+      "px": 1.3002600880707709,
+      "pct_of_palm": 0.6409376189722953,
+      "approx_mm": 0.5768438570750658
+    },
+    "mcps": {
+      "px": 0.8158630469492373,
+      "pct_of_palm": 0.406044456045005,
+      "approx_mm": 0.3654400104405045
+    },
+    "fingertips": {
+      "px": 0.7986708524732306,
+      "pct_of_palm": 0.39674995416514175,
+      "approx_mm": 0.3570749587486276
+    },
+    "thumb_tip": {
+      "px": 0.8506643332889656,
+      "pct_of_palm": 0.4239232636164313,
+      "approx_mm": 0.38153093725478815
+    },
+    "index_tip": {
+      "px": 0.8835134172940983,
+      "pct_of_palm": 0.44273937241014205,
+      "approx_mm": 0.3984654351691278
+    }
+  },
+  "pinch": {
+    "thresholds": {
+      "enter": 0.22,
+      "leave": 0.32,
+      "frames": 1,
+      "status": "uncalibrated initial values"
+    },
+    "tracks": [
+      {
+        "track": 0,
+        "frames": 397,
+        "aperture_2d": {
+          "n": 397,
+          "mean": 0.8537806720292238,
+          "p50": 0.8176834583282471,
+          "p95": 1.114866042137146,
+          "p99": 1.1762478208541884,
+          "max": 1.289122462272644
+        },
+        "events_2d": 0,
+        "onset_frames_2d": [],
+        "aperture_3d": {
+          "n": 397,
+          "mean": 0.6551509034873857,
+          "p50": 0.5469284057617188,
+          "p95": 0.9975834965705872,
+          "p99": 1.0425676250457767,
+          "max": 1.1428065299987793
+        },
+        "events_3d": 0,
+        "onset_frames_3d": [],
+        "aperture_3d_hf_noise": 0.016061841542265615,
+        "aperture_2d_hf_noise": 0.008763821286956236
+      },
+      {
+        "track": 1,
+        "frames": 397,
+        "aperture_2d": {
+          "n": 397,
+          "mean": 0.5828322917598321,
+          "p50": 0.3474360406398773,
+          "p95": 1.0780565738677979,
+          "p99": 1.0966041707992553,
+          "max": 1.1442888975143433
+        },
+        "events_2d": 0,
+        "onset_frames_2d": [],
+        "aperture_3d": {
+          "n": 397,
+          "mean": 0.6120860599900974,
+          "p50": 0.5249124765396118,
+          "p95": 0.8981480240821839,
+          "p99": 0.930951988697052,
+          "max": 0.9412735104560852
+        },
+        "events_3d": 0,
+        "onset_frames_3d": [],
+        "aperture_3d_hf_noise": 0.017714341309184402,
+        "aperture_2d_hf_noise": 0.00836578615339995
+      }
+    ],
+    "total_events_2d": 0,
+    "total_events_3d": 0
+  },
+  "bones": {
+    "available": true,
+    "bone_length_cv_pct": {
+      "mean": 13.699581146240234,
+      "max": 35.94169998168945
+    }
+  },
+  "resources": {
+    "wall_s": 4.187078957998892,
+    "process_cpu_s": 12.265461760000004,
+    "rss_mb": 609.96875,
+    "note": "process CPU includes video decode; ANE/GPU work is not visible to the process and needs powermetrics (root) to be measured"
+  }
+}

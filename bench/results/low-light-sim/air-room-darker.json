@@ -1,0 +1,222 @@
+{
+ "take": "air-room",
+ "gains": [
+  1.0,
+  0.6,
+  0.4,
+  0.25,
+  0.15
+ ],
+ "windows": {
+  "slow_move": {
+   "1.0": {
+    "frames": 1984,
+    "with_hand_pct": 84.3,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 21.2,
+    "detector_pct": 100.0
+   },
+   "0.6": {
+    "frames": 1984,
+    "with_hand_pct": 97.7,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 12.3,
+    "detector_pct": 100.0
+   },
+   "0.4": {
+    "frames": 1984,
+    "with_hand_pct": 93.4,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 8.1,
+    "detector_pct": 100.0
+   },
+   "0.25": {
+    "frames": 1984,
+    "with_hand_pct": 0.0,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 4.9,
+    "detector_pct": 100.0
+   },
+   "0.15": {
+    "frames": 1984,
+    "with_hand_pct": 0.0,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 2.7,
+    "detector_pct": 100.0
+   }
+  },
+  "fast_move": {
+   "1.0": {
+    "frames": 1684,
+    "with_hand_pct": 98.3,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 20.4,
+    "detector_pct": 100.0
+   },
+   "0.6": {
+    "frames": 1684,
+    "with_hand_pct": 95.3,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 11.9,
+    "detector_pct": 100.0
+   },
+   "0.4": {
+    "frames": 1684,
+    "with_hand_pct": 89.8,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 7.8,
+    "detector_pct": 100.0
+   },
+   "0.25": {
+    "frames": 1684,
+    "with_hand_pct": 0.0,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 4.7,
+    "detector_pct": 100.0
+   },
+   "0.15": {
+    "frames": 1684,
+    "with_hand_pct": 0.0,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 2.6,
+    "detector_pct": 100.0
+   }
+  },
+  "pinch_fast": {
+   "1.0": {
+    "frames": 2198,
+    "with_hand_pct": 100.0,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 21.3,
+    "detector_pct": 100.0
+   },
+   "0.6": {
+    "frames": 2198,
+    "with_hand_pct": 100.0,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 12.4,
+    "detector_pct": 100.0
+   },
+   "0.4": {
+    "frames": 2198,
+    "with_hand_pct": 100.0,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 8.1,
+    "detector_pct": 100.0
+   },
+   "0.25": {
+    "frames": 2198,
+    "with_hand_pct": 0.0,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 5.0,
+    "detector_pct": 100.0
+   },
+   "0.15": {
+    "frames": 2198,
+    "with_hand_pct": 0.0,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 2.7,
+    "detector_pct": 100.0
+   }
+  },
+  "exit_reenter": {
+   "1.0": {
+    "frames": 3021,
+    "with_hand_pct": 46.5,
+    "with_two_pct": 0.0,
+    "losses": 3,
+    "mean_rgb": 20.1,
+    "detector_pct": 100.0
+   },
+   "0.6": {
+    "frames": 3021,
+    "with_hand_pct": 65.0,
+    "with_two_pct": 0.0,
+    "losses": 3,
+    "mean_rgb": 11.6,
+    "detector_pct": 100.0
+   },
+   "0.4": {
+    "frames": 3021,
+    "with_hand_pct": 58.8,
+    "with_two_pct": 0.0,
+    "losses": 3,
+    "mean_rgb": 7.6,
+    "detector_pct": 100.0
+   },
+   "0.25": {
+    "frames": 3021,
+    "with_hand_pct": 0.0,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 4.6,
+    "detector_pct": 100.0
+   },
+   "0.15": {
+    "frames": 3021,
+    "with_hand_pct": 0.0,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 2.5,
+    "detector_pct": 100.0
+   }
+  },
+  "two_hands": {
+   "1.0": {
+    "frames": 2358,
+    "with_hand_pct": 100.0,
+    "with_two_pct": 46.3,
+    "losses": 0,
+    "mean_rgb": 19.4,
+    "detector_pct": 53.8
+   },
+   "0.6": {
+    "frames": 2358,
+    "with_hand_pct": 99.8,
+    "with_two_pct": 7.3,
+    "losses": 1,
+    "mean_rgb": 11.2,
+    "detector_pct": 92.7
+   },
+   "0.4": {
+    "frames": 2358,
+    "with_hand_pct": 98.4,
+    "with_two_pct": 0.0,
+    "losses": 1,
+    "mean_rgb": 7.4,
+    "detector_pct": 100.0
+   },
+   "0.25": {
+    "frames": 2358,
+    "with_hand_pct": 0.0,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 4.5,
+    "detector_pct": 100.0
+   },
+   "0.15": {
+    "frames": 2358,
+    "with_hand_pct": 0.0,
+    "with_two_pct": 0.0,
+    "losses": 0,
+    "mean_rgb": 2.4,
+    "detector_pct": 100.0
+   }
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+  "tracker": {
+    "name": "apple-vision",
+    "family": "apple-vision-hand-pose",
+    "runtime": "apple-vision",
+    "compute": "system-chosen",
+    "precision": "unknown",
+    "provides": [
+      "landmark_conf",
+      "handedness"
+    ],
+    "max_hands": 2,
+    "license": "Apple OS framework (no redistributable weights)",
+    "models": {},
+    "notes": "request revision 1; stateless per-frame detection"
+  },
+  "recording": "nigerian-sign-anthem",
+  "mode": "live",
+  "frame_w": 720,
+  "frame_h": 1280,
+  "fps": 60.0,
+  "n_source_frames": 1800,
+  "extra": {
+    "timestamps_synthetic": true,
+    "max_side": 1280,
+    "start": 0,
+    "stop": null
+  }
+}

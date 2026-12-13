@@ -1,0 +1,36 @@
+{
+  "tracker": {
+    "name": "swift-ane",
+    "family": "mediapipe-hand-landmarker-full",
+    "runtime": "coreml (Swift, ACTracking)",
+    "compute": "CPU_AND_NE",
+    "precision": "fp16",
+    "provides": [
+      "z_rel",
+      "world",
+      "handedness"
+    ],
+    "max_hands": 2,
+    "license": "Apache-2.0 (weights, Google) + MIT (pipeline port, fasthands)",
+    "models": {
+      "detector": "models/coreml/det_fp16_b1.mlpackage",
+      "landmark": "models/coreml/lm_fp16_b1.mlpackage",
+      "landmark_b2": "models/coreml/lm_fp16_b2.mlpackage"
+    },
+    "notes": "Swift port of mp_pipeline.py; float bilinear crop rounded to 8 bits; batched two-hand landmark call"
+  },
+  "recording": "demo3d-a",
+  "mode": "every_frame",
+  "frame_w": 1920,
+  "frame_h": 1080,
+  "fps": 239.8848418881555,
+  "n_source_frames": 85747,
+  "extra": {
+    "timestamps_synthetic": false,
+    "max_side": null,
+    "start": 0,
+    "stop": null,
+    "last_arrival_s": 0.0,
+    "arrival_source": "recorded timestamps"
+  }
+}

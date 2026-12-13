@@ -1,0 +1,794 @@
+{
+  "board" : {
+    "drops" : 24,
+    "grabs" : 24,
+    "maxDragDistancePx" : 639,
+    "throws" : 2,
+    "twoHandTransforms" : 0
+  },
+  "checks" : {
+    "board2D" : {
+      "fistSpeed" : 0,
+      "followedPx" : 128.00000000000011,
+      "pass" : true,
+      "throwPxPerS" : 501,
+      "twoHandScale" : 2.576941016011038,
+      "twoHandTurn" : 0.24497866312686434
+    },
+    "edges" : {
+      "deliveredBegan" : 44,
+      "deliveredEnded" : 44,
+      "deliveredEvents" : 130,
+      "engineBegan" : 45,
+      "engineEnded" : 45,
+      "expectedEvents" : 130,
+      "mismatch" : "none",
+      "notToldBecauseCancelledWithinAFrame" : 1,
+      "pass" : true
+    },
+    "input" : {
+      "aBeginIsDatedFromWhenTheFingersClosed" : "ok",
+      "aClickCapturedLongAgoSaysSo" : "ok",
+      "aHandRightAfterARestartIsNotTheOldOne" : "ok",
+      "aHandThatLeftSaysWhenItWasLastSeen" : "ok",
+      "aPinchBegunAfterTheChangeIsTheNewConsumers" : "ok",
+      "aPinchIsTheirsWhoHadThePinchesWhenTheFingersClosed" : "ok",
+      "aPointersTimeIsThatOfThePoseItShows" : "ok",
+      "aQuickClicksCommitIsAsOldAsItsRelease" : "ok",
+      "clickFromBeforeAScreenChangeIsNotDelivered" : "ok",
+      "clickNobodySawIsNotCarriedOutLate" : "ok",
+      "clickReadALittleLateIsAClick" : "ok",
+      "clickThenGoneIsOneClick" : "ok",
+      "commitDoesNotDependOnWhenTheDisplayReads" : "ok",
+      "committedAfter150ms" : "ok",
+      "fistIsTakenBackAndNeverCommits" : "ok",
+      "heldPinchDoesNotClearPaintWhenTheHandsBecomeIts" : "ok",
+      "heldPinchIsNothingToTheNextConsumer" : "ok",
+      "latePacketChangesNothing" : "ok",
+      "lostHandEndsCancelledOnce" : "ok",
+      "mirrorEndsWithTheMouseOnAScreenChange" : "ok",
+      "mouseEdges" : "ok",
+      "mouseHeldAcrossAScreenChange" : "ok",
+      "noPressFromAHoldThatWasCutOff" : "ok",
+      "oldCommitSaysHowOldItIs" : "ok",
+      "oneMissingPacketKeepsThePinch" : "ok",
+      "overflowBoundary" : "ok",
+      "overflowCancelsWhatWasShown" : "ok",
+      "overflowDeliversNothingInPart" : "ok",
+      "pass" : true,
+      "pinchBeganCommittedEnded" : "ok",
+      "pinchNumbersOnPointers" : "ok",
+      "pinchTakenBackWithinAFrameNeverHappened" : "ok",
+      "pressAgainAfterOpening" : "ok",
+      "producerChangesWithTheSenderNotWithASeek" : "ok",
+      "releaseOfAHeldPinchSurvivesALongStall" : "ok",
+      "releaseThenPressOfAHigherHandIsOneFrame" : "ok",
+      "releaseThenPressOfALowerHandKeepsItsOrder" : "ok",
+      "repeatedPacketDoesNotKeepTheSourceAlive" : "ok",
+      "repeatsAreCountedNotUsed" : "ok",
+      "resetFromAReplacedProducerIsIgnored" : "ok",
+      "screenChangeEndsTheHoldForGood" : "ok",
+      "seekDoesNotReplayAClick" : "ok",
+      "senderNumberingRestartIsSurvived" : "ok",
+      "sourceChangeCancelsAndOldPacketsAreDropped" : "ok",
+      "stallReleaseThenRegrip" : "ok",
+      "stoppedSourceCancelsOnce" : "ok",
+      "theFenceDoesNotDependOnTheHandBeingShown" : "ok",
+      "theFenceHoldsUntilTheHandWasSeenOpen" : "ok",
+      "theFenceIsForWhatWasHeldAcrossTheChange" : "ok",
+      "unreadMousePressDoesNotCrossAScreenChange" : "ok"
+    },
+    "instrument" : {
+      "constants" : {
+        "heightHighM" : 0.44,
+        "heightLowM" : 0.16,
+        "heightSmoothingS" : 0.070000000000000007,
+        "laneHysteresis" : 0.29999999999999999
+      },
+      "fistNoTail" : {
+        "pass" : true,
+        "tailRmsFistCancelled" : 0,
+        "tailRmsNormalPluck" : 0.039
+      },
+      "noFlutter" : {
+        "laneChangesWith6pctWobble" : 0,
+        "pass" : true
+      },
+      "pass" : true,
+      "pluck" : {
+        "centsFromScale" : 0,
+        "f0Hz" : 440,
+        "noteOns" : 3,
+        "pass" : true,
+        "strums" : 0
+      },
+      "sampleRate" : 48000,
+      "stops" : {
+        "pass" : true,
+        "rmsAfterCancelInteraction" : 0,
+        "rmsAfterHandLost" : 6.1461020852928703e-06,
+        "rmsPlaying" : 0.182
+      },
+      "thereminPitch" : {
+        "centsFromScale" : [
+          0,
+          0,
+          -0
+        ],
+        "expectedNotes" : [
+          "D4",
+          "A4",
+          "E5"
+        ],
+        "f0Hz" : [
+          293.66000000000003,
+          440,
+          659.25
+        ],
+        "pass" : true,
+        "peak" : 0.28100000000000003,
+        "rms" : 0.182
+      }
+    },
+    "macPointer" : {
+      "clicksOffMovesOnly" : true,
+      "clicksOffWithoutHandLetsGo" : true,
+      "drags" : true,
+      "failedPressNoUp" : true,
+      "fistNeverClicked" : true,
+      "heldBeforeControlNoPress" : true,
+      "lostKeepsHolding" : true,
+      "lostLetsGo" : true,
+      "lostOnce" : true,
+      "menuHoldsStill" : true,
+      "menuLetsGo" : true,
+      "menuWithoutHandLetsGo" : true,
+      "pass" : true,
+      "pressAtPressPoint" : true,
+      "provisionalNoPress" : true,
+      "quickClickDown" : true,
+      "quickClickUp" : true,
+      "quickClickUpWithoutHand" : true,
+      "releases" : true,
+      "secondClickAfterFirstUp" : true,
+      "secondClickUp" : true,
+      "thenMoves" : true
+    },
+    "menu" : {
+      "detentTicks" : {
+        "focusSequence" : [
+          "c",
+          "a",
+          "b",
+          "c",
+          "shell.reset"
+        ],
+        "pass" : true,
+        "ticks" : 5
+      },
+      "fistPerformsNothing" : {
+        "pass" : true,
+        "performed" : [
+
+        ],
+        "stillOpen" : true
+      },
+      "frozenHandOpensNothing" : {
+        "opened" : 0,
+        "pass" : true
+      },
+      "openClose" : {
+        "closedAfterPalmDown" : true,
+        "openAt0_25s" : false,
+        "openAt0_58s" : true,
+        "pass" : true
+      },
+      "pass" : true,
+      "pinchPerformsOnce" : {
+        "otherHandBegan" : 1,
+        "ownerPinchLeaked" : 0,
+        "pass" : true,
+        "performed" : [
+          "a"
+        ],
+        "selectSounds" : 1
+      },
+      "turnBackNeedsSettle" : {
+        "pass" : true,
+        "settledPerformed" : [
+          "a"
+        ],
+        "unsettledPerformed" : [
+
+        ]
+      }
+    },
+    "offAxis" : {
+      "bystanderDoesNotTakeOver" : true,
+      "centredHeadEqualsModeOff" : true,
+      "centredVsOffMaxDiff" : 0,
+      "deniedTurnsOff" : true,
+      "failedTurnsOff" : true,
+      "handHoldsCameraRefusesOn" : true,
+      "handTakesCameraTurnsOff" : true,
+      "onThenOffStopsAndTearsDown" : true,
+      "pass" : true,
+      "projectionMatchesMaths" : true,
+      "projectionMaxErr" : 0.0012342345834248647
+    },
+    "paint2D" : {
+      "afterClear" : 0,
+      "afterFistStroke" : [
+        21
+      ],
+      "drawn" : [
+        21
+      ],
+      "pass" : true
+    },
+    "particles" : {
+      "cpuFallback" : {
+        "maxSpeed" : 804,
+        "particles" : 5000,
+        "pass" : true
+      },
+      "device" : "Apple M2 Max",
+      "fistDissolves" : {
+        "burstsAdded" : 0,
+        "pass" : true
+      },
+      "handParts" : {
+        "after" : 0,
+        "capsules" : 21,
+        "inFingerBefore" : 22,
+        "pass" : true
+      },
+      "knotAndBurst" : {
+        "after1_2s" : 10081,
+        "bursts" : 1,
+        "pass" : true,
+        "within40ptBefore" : 822
+      },
+      "metal" : true,
+      "noDrawableNoWait" : {
+        "framesNotPresented" : 30,
+        "msPerFrame" : 0.10000000000000001,
+        "pass" : true
+      },
+      "pass" : true,
+      "violentMotion" : {
+        "maxSpeed" : 942,
+        "pass" : true
+      }
+    },
+    "routing" : {
+      "anotherProducerDisarmsTheDesktop" : "ok",
+      "creepingPointerIsATakeover" : "ok",
+      "desktopClickIsNotADemoClick" : "ok",
+      "failedPressIsNotReleased" : "ok",
+      "heldPinchConfirmsTheMenuOnly" : "ok",
+      "lateReadbackIsNotATakeover" : "ok",
+      "menuOpenedByTheOtherHandLetsTheButtonGo" : "ok",
+      "mouseBeforeAnyHandIsNotATakeover" : "ok",
+      "pass" : true,
+      "quickPinchConfirmsTheMenuOnly" : "ok",
+      "replayNeverDrivesTheDesktop" : "ok",
+      "trackpadTakesOver" : "ok",
+      "twoNumberedClicksInARow" : "ok",
+      "withoutDesktopClicksThePinchIsTheDemos" : "ok"
+    },
+    "sceneView" : {
+      "aChangeOfShapeIsMappedPerAxis" : {
+        "pass" : true,
+        "seen" : "old drawable: scale (3.2, 1.25) targets (640, 400) | next: scale (2.0, 2.0) targets (400, 640), wanted (400, 640) at 2.0 x 1.0 | drawn 3"
+      },
+      "aSecondViewIsNotHeldUpByTheFirst" : {
+        "pass" : true,
+        "seen" : "first asking true, still true, hoarded 3 | second waiting true after 3 ms, drawn 1"
+      },
+      "aViewWithoutSizeKeepsNothing" : {
+        "pass" : true,
+        "seen" : "(waiting: false, asking: false) drawn 3"
+      },
+      "drawsAgainAfterARelease" : {
+        "pass" : true,
+        "seen" : "without 1 waiting true drawn 2"
+      },
+      "failures" : [
+
+      ],
+      "frameWithoutADrawableIsNotDrawnAndDoesNotWait" : {
+        "pass" : true,
+        "seen" : "drawn 0 without 1 took 0.9 ms"
+      },
+      "nextFrameIsDrawn" : {
+        "pass" : true,
+        "seen" : "waiting true drawn 1"
+      },
+      "oneFramePerFireWhoeverAsks" : {
+        "pass" : true,
+        "seen" : "a fire: true then false | no drawable: false, then true, then false | drawn 2 | AppKit, off screen: true | another layer's drawable refused: true"
+      },
+      "pass" : true,
+      "releaseGivesBackWhatWaitsAndWhatIsOnItsWay" : {
+        "pass" : true,
+        "seen" : "after (waiting: false, asking: false) later (waiting: false, asking: false)"
+      }
+    },
+    "sound" : {
+      "ceiling" : {
+        "ceiling" : 0.80000001192092896,
+        "nonFiniteSamples" : 0,
+        "pass" : true,
+        "peak" : 0.80000000000000004,
+        "rmsLast300ms" : 0.48799999999999999
+      },
+      "close" : {
+        "centroidHz" : 670,
+        "dc" : 0,
+        "durationMs" : 220,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 87,
+        "peak" : 0.16,
+        "rms" : 0.048500000000000001
+      },
+      "grab" : {
+        "centroidHz" : 297,
+        "dc" : 0,
+        "durationMs" : 120,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 31.699999999999999,
+        "peak" : 0.34000000000000002,
+        "rms" : 0.084099999999999994
+      },
+      "impact" : {
+        "centroidHz" : 155,
+        "dc" : 0,
+        "durationMs" : 200,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 46,
+        "peak" : 0.5,
+        "rms" : 0.10440000000000001
+      },
+      "mixer" : {
+        "pass" : true,
+        "peak" : 0.59799999999999998,
+        "refusedWhenFull" : 5,
+        "startedVoices" : 3
+      },
+      "mute" : {
+        "muteFadeMs" : 5,
+        "pass" : true,
+        "peakAfterFade" : 0,
+        "refusedWhileMuted" : true,
+        "rmsAfterUnmute" : 0.13500000000000001,
+        "soundAtStartOfFade" : true
+      },
+      "offlineProcess" : {
+        "engineRequestsByPlay" : 0,
+        "hardwareTouchesByPlay" : 0,
+        "hardwareTouchesInProcess" : 0,
+        "pass" : true,
+        "playRefusedByOfflineGuard" : true,
+        "realEngineRequests" : 0,
+        "selftestArgument" : true
+      },
+      "open" : {
+        "centroidHz" : 962,
+        "dc" : -0,
+        "durationMs" : 280,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 114.8,
+        "peak" : 0.20000000000000001,
+        "rms" : 0.050500000000000003
+      },
+      "outputRestart" : {
+        "pass" : true,
+        "peakAfterRestart" : 0,
+        "rmsAfterFreshUpdate" : 0.185,
+        "rmsBefore" : 0.36599999999999999
+      },
+      "pass" : true,
+      "release" : {
+        "centroidHz" : 434,
+        "dc" : -0,
+        "durationMs" : 100,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 25.199999999999999,
+        "peak" : 0.26000000000000001,
+        "rms" : 0.067799999999999999
+      },
+      "sampleRate" : 48000,
+      "select" : {
+        "centroidHz" : 1181,
+        "dc" : 0,
+        "durationMs" : 200,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 53.799999999999997,
+        "peak" : 0.29999999999999999,
+        "rms" : 0.070800000000000002
+      },
+      "tick" : {
+        "centroidHz" : 909,
+        "dc" : 0,
+        "durationMs" : 30,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 7.2999999999999998,
+        "peak" : 0.20000000000000001,
+        "rms" : 0.050599999999999999
+      }
+    },
+    "stage" : {
+      "handShadow" : {
+        "offsetHigh" : 1.1920928955078125e-07,
+        "offsetLow" : 0,
+        "pass" : true,
+        "radiusHigh" : 1.060171365737915,
+        "radiusLow" : 0.43635916709899902
+      },
+      "meshWinding" : {
+        "Faceted gem" : 1,
+        "Gyroscope" : 1,
+        "pass" : true,
+        "Ringed planet" : 1,
+        "Soft blob" : 1,
+        "Torus knot" : 1,
+        "Twisted ribbon" : 1,
+        "Twisted tower" : 1
+      },
+      "objectFist" : {
+        "fromOriginAfter" : 0,
+        "movedWhileHeld" : 0.79268419742584229,
+        "pass" : true
+      },
+      "objectMoves" : {
+        "intoScreen" : [
+          0,
+          0,
+          -1.440000057220459
+        ],
+        "pass" : true,
+        "right" : [
+          0.95999997854232788,
+          0,
+          0
+        ],
+        "turnRightYaw" : -0.63999998569488525,
+        "twoHandScale" : 1.5,
+        "up" : [
+          0,
+          0.80000001192092896,
+          0
+        ]
+      },
+      "pass" : true,
+      "physicsEnds" : {
+        "fistSounds" : 0,
+        "fistVelocity" : [
+          0,
+          0,
+          0
+        ],
+        "lostVelocity" : [
+          0,
+          0,
+          0
+        ],
+        "pass" : true,
+        "vanishedVelocity" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "physicsThrows" : {
+        "diagonalUpIntoScreen" : {
+          "ballVelocity" : [
+            6,
+            5.6399998664855957,
+            -15.600000381469727
+          ],
+          "deg" : 0.80000001192092896
+        },
+        "gentle" : {
+          "ballVelocity" : [
+            0.5,
+            0,
+            -1.2999999523162842
+          ],
+          "deg" : 0
+        },
+        "intoScreen" : {
+          "ballVelocity" : [
+            0,
+            1.059999942779541,
+            -19.5
+          ],
+          "deg" : 3.0999999046325684
+        },
+        "left" : {
+          "ballVelocity" : [
+            -15,
+            0,
+            0
+          ],
+          "deg" : 0
+        },
+        "pass" : true,
+        "right" : {
+          "ballVelocity" : [
+            15,
+            0,
+            0
+          ],
+          "deg" : 0
+        },
+        "towardUser" : {
+          "ballVelocity" : [
+            0,
+            0,
+            15.600000381469727
+          ],
+          "deg" : 0
+        },
+        "up" : {
+          "ballVelocity" : [
+            0,
+            10.800000190734863,
+            0
+          ],
+          "deg" : 0
+        }
+      }
+    },
+    "targets2D" : {
+      "click" : [
+        1,
+        1
+      ],
+      "fist" : [
+        0,
+        0
+      ],
+      "pass" : true
+    },
+    "water" : {
+      "allFinite" : true,
+      "allInsideTank" : true,
+      "countAsExpected" : true,
+      "device" : "Apple M2 Max",
+      "failures" : [
+
+      ],
+      "grid" : "229x145",
+      "meanFrameSimGPUms" : 1.54,
+      "meanSubsteps" : 10.311999999999999,
+      "metal" : true,
+      "noDrawable" : {
+        "afterwards" : {
+          "presented" : 60,
+          "simulated" : 60,
+          "worstTickMs" : 0.65900000000000003
+        },
+        "criterion" : "60 frames each: worst tick < 4 ms; stalled: >= 50 simulated, at most 1 presented; before and after: >= 50 presented",
+        "helperStalled" : {
+          "presented" : 1,
+          "simulated" : 60,
+          "worstTickMs" : 0.35799999999999998
+        },
+        "withDrawables" : {
+          "presented" : 59,
+          "simulated" : 60,
+          "worstTickMs" : 1.034
+        }
+      },
+      "p95FrameSimGPUms" : 1.7829999999999999,
+      "particles" : 30106,
+      "pass" : true,
+      "pinch" : {
+        "criterion" : "a ball of >= 200 particles moving > 50 cells\/s; let go: none held; thrown keeps > 0.45 of its speed, fist and lost hand < 0.45",
+        "fist" : {
+          "ballParticles" : 1000,
+          "speedAfter" : 68.799999999999997,
+          "speedHeld" : 253.5,
+          "stillHeld" : 0
+        },
+        "handLost" : {
+          "ballParticles" : 1000,
+          "speedAfter" : 69.200000000000003,
+          "speedHeld" : 258.60000000000002,
+          "stillHeld" : 0
+        },
+        "thrown" : {
+          "ballParticles" : 1000,
+          "speedAfter" : 204,
+          "speedHeld" : 253.59999999999999,
+          "stillHeld" : 0
+        }
+      },
+      "realTime" : {
+        "at60Hz" : {
+          "frameGPUms" : 5.1589999999999998,
+          "gpuTooSlow" : false,
+          "intervalMs" : 16.667000000000002,
+          "overruns" : 0,
+          "substepCap" : 20,
+          "timeScale" : 1
+        },
+        "at120Hz" : {
+          "frameGPUms" : 2.5830000000000002,
+          "gpuTooSlow" : false,
+          "intervalMs" : 8.3330000000000002,
+          "overruns" : 0,
+          "substepCap" : 11,
+          "timeScale" : 1
+        },
+        "back120Hz" : {
+          "frameGPUms" : 2.8500000000000001,
+          "gpuTooSlow" : false,
+          "intervalMs" : 8.3330000000000002,
+          "overruns" : 0,
+          "substepCap" : 11,
+          "timeScale" : 1
+        }
+      },
+      "restMeanKE" : 17.300000000000001,
+      "restTogether" : 1,
+      "sweepDeepestInsideFingerCells" : 0,
+      "worstFrameSimGPUms" : 2.0840000000000001
+    }
+  },
+  "cursorRangeScreenNorm" : [
+    -0.245,
+    0.064000000000000001,
+    1.1599999999999999,
+    1.5600000000000001
+  ],
+  "durationS" : 162.41999999999999,
+  "failedChecks" : [
+
+  ],
+  "instrument" : {
+    "handHeightM_p2_p50_p98" : [
+      0.153,
+      0.20999999999999999,
+      0.35499999999999998
+    ],
+    "killedByFist" : 2,
+    "mode" : "theremin",
+    "notesPlayed" : 57,
+    "pitchRangeHz" : [
+      262,
+      523
+    ],
+    "pitchRangeNotes" : [
+      "C4",
+      "C5"
+    ],
+    "plucks" : 0,
+    "soundingSeconds" : 18.100000000000001,
+    "strums" : 0
+  },
+  "lostPackets" : 0,
+  "maxPointers" : 2,
+  "object" : {
+    "grabs" : 44,
+    "handSpaceMax" : [
+      0.28899999999999998,
+      0.69899999999999995,
+      0.372
+    ],
+    "handSpaceMin" : [
+      -0.36099999999999999,
+      0.050000000000000003,
+      -0.017999999999999999
+    ],
+    "handSpaceP5P50P95" : [
+      [
+        -0.152,
+        0.067000000000000004,
+        0.14899999999999999
+      ],
+      [
+        0.17000000000000001,
+        0.20999999999999999,
+        0.29199999999999998
+      ],
+      [
+        0.023,
+        0.048000000000000001,
+        0.072999999999999995
+      ]
+    ],
+    "handVisualCostMs" : {
+      "max" : 0.092999999999999999,
+      "mean" : 0.029000000000000001
+    },
+    "item" : "Torus knot",
+    "maxScale" : 1,
+    "maxTravelScene" : 2.7599999904632568,
+    "minScale" : 0.84836649894714355,
+    "totalRotationDeg" : 1030,
+    "twoHandFrames" : 113
+  },
+  "orientedCursorP2P98" : [
+    0.189,
+    0.81000000000000005,
+    0.52800000000000002,
+    0.85399999999999998
+  ],
+  "packets" : 38924,
+  "packetsWithHands" : 36173,
+  "packetsWithTwoHands" : 10034,
+  "paint" : {
+    "clears" : 1,
+    "points" : 418,
+    "strokes" : 42
+  },
+  "particles" : {
+    "count" : 150000
+  },
+  "pinchBegan" : 44,
+  "pinchCommitted" : 42,
+  "pinchEnded" : 44,
+  "pinchTakenBackAsFist" : 2,
+  "pointerTicksLeft" : 2690,
+  "pointerTicksRight" : 8937,
+  "recording" : "track.acrec",
+  "take" : "air-flash",
+  "targets" : {
+    "hits" : 0,
+    "hitsOnRandomTargetsExpectedNearZeroOnRecordings" : true,
+    "meanTimePerHitS" : 0,
+    "medianMissDistancePx" : 636,
+    "misses" : 42,
+    "throughputBitsPerS" : 0,
+    "trials" : 42
+  },
+  "ticks60Hz" : 9749,
+  "ticksWithPointers" : 9079,
+  "ticksWithTwoPinching" : 113,
+  "wallSeconds" : 19.329999999999998,
+  "water" : {
+    "capacity" : 81718,
+    "drawableWaitOffFramePathMeanMs" : 0,
+    "drawableWaitOffFramePathWorstMs" : 0,
+    "drops" : 0,
+    "failedCommandBuffers" : 0,
+    "frames" : 3909,
+    "framesNotPresented" : 0,
+    "framesPresented" : 0,
+    "framesSimulated" : 34,
+    "governorBudgetMs" : 12.5,
+    "governorIntervalMs" : 16.667000000000002,
+    "gravity" : false,
+    "grid" : "229x145",
+    "gridNonFinite" : 0,
+    "lowestShareOfRealTime" : 0.34999999999999998,
+    "maxCapsules" : 50,
+    "maxSubsteps" : 20,
+    "meanRenderGPUms" : 0,
+    "meanSimGPUms" : 9.3840000000000003,
+    "meanStepGPUms" : 9.3840000000000003,
+    "meanSubsteps" : 11.412000000000001,
+    "menuChoices" : 0,
+    "metal" : true,
+    "nanResets" : 0,
+    "palette" : "Ocean",
+    "particles" : 30106,
+    "pinches" : 20,
+    "poured" : 0,
+    "skippedGPUBusy" : 3875,
+    "skippedSteps" : 3875,
+    "steps" : 34,
+    "substepCap" : 7,
+    "thick" : false,
+    "throws" : 20,
+    "timeScale" : 0.0050000000000000001,
+    "warmingFrames" : 5840,
+    "worstRenderGPUms" : 0,
+    "worstSimGPUms" : 24.843,
+    "worstStepGPUms" : 24.843,
+    "worstSubstepDisplacementOverLimit" : 1
+  }
+}

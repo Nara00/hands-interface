@@ -1,0 +1,48 @@
+
+demo3d-a:track-swift-ane.acrec: identities 30 (6 lasting 1 s or more), left/right turns 12, two-hand episodes 0, filtered/raw cursor path 0.471  {'arm': 0.5, 'cancel_index': 1.149999976158142, 'cancel_window_s': 0.15, 'deep': 0.20000000298023224, 'duplicate_radius': 0.5, 'dwell_s': 0.02, 'enter': 0.25, 'fist_index': 1.2999999523162842, 'gate': True, 'gate_clear': 0.3799999952316284, 'gate_jump': 25, 'gate_merged': 0.30000001192092896, 'gate_timeout_s': 1, 'hold_s': 0.02, 'in_view': True, 'index_curl': 1.0800000429153442, 'leave': 0.3199999928474426, 'max_missed_s': 0.1, 'max_size_rate': 3, 'refractory_s': 0.1, 'rule': 'v2', 'thumb_still': 0.25}
+  hover_still        0 /  0   shortest    0.0 ms  longest     0.0 ms
+  pinch_hold_still   2 /  1   shortest 1117.2 ms  longest  8971.0 ms  between cues 1   <--
+  pinch_drag_slow    1 /  1   shortest 12777.0 ms  longest 12777.0 ms  between cues 1
+  release_small      6 /  6   shortest  195.9 ms  longest   258.5 ms  between cues 6
+  fist_hold          0 /  0   shortest    0.0 ms  longest     0.0 ms
+  fist_open_pinch    4 /  4   shortest  150.1 ms  longest   337.7 ms  between cues 4
+  flip               0 /  0   shortest    0.0 ms  longest     0.0 ms  between cues 0
+  flip_browse        0 /  0   shortest    0.0 ms  longest     0.0 ms
+  flip_pinch         1 /  4   shortest   12.5 ms  longest    12.5 ms  between cues 1   <--
+  height_steps       0 /  0   shortest    0.0 ms  longest     0.0 ms  between cues 0
+  reach_steps        0 /  0   shortest    0.0 ms  longest     0.0 ms  between cues 0
+  pinch_lift         3 /  3   shortest 1746.7 ms  longest  2134.4 ms  between cues 3
+  throw_forward      5 /  4   shortest  366.8 ms  longest   975.5 ms  between cues 4   <--
+  throw_left         3 /  3   shortest  312.6 ms  longest   421.0 ms  between cues 3
+  throw_right        3 /  3   shortest  329.3 ms  longest   562.8 ms  between cues 3
+  throw_up           3 /  3   shortest  346.0 ms  longest   412.7 ms  between cues 3
+  throw_down         3 /  3   shortest  516.9 ms  longest   642.0 ms  between cues 3
+  throw_back         3 /  3   shortest  400.2 ms  longest   546.1 ms  per hand 1+1+1  between cues 3  release seen 83 ms late
+  wrist_roll         2 /  0   shortest 1354.8 ms  longest  2705.5 ms  release seen 96 ms late   <--
+  natural           12 /  ?   shortest  116.7 ms  longest  1471.5 ms  fists taken back 1
+  total: segments that differ 4 of 19, excess 4, missing 3, re-pinched within 150 ms 0, fists taken back 1
+  saved bench/results/G0-target-geometry/demo3d-a/interaction/track-swift-ane.rule-v2.json
+
+demo3d-a:track.acrec: identities 30 (6 lasting 1 s or more), left/right turns 12, two-hand episodes 0, filtered/raw cursor path 0.469  {'arm': 0.5, 'cancel_index': 1.149999976158142, 'cancel_window_s': 0.15, 'deep': 0.20000000298023224, 'duplicate_radius': 0.5, 'dwell_s': 0.02, 'enter': 0.25, 'fist_index': 1.2999999523162842, 'gate': True, 'gate_clear': 0.3799999952316284, 'gate_jump': 25, 'gate_merged': 0.30000001192092896, 'gate_timeout_s': 1, 'hold_s': 0.02, 'in_view': True, 'index_curl': 1.0800000429153442, 'leave': 0.3199999928474426, 'max_missed_s': 0.1, 'max_size_rate': 3, 'refractory_s': 0.1, 'rule': 'v2', 'thumb_still': 0.25}
+  hover_still        0 /  0   shortest    0.0 ms  longest     0.0 ms
+  pinch_hold_still   2 /  1   shortest 1117.2 ms  longest  8971.0 ms  between cues 1   <--
+  pinch_drag_slow    1 /  1   shortest 12777.0 ms  longest 12777.0 ms  between cues 1
+  release_small      6 /  6   shortest  195.9 ms  longest   262.6 ms  between cues 6
+  fist_hold          0 /  0   shortest    0.0 ms  longest     0.0 ms
+  fist_open_pinch    4 /  4   shortest  150.1 ms  longest   337.7 ms  between cues 4
+  flip               0 /  0   shortest    0.0 ms  longest     0.0 ms  between cues 0
+  flip_browse        0 /  0   shortest    0.0 ms  longest     0.0 ms
+  flip_pinch         1 /  4   shortest   25.0 ms  longest    25.0 ms  between cues 1   <--
+  height_steps       0 /  0   shortest    0.0 ms  longest     0.0 ms  between cues 0
+  reach_steps        0 /  0   shortest    0.0 ms  longest     0.0 ms  between cues 0
+  pinch_lift         3 /  3   shortest 1746.7 ms  longest  2130.2 ms  between cues 3
+  throw_forward      5 /  4   shortest  371.0 ms  longest  1000.5 ms  between cues 4   <--
+  throw_left         3 /  3   shortest  321.0 ms  longest   416.9 ms  between cues 3
+  throw_right        3 /  3   shortest  329.3 ms  longest   562.8 ms  between cues 3
+  throw_up           3 /  3   shortest  346.0 ms  longest   412.7 ms  between cues 3
+  throw_down         3 /  3   shortest  512.7 ms  longest   642.0 ms  between cues 3
+  throw_back         3 /  3   shortest  400.2 ms  longest   546.1 ms  per hand 1+1+1  between cues 3  release seen 79 ms late
+  wrist_roll         2 /  0   shortest 1384.0 ms  longest  2709.6 ms  release seen 96 ms late   <--
+  natural           12 /  ?   shortest   25.0 ms  longest  1471.5 ms  fists taken back 2
+  total: segments that differ 4 of 19, excess 4, missing 3, re-pinched within 150 ms 0, fists taken back 2
+  saved bench/results/G0-target-geometry/demo3d-a/interaction/track.rule-v2.json

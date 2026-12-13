@@ -1,0 +1,1525 @@
+{
+ "segments": [
+  {
+   "label": "hover_still",
+   "t0": 8.89573641680181,
+   "t1": 13.896784583805129,
+   "t_count0": 6.822381124831736,
+   "expected_count": null,
+   "asked_hands": 1,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "hover_still",
+     "window_s": [
+      8.89573641680181,
+      13.896784583805129
+     ],
+     "frames": 1199,
+     "count_window_s": [
+      6.822381124831736,
+      13.896784583805129
+     ],
+     "presence": {
+      "frames": 1199,
+      "asked_hands": 1,
+      "extra_hands": {
+       "frames": 0,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_fewer_hands_than_asked": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": 0,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 1199
+      }
+     },
+     "identity": {
+      "tracks": 1,
+      "handedness_flips": 0,
+      "longest_track_fraction": 1.0
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 1195,
+       "mean": 0.19515788136685333,
+       "p50": 0.1818181351103127,
+       "p95": 0.40106787500474,
+       "p99": 0.5127433478116821,
+       "max": 0.6742630580467945
+      },
+      "palm_px": {
+       "p5": 287.8257141113281,
+       "p50": 310.0224304199219,
+       "p95": 320.7825622558594
+      }
+     },
+     "noise": {
+      "palm_px": 310.0224304199219,
+      "index_tip_hf_pct_of_palm": 0.21272818413899533,
+      "index_tip_spread_pct_of_palm": 5.771340579585315,
+      "thumb_tip_hf_pct_of_palm": 0.2638650708193491,
+      "thumb_tip_spread_pct_of_palm": 6.6829866475568265,
+      "wrist_hf_pct_of_palm": 0.2333887420783976,
+      "wrist_spread_pct_of_palm": 5.615183094681811,
+      "palm_centre_hf_pct_of_palm": 0.10155986786663793,
+      "palm_centre_spread_pct_of_palm": 4.873775570772772
+     },
+     "false_pinch_events_vs_script": {
+      "2d": 0,
+      "3d": 0,
+      "thresholds": {
+       "enter": 0.3,
+       "leave": 0.7,
+       "status": "frozen from take air-flash (n = 1 person, 1 take); not yet validated out of sample"
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "pinch_hold_still",
+   "t0": 20.586430124938488,
+   "t1": 30.045480083907023,
+   "t_count0": 13.89682170888409,
+   "expected_count": 1,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "pinch_hold_still",
+     "window_s": [
+      20.586430124938488,
+      30.045480083907023
+     ],
+     "frames": 2268,
+     "count_window_s": [
+      13.89682170888409,
+      30.045480083907023
+     ],
+     "presence": {
+      "frames": 2268,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 2268
+      }
+     },
+     "identity": {
+      "tracks": 1,
+      "handedness_flips": 0,
+      "longest_track_fraction": 1.0
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 2264,
+       "mean": 0.22210983354832387,
+       "p50": 0.19998772784050672,
+       "p95": 0.4571268630692596,
+       "p99": 0.6203213480427715,
+       "max": 1.2828998078831222
+      },
+      "palm_px": {
+       "p5": 256.9794616699219,
+       "p50": 270.30084228515625,
+       "p95": 281.67431640625
+      }
+     },
+     "noise": {
+      "palm_px": 270.30084228515625,
+      "index_tip_hf_pct_of_palm": 0.3620166690184883,
+      "index_tip_spread_pct_of_palm": 10.463972011301967,
+      "thumb_tip_hf_pct_of_palm": 0.21659586427384245,
+      "thumb_tip_spread_pct_of_palm": 8.297339384669092,
+      "wrist_hf_pct_of_palm": 0.16528349367177833,
+      "wrist_spread_pct_of_palm": 2.9032405406528325,
+      "palm_centre_hf_pct_of_palm": 0.13253143002417814,
+      "palm_centre_spread_pct_of_palm": 2.576295859772222
+     }
+    }
+   }
+  },
+  {
+   "label": "pinch_drag_slow",
+   "t0": 37.644488208927214,
+   "t1": 51.1050177088473,
+   "t_count0": 30.045526624890044,
+   "expected_count": 1,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "pinch_drag_slow",
+     "window_s": [
+      37.644488208927214,
+      51.1050177088473
+     ],
+     "frames": 3229,
+     "count_window_s": [
+      30.045526624890044,
+      51.1050177088473
+     ],
+     "presence": {
+      "frames": 3229,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 3224,
+       "2": 5
+      }
+     },
+     "identity": {
+      "tracks": 3,
+      "handedness_flips": 1,
+      "longest_track_fraction": 0.5162589036853515
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 3221,
+       "mean": 2.329048979652785,
+       "p50": 2.4668628030540583,
+       "p95": 3.7076102850215693,
+       "p99": 4.353321521931773,
+       "max": 5.917555515957063
+      },
+      "palm_px": {
+       "p5": 243.1214599609375,
+       "p50": 276.22503662109375,
+       "p95": 317.0323791503906
+      }
+     },
+     "noise": {
+      "palm_px": 276.60146246281204,
+      "index_tip_hf_pct_of_palm": 0.6004181304633028,
+      "index_tip_spread_pct_of_palm": 63.78269316281799,
+      "thumb_tip_hf_pct_of_palm": 0.4040770381152641,
+      "thumb_tip_spread_pct_of_palm": 62.43763986656998,
+      "wrist_hf_pct_of_palm": 0.3462168675117778,
+      "wrist_spread_pct_of_palm": 51.18083011887017,
+      "palm_centre_hf_pct_of_palm": 0.24495759781984847,
+      "palm_centre_spread_pct_of_palm": 51.63729032289602
+     }
+    }
+   }
+  },
+  {
+   "label": "release_small",
+   "t0": 57.374028166988865,
+   "t1": 71.83661529188976,
+   "t_count0": 51.10504641686566,
+   "expected_count": 6,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "release_small",
+     "window_s": [
+      57.374028166988865,
+      71.83661529188976
+     ],
+     "frames": 3469,
+     "count_window_s": [
+      51.10504641686566,
+      71.83661529188976
+     ],
+     "presence": {
+      "frames": 3469,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 3469
+      }
+     },
+     "identity": {
+      "tracks": 1,
+      "handedness_flips": 0,
+      "longest_track_fraction": 1.0
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 3465,
+       "mean": 0.16935818597855462,
+       "p50": 0.14680051818945464,
+       "p95": 0.38125921202544555,
+       "p99": 0.533257355397025,
+       "max": 0.8215512797646538
+      },
+      "palm_px": {
+       "p5": 263.1257019042969,
+       "p50": 270.3940124511719,
+       "p95": 282.01849365234375
+      }
+     },
+     "noise": {
+      "palm_px": 270.3940124511719,
+      "index_tip_hf_pct_of_palm": 0.16959566062547363,
+      "index_tip_spread_pct_of_palm": 14.248074353481964,
+      "thumb_tip_hf_pct_of_palm": 0.15288882911439727,
+      "thumb_tip_spread_pct_of_palm": 8.435974334193617,
+      "wrist_hf_pct_of_palm": 0.135208463755569,
+      "wrist_spread_pct_of_palm": 7.285086144656298,
+      "palm_centre_hf_pct_of_palm": 0.0854342153163382,
+      "palm_centre_spread_pct_of_palm": 6.886107800765913
+     }
+    }
+   }
+  },
+  {
+   "label": "fist_hold",
+   "t0": 74.88409145898186,
+   "t1": 81.88497070898302,
+   "t_count0": 71.83665616693906,
+   "expected_count": null,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "fist_hold",
+     "window_s": [
+      74.88409145898186,
+      81.88497070898302
+     ],
+     "frames": 1679,
+     "count_window_s": [
+      71.83665616693906,
+      81.88497070898302
+     ],
+     "presence": {
+      "frames": 1679,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 1679
+      }
+     },
+     "identity": {
+      "tracks": 1,
+      "handedness_flips": 0,
+      "longest_track_fraction": 1.0
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 1675,
+       "mean": 2.2885446974972403,
+       "p50": 2.47756157971141,
+       "p95": 4.174746953859058,
+       "p99": 5.291093064447903,
+       "max": 8.376256846518697
+      },
+      "palm_px": {
+       "p5": 256.1597595214844,
+       "p50": 282.28717041015625,
+       "p95": 332.6355285644531
+      }
+     },
+     "noise": {
+      "palm_px": 282.28717041015625,
+      "index_tip_hf_pct_of_palm": 0.4340303106502855,
+      "index_tip_spread_pct_of_palm": 55.973738771064085,
+      "thumb_tip_hf_pct_of_palm": 0.3182804933288803,
+      "thumb_tip_spread_pct_of_palm": 59.16238143495568,
+      "wrist_hf_pct_of_palm": 0.36644062967273877,
+      "wrist_spread_pct_of_palm": 52.88478274453604,
+      "palm_centre_hf_pct_of_palm": 0.3166960805402366,
+      "palm_centre_spread_pct_of_palm": 55.00478595318955
+     }
+    }
+   }
+  },
+  {
+   "label": "fist_open_pinch",
+   "t0": 88.93851387500763,
+   "t1": 104.39666724996641,
+   "t_count0": 81.88500533392653,
+   "expected_count": 4,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "fist_open_pinch",
+     "window_s": [
+      88.93851387500763,
+      104.39666724996641
+     ],
+     "frames": 3708,
+     "count_window_s": [
+      81.88500533392653,
+      104.39666724996641
+     ],
+     "presence": {
+      "frames": 3708,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 3700,
+       "2": 8
+      }
+     },
+     "identity": {
+      "tracks": 4,
+      "handedness_flips": 0,
+      "longest_track_fraction": 1.0
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 3704,
+       "mean": 0.39756916989245167,
+       "p50": 0.28318965251256045,
+       "p95": 1.171509359458301,
+       "p99": 1.7369461073060115,
+       "max": 2.623484973174653
+      },
+      "palm_px": {
+       "p5": 259.5268859863281,
+       "p50": 292.0707702636719,
+       "p95": 317.0975646972656
+      }
+     },
+     "noise": {
+      "palm_px": 292.0707702636719,
+      "index_tip_hf_pct_of_palm": 0.21217418132607824,
+      "index_tip_spread_pct_of_palm": 32.27029985136734,
+      "thumb_tip_hf_pct_of_palm": 0.18800272417425626,
+      "thumb_tip_spread_pct_of_palm": 17.483918155387737,
+      "wrist_hf_pct_of_palm": 0.2196876118184676,
+      "wrist_spread_pct_of_palm": 11.683566556868318,
+      "palm_centre_hf_pct_of_palm": 0.14262577713954824,
+      "palm_centre_spread_pct_of_palm": 9.381629369186282
+     }
+    }
+   }
+  },
+  {
+   "label": "flip",
+   "t0": 112.56586270895787,
+   "t1": 129.02240899996832,
+   "t_count0": 104.39672195888124,
+   "expected_count": 5,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "flip",
+     "window_s": [
+      112.56586270895787,
+      129.02240899996832
+     ],
+     "frames": 3948,
+     "count_window_s": [
+      104.39672195888124,
+      129.02240899996832
+     ],
+     "presence": {
+      "frames": 3948,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 3882,
+       "2": 66
+      }
+     },
+     "identity": {
+      "tracks": 10,
+      "handedness_flips": 22,
+      "longest_track_fraction": 0.7801418439716312
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 3910,
+       "mean": 0.6108274731367503,
+       "p50": 0.30680259313695546,
+       "p95": 2.357934123440132,
+       "p99": 4.857490095263334,
+       "max": 9.318803010846953
+      },
+      "palm_px": {
+       "p5": 260.1829833984375,
+       "p50": 292.62603759765625,
+       "p95": 305.8601989746094
+      }
+     },
+     "noise": {
+      "palm_px": 293.6130378767267,
+      "index_tip_hf_pct_of_palm": 0.33918447052975687,
+      "index_tip_spread_pct_of_palm": 24.98111639626355,
+      "thumb_tip_hf_pct_of_palm": 0.32663776479106416,
+      "thumb_tip_spread_pct_of_palm": 52.35345639273886,
+      "wrist_hf_pct_of_palm": 0.3955225691345298,
+      "wrist_spread_pct_of_palm": 9.241361368555328,
+      "palm_centre_hf_pct_of_palm": 0.19553282386078974,
+      "palm_centre_spread_pct_of_palm": 10.07865856694461
+     }
+    }
+   }
+  },
+  {
+   "label": "flip_browse",
+   "t0": 132.70091845886782,
+   "t1": 142.70201654196717,
+   "t_count0": 129.0224476249423,
+   "expected_count": null,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "flip_browse",
+     "window_s": [
+      132.70091845886782,
+      142.70201654196717
+     ],
+     "frames": 2399,
+     "count_window_s": [
+      129.0224476249423,
+      142.70201654196717
+     ],
+     "presence": {
+      "frames": 2399,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 2355,
+       "2": 44
+      }
+     },
+     "identity": {
+      "tracks": 10,
+      "handedness_flips": 17,
+      "longest_track_fraction": 0.43559816590245937
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 2356,
+       "mean": 2.9300819467821784,
+       "p50": 3.2568124471640836,
+       "p95": 5.746053923730855,
+       "p99": 6.637793740800903,
+       "max": 10.613016349297098
+      },
+      "palm_px": {
+       "p5": 256.9928283691406,
+       "p50": 292.06591796875,
+       "p95": 320.8428649902344
+      }
+     },
+     "noise": {
+      "palm_px": 291.3434143318826,
+      "index_tip_hf_pct_of_palm": 0.4862205756877575,
+      "index_tip_spread_pct_of_palm": 50.74535660771497,
+      "thumb_tip_hf_pct_of_palm": 0.7977621242426254,
+      "thumb_tip_spread_pct_of_palm": 48.67797072052753,
+      "wrist_hf_pct_of_palm": 0.6938773062224876,
+      "wrist_spread_pct_of_palm": 39.55821794118988,
+      "palm_centre_hf_pct_of_palm": 0.4287705076398929,
+      "palm_centre_spread_pct_of_palm": 47.70666728720051
+     }
+    }
+   }
+  },
+  {
+   "label": "flip_pinch",
+   "t0": 148.3109657089226,
+   "t1": 160.76612549996935,
+   "t_count0": 142.70205233385786,
+   "expected_count": 4,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "flip_pinch",
+     "window_s": [
+      148.3109657089226,
+      160.76612549996935
+     ],
+     "frames": 2988,
+     "count_window_s": [
+      142.70205233385786,
+      160.76612549996935
+     ],
+     "presence": {
+      "frames": 2988,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 2172,
+       "2": 816
+      }
+     },
+     "identity": {
+      "tracks": 3,
+      "handedness_flips": 86,
+      "longest_track_fraction": 0.6649933065595717
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 2930,
+       "mean": 0.5049450547530875,
+       "p50": 0.42055648707102666,
+       "p95": 1.1182263127449532,
+       "p99": 1.9827459047106826,
+       "max": 11.001666136391997
+      },
+      "palm_px": {
+       "p5": 255.8133544921875,
+       "p50": 315.66790771484375,
+       "p95": 340.86846923828125
+      }
+     },
+     "noise": {
+      "palm_px": 316.49506419890815,
+      "index_tip_hf_pct_of_palm": 0.3115035710887751,
+      "index_tip_spread_pct_of_palm": 28.381498787983233,
+      "thumb_tip_hf_pct_of_palm": 1.3657250651006991,
+      "thumb_tip_spread_pct_of_palm": 45.68126546343907,
+      "wrist_hf_pct_of_palm": 0.5751926903913492,
+      "wrist_spread_pct_of_palm": 9.940342177634511,
+      "palm_centre_hf_pct_of_palm": 0.3328543964715029,
+      "palm_centre_spread_pct_of_palm": 8.67058671970273
+     }
+    }
+   }
+  },
+  {
+   "label": "height_steps",
+   "t0": 168.59004516690038,
+   "t1": 182.04990145890042,
+   "t_count0": 160.76616558386013,
+   "expected_count": 4,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "height_steps",
+     "window_s": [
+      168.59004516690038,
+      182.04990145890042
+     ],
+     "frames": 3223,
+     "count_window_s": [
+      160.76616558386013,
+      182.04990145890042
+     ],
+     "presence": {
+      "frames": 3223,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 212,
+      "fraction": 0.0657772261867825,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 24,
+      "gap_ms": {
+       "n": 24,
+       "mean": 36.823224276304245,
+       "p50": 4.168666899204254,
+       "p95": 143.19370798766604,
+       "p99": 265.627454817295,
+       "max": 300.1440167427063
+      },
+      "longest_gap_ms": 300.1440167427063,
+      "hands_per_frame_hist": {
+       "0": 212,
+       "1": 3009,
+       "2": 2
+      }
+     },
+     "identity": {
+      "tracks": 3,
+      "handedness_flips": 18,
+      "longest_track_fraction": 0.9336022339435309
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 2966,
+       "mean": 0.8586245002475007,
+       "p50": 0.6524503756602421,
+       "p95": 2.1570507884112207,
+       "p99": 2.9727122639341044,
+       "max": 9.963533342187594
+      },
+      "palm_px": {
+       "p5": 111.4669418334961,
+       "p50": 263.7987976074219,
+       "p95": 631.9810791015625
+      }
+     },
+     "noise": {
+      "palm_px": 263.7987976074219,
+      "index_tip_hf_pct_of_palm": 0.23612361546847513,
+      "index_tip_spread_pct_of_palm": 62.54212237419511,
+      "thumb_tip_hf_pct_of_palm": 0.21998626702888954,
+      "thumb_tip_spread_pct_of_palm": 63.118523155346864,
+      "wrist_hf_pct_of_palm": 0.21825534897636623,
+      "wrist_spread_pct_of_palm": 42.76881070790114,
+      "palm_centre_hf_pct_of_palm": 0.11672770205777896,
+      "palm_centre_spread_pct_of_palm": 25.911230924836065
+     }
+    }
+   }
+  },
+  {
+   "label": "reach_steps",
+   "t0": 188.89805683400482,
+   "t1": 202.35794020886533,
+   "t_count0": 182.04992924979888,
+   "expected_count": 4,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "reach_steps",
+     "window_s": [
+      188.89805683400482,
+      202.35794020886533
+     ],
+     "frames": 3226,
+     "count_window_s": [
+      182.04992924979888,
+      202.35794020886533
+     ],
+     "presence": {
+      "frames": 3226,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 60,
+      "fraction": 0.018598884066955982,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 1,
+      "gap_ms": {
+       "n": 1,
+       "mean": 250.12001395225525,
+       "p50": 250.12001395225525,
+       "p95": 250.12001395225525,
+       "p99": 250.12001395225525,
+       "max": 250.12001395225525
+      },
+      "longest_gap_ms": 250.12001395225525,
+      "hands_per_frame_hist": {
+       "0": 60,
+       "1": 3166
+      }
+     },
+     "identity": {
+      "tracks": 1,
+      "handedness_flips": 16,
+      "longest_track_fraction": 0.981401115933044
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 3158,
+       "mean": 2.062029726015772,
+       "p50": 0.9212663648323702,
+       "p95": 6.07556026900376,
+       "p99": 7.3434939855283226,
+       "max": 8.652899225004875
+      },
+      "palm_px": {
+       "p5": 221.90216064453125,
+       "p50": 297.38623046875,
+       "p95": 315.223388671875
+      }
+     },
+     "noise": {
+      "palm_px": 297.38623046875,
+      "index_tip_hf_pct_of_palm": 0.24749592767690648,
+      "index_tip_spread_pct_of_palm": 48.15638201977844,
+      "thumb_tip_hf_pct_of_palm": 0.24371254427794156,
+      "thumb_tip_spread_pct_of_palm": 56.807125517406696,
+      "wrist_hf_pct_of_palm": 0.2462945552545825,
+      "wrist_spread_pct_of_palm": 62.29939458695306,
+      "palm_centre_hf_pct_of_palm": 0.1507245407864745,
+      "palm_centre_spread_pct_of_palm": 58.4261918620402
+     }
+    }
+   }
+  },
+  {
+   "label": "pinch_lift",
+   "t0": 209.59677974996157,
+   "t1": 224.05773104191758,
+   "t_count0": 202.35797724989243,
+   "expected_count": 3,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "pinch_lift",
+     "window_s": [
+      209.59677974996157,
+      224.05773104191758
+     ],
+     "frames": 3469,
+     "count_window_s": [
+      202.35797724989243,
+      224.05773104191758
+     ],
+     "presence": {
+      "frames": 3469,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 3469
+      }
+     },
+     "identity": {
+      "tracks": 1,
+      "handedness_flips": 0,
+      "longest_track_fraction": 1.0
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 3465,
+       "mean": 0.521388059212065,
+       "p50": 0.36634045430436407,
+       "p95": 1.6412948969240457,
+       "p99": 2.3157492798562616,
+       "max": 2.916439156804376
+      },
+      "palm_px": {
+       "p5": 125.81094360351562,
+       "p50": 294.82061767578125,
+       "p95": 310.4180908203125
+      }
+     },
+     "noise": {
+      "palm_px": 294.82061767578125,
+      "index_tip_hf_pct_of_palm": 0.26348135866870354,
+      "index_tip_spread_pct_of_palm": 14.47161028589907,
+      "thumb_tip_hf_pct_of_palm": 0.18979030581752165,
+      "thumb_tip_spread_pct_of_palm": 20.464092234896043,
+      "wrist_hf_pct_of_palm": 0.23135920921124242,
+      "wrist_spread_pct_of_palm": 24.76969017301263,
+      "palm_centre_hf_pct_of_palm": 0.12717691422149932,
+      "palm_centre_spread_pct_of_palm": 14.839830924980243
+     }
+    }
+   }
+  },
+  {
+   "label": "throw_forward",
+   "t0": 232.25108429184183,
+   "t1": 246.70986529183574,
+   "t_count0": 224.05776487500407,
+   "expected_count": 4,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "throw_forward",
+     "window_s": [
+      232.25108429184183,
+      246.70986529183574
+     ],
+     "frames": 3467,
+     "count_window_s": [
+      224.05776487500407,
+      246.70986529183574
+     ],
+     "presence": {
+      "frames": 3467,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 3382,
+       "2": 85
+      }
+     },
+     "identity": {
+      "tracks": 5,
+      "handedness_flips": 26,
+      "longest_track_fraction": 1.0
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 3479,
+       "mean": 1.5450172718356063,
+       "p50": 0.8054940956193083,
+       "p95": 6.08320098049942,
+       "p99": 9.190465893919233,
+       "max": 17.86937755165241
+      },
+      "palm_px": {
+       "p5": 247.79290771484375,
+       "p50": 312.8768310546875,
+       "p95": 361.0355224609375
+      }
+     },
+     "noise": {
+      "palm_px": 309.47786503984804,
+      "index_tip_hf_pct_of_palm": 0.5778602796787523,
+      "index_tip_spread_pct_of_palm": 33.65716016089043,
+      "thumb_tip_hf_pct_of_palm": 1.0566193030096203,
+      "thumb_tip_spread_pct_of_palm": 33.97983765850673,
+      "wrist_hf_pct_of_palm": 0.9447313322022919,
+      "wrist_spread_pct_of_palm": 34.028059909103476,
+      "palm_centre_hf_pct_of_palm": 0.39682158944156926,
+      "palm_centre_spread_pct_of_palm": 31.626707156336696
+     }
+    }
+   }
+  },
+  {
+   "label": "throw_left",
+   "t0": 251.77334279194474,
+   "t1": 263.2263999169227,
+   "t_count0": 246.70990449981764,
+   "expected_count": 3,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "throw_left",
+     "window_s": [
+      251.77334279194474,
+      263.2263999169227
+     ],
+     "frames": 2748,
+     "count_window_s": [
+      246.70990449981764,
+      263.2263999169227
+     ],
+     "presence": {
+      "frames": 2748,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 2747,
+       "2": 1
+      }
+     },
+     "identity": {
+      "tracks": 2,
+      "handedness_flips": 0,
+      "longest_track_fraction": 1.0
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 2744,
+       "mean": 0.8500148763967331,
+       "p50": 0.3342289998386573,
+       "p95": 3.3224888665806773,
+       "p99": 6.569654333608288,
+       "max": 9.268757931287405
+      },
+      "palm_px": {
+       "p5": 296.1412353515625,
+       "p50": 338.9027099609375,
+       "p95": 350.7701110839844
+      }
+     },
+     "noise": {
+      "palm_px": 338.9027099609375,
+      "index_tip_hf_pct_of_palm": 0.2704109822271856,
+      "index_tip_spread_pct_of_palm": 26.725501307319732,
+      "thumb_tip_hf_pct_of_palm": 0.24426483871440846,
+      "thumb_tip_spread_pct_of_palm": 21.404584839989756,
+      "wrist_hf_pct_of_palm": 0.30822541937101994,
+      "wrist_spread_pct_of_palm": 16.36933727408258,
+      "palm_centre_hf_pct_of_palm": 0.16677872477867398,
+      "palm_centre_spread_pct_of_palm": 19.398655436335744
+     }
+    }
+   }
+  },
+  {
+   "label": "throw_right",
+   "t0": 267.7108103749342,
+   "t1": 279.17049804190174,
+   "t_count0": 263.22642304189503,
+   "expected_count": 3,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "throw_right",
+     "window_s": [
+      267.7108103749342,
+      279.17049804190174
+     ],
+     "frames": 2747,
+     "count_window_s": [
+      263.22642304189503,
+      279.17049804190174
+     ],
+     "presence": {
+      "frames": 2747,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 2747
+      }
+     },
+     "identity": {
+      "tracks": 1,
+      "handedness_flips": 0,
+      "longest_track_fraction": 1.0
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 2743,
+       "mean": 1.1134825942630417,
+       "p50": 0.42660477663540886,
+       "p95": 4.470051997759272,
+       "p99": 10.208566942001472,
+       "max": 13.074101305754759
+      },
+      "palm_px": {
+       "p5": 257.5395812988281,
+       "p50": 297.7950134277344,
+       "p95": 320.41400146484375
+      }
+     },
+     "noise": {
+      "palm_px": 297.7950134277344,
+      "index_tip_hf_pct_of_palm": 0.3135324817907771,
+      "index_tip_spread_pct_of_palm": 46.95859265083832,
+      "thumb_tip_hf_pct_of_palm": 0.22277745259823828,
+      "thumb_tip_spread_pct_of_palm": 39.802800162776805,
+      "wrist_hf_pct_of_palm": 0.31274129538908807,
+      "wrist_spread_pct_of_palm": 23.134399901948598,
+      "palm_centre_hf_pct_of_palm": 0.15727073774313155,
+      "palm_centre_spread_pct_of_palm": 30.864074398551285
+     }
+    }
+   }
+  },
+  {
+   "label": "throw_up",
+   "t0": 283.42886104178615,
+   "t1": 294.88834404200315,
+   "t_count0": 279.17052762489766,
+   "expected_count": 3,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "throw_up",
+     "window_s": [
+      283.42886104178615,
+      294.88834404200315
+     ],
+     "frames": 2749,
+     "count_window_s": [
+      279.17052762489766,
+      294.88834404200315
+     ],
+     "presence": {
+      "frames": 2749,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 2741,
+       "2": 8
+      }
+     },
+     "identity": {
+      "tracks": 3,
+      "handedness_flips": 4,
+      "longest_track_fraction": 1.0
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 2745,
+       "mean": 0.6442880764635689,
+       "p50": 0.483510120276004,
+       "p95": 1.734073284447507,
+       "p99": 3.0751359233492885,
+       "max": 5.072504607357436
+      },
+      "palm_px": {
+       "p5": 190.38787841796875,
+       "p50": 329.23040771484375,
+       "p95": 372.3104248046875
+      }
+     },
+     "noise": {
+      "palm_px": 329.23040771484375,
+      "index_tip_hf_pct_of_palm": 0.3017018841229419,
+      "index_tip_spread_pct_of_palm": 15.885732839016475,
+      "thumb_tip_hf_pct_of_palm": 0.2864026293302052,
+      "thumb_tip_spread_pct_of_palm": 16.844725432976816,
+      "wrist_hf_pct_of_palm": 0.37164733367236946,
+      "wrist_spread_pct_of_palm": 18.71214737701912,
+      "palm_centre_hf_pct_of_palm": 0.18045583432641576,
+      "palm_centre_spread_pct_of_palm": 13.131440936235833
+     }
+    }
+   }
+  },
+  {
+   "label": "throw_down",
+   "t0": 299.8014954167884,
+   "t1": 311.2602908338886,
+   "t_count0": 294.8883804169018,
+   "expected_count": 3,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "throw_down",
+     "window_s": [
+      299.8014954167884,
+      311.2602908338886
+     ],
+     "frames": 2744,
+     "count_window_s": [
+      294.8883804169018,
+      311.2602908338886
+     ],
+     "presence": {
+      "frames": 2744,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 2744
+      }
+     },
+     "identity": {
+      "tracks": 1,
+      "handedness_flips": 0,
+      "longest_track_fraction": 1.0
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 2740,
+       "mean": 0.5036653508263853,
+       "p50": 0.23788995118516668,
+       "p95": 1.998222554234409,
+       "p99": 3.219575929182419,
+       "max": 4.36488892598059
+      },
+      "palm_px": {
+       "p5": 195.67982482910156,
+       "p50": 252.7158966064453,
+       "p95": 317.8564453125
+      }
+     },
+     "noise": {
+      "palm_px": 252.7158966064453,
+      "index_tip_hf_pct_of_palm": 0.23200478053240664,
+      "index_tip_spread_pct_of_palm": 19.244344685894912,
+      "thumb_tip_hf_pct_of_palm": 0.1673940539935523,
+      "thumb_tip_spread_pct_of_palm": 23.001358713618274,
+      "wrist_hf_pct_of_palm": 0.17916124898196145,
+      "wrist_spread_pct_of_palm": 18.934839287720816,
+      "palm_centre_hf_pct_of_palm": 0.09963986940897342,
+      "palm_centre_spread_pct_of_palm": 17.140371847849917
+     }
+    }
+   }
+  },
+  {
+   "label": "throw_back",
+   "t0": 315.48401283379644,
+   "t1": 326.9340852089226,
+   "t_count0": 311.260319666937,
+   "expected_count": 3,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "throw_back",
+     "window_s": [
+      315.48401283379644,
+      326.9340852089226
+     ],
+     "frames": 2744,
+     "count_window_s": [
+      311.260319666937,
+      326.9340852089226
+     ],
+     "presence": {
+      "frames": 2744,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 150,
+      "fraction": 0.05466472303206997,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 4,
+      "gap_ms": {
+       "n": 4,
+       "mean": 156.32497379556298,
+       "p50": 137.56597694009542,
+       "p95": 325.36437879316503,
+       "p99": 341.8722960259765,
+       "max": 345.9992753341794
+      },
+      "longest_gap_ms": 345.9992753341794,
+      "hands_per_frame_hist": {
+       "0": 150,
+       "1": 2570,
+       "2": 24
+      }
+     },
+     "identity": {
+      "tracks": 4,
+      "handedness_flips": 12,
+      "longest_track_fraction": 0.6322886297376094
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 2585,
+       "mean": 0.8736491482393162,
+       "p50": 0.30558704425453875,
+       "p95": 4.077697299380475,
+       "p99": 9.094912402553925,
+       "max": 26.833675747365838
+      },
+      "palm_px": {
+       "p5": 208.44711303710938,
+       "p50": 264.6763000488281,
+       "p95": 302.57489013671875
+      }
+     },
+     "noise": {
+      "palm_px": 277.05320434804884,
+      "index_tip_hf_pct_of_palm": 0.2726735934983836,
+      "index_tip_spread_pct_of_palm": 22.920924404215747,
+      "thumb_tip_hf_pct_of_palm": 0.19395499259175852,
+      "thumb_tip_spread_pct_of_palm": 23.00455699305211,
+      "wrist_hf_pct_of_palm": 0.21061744208361244,
+      "wrist_spread_pct_of_palm": 12.855572311540175,
+      "palm_centre_hf_pct_of_palm": 0.12921357287105084,
+      "palm_centre_spread_pct_of_palm": 12.366405522567742
+     }
+    }
+   }
+  },
+  {
+   "label": "wrist_roll",
+   "t0": 331.9537084167823,
+   "t1": 340.9548002919182,
+   "t_count0": 326.9341229998972,
+   "expected_count": null,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "wrist_roll",
+     "window_s": [
+      331.9537084167823,
+      340.9548002919182
+     ],
+     "frames": 2159,
+     "count_window_s": [
+      326.9341229998972,
+      340.9548002919182
+     ],
+     "presence": {
+      "frames": 2159,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 2151,
+       "2": 8
+      }
+     },
+     "identity": {
+      "tracks": 3,
+      "handedness_flips": 0,
+      "longest_track_fraction": 1.0
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 2155,
+       "mean": 0.37264158704749856,
+       "p50": 0.25350031231622017,
+       "p95": 1.1625912795665836,
+       "p99": 1.8378488931224797,
+       "max": 2.798235441457631
+      },
+      "palm_px": {
+       "p5": 252.0213623046875,
+       "p50": 267.4329833984375,
+       "p95": 307.2995300292969
+      }
+     },
+     "noise": {
+      "palm_px": 267.4815368652344,
+      "index_tip_hf_pct_of_palm": 0.27748803136897077,
+      "index_tip_spread_pct_of_palm": 23.306422767798825,
+      "thumb_tip_hf_pct_of_palm": 0.235748237940473,
+      "thumb_tip_spread_pct_of_palm": 17.750485320031693,
+      "wrist_hf_pct_of_palm": 0.2244067463563931,
+      "wrist_spread_pct_of_palm": 7.837166928983831,
+      "palm_centre_hf_pct_of_palm": 0.14586702589114167,
+      "palm_centre_spread_pct_of_palm": 10.11499360798007
+     }
+    }
+   }
+  },
+  {
+   "label": "natural",
+   "t0": 344.3974179169163,
+   "t1": 356.39847020898014,
+   "t_count0": 340.9548340837937,
+   "expected_count": null,
+   "asked_hands": null,
+   "trackers": {
+    "mp-coreml-ane": {
+     "label": "natural",
+     "window_s": [
+      344.3974179169163,
+      356.39847020898014
+     ],
+     "frames": 2878,
+     "count_window_s": [
+      340.9548340837937,
+      356.39847020898014
+     ],
+     "presence": {
+      "frames": 2878,
+      "asked_hands": null,
+      "extra_hands": {
+       "frames": null,
+       "episodes": 0,
+       "longest_ms": 0.0
+      },
+      "frames_with_no_hand": 0,
+      "fraction": 0.0,
+      "frames_with_more_hands_than_asked": null,
+      "gaps": 0,
+      "gap_ms": {
+       "n": 0
+      },
+      "longest_gap_ms": 0.0,
+      "hands_per_frame_hist": {
+       "1": 2811,
+       "2": 67
+      }
+     },
+     "identity": {
+      "tracks": 7,
+      "handedness_flips": 6,
+      "longest_track_fraction": 1.0
+     },
+     "motion": {
+      "palm_speed_hand_sizes_per_s": {
+       "n": 2912,
+       "mean": 2.6832028007337527,
+       "p50": 2.282782012135719,
+       "p95": 6.290887782968325,
+       "p99": 9.338395192925125,
+       "max": 38.18488290991897
+      },
+      "palm_px": {
+       "p5": 186.57852172851562,
+       "p50": 315.4122314453125,
+       "p95": 373.64764404296875
+      }
+     },
+     "noise": {
+      "palm_px": 316.3442687988281,
+      "index_tip_hf_pct_of_palm": 0.5924521219486399,
+      "index_tip_spread_pct_of_palm": 43.18333384944524,
+      "thumb_tip_hf_pct_of_palm": 0.43751469392483633,
+      "thumb_tip_spread_pct_of_palm": 41.18327481010217,
+      "wrist_hf_pct_of_palm": 0.549498562373559,
+      "wrist_spread_pct_of_palm": 33.50723169247371,
+      "palm_centre_hf_pct_of_palm": 0.3316966652733449,
+      "palm_centre_spread_pct_of_palm": 31.688894689922382
+     }
+    }
+   }
+  }
+ ],
+ "run_id": "G0-target-geometry",
+ "recording": "demo3d-a",
+ "mode": "every_frame",
+ "capture": {
+  "spec": "type=ultrawide,w=1920,h=1080,fps=240,binned=1,script=demo3d,record=1,imu=1,name=demo3d-a",
+  "camera": "Back Ultra Wide Camera",
+  "requested_fps": 240,
+  "torch": null,
+  "luma_mean_0_255": {
+   "max": 106.06078431372549,
+   "mean": 65.4685898403348,
+   "min": 2.636764705882353,
+   "n": 85747,
+   "p50": 65.39264705882353,
+   "p90": 68.87598039215686,
+   "p95": 70.12240196078432,
+   "p99": 73.05720588235293
+  },
+  "exposure_ms_p50": 3.955,
+  "iso_p50": 745.8461303710938,
+  "optical_axis_elevation_deg": 89.58347996697034
+ }
+}

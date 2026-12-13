@@ -1,0 +1,33 @@
+{
+  "tracker": {
+    "name": "mp-coreml-gpu",
+    "family": "mediapipe-hand-landmarker-full",
+    "runtime": "coreml",
+    "compute": "CPU_AND_GPU",
+    "precision": "fp16",
+    "provides": [
+      "z_rel",
+      "world",
+      "handedness"
+    ],
+    "max_hands": 2,
+    "license": "Apache-2.0 (weights, Google) + MIT (pipeline port, fasthands)",
+    "models": {
+      "detector": "perception/.venv/lib/python3.12/site-packages/fasthands/models/hand_detector.mlpackage",
+      "landmark": "perception/.venv/lib/python3.12/site-packages/fasthands/models/hand_landmarks_detector.mlpackage"
+    },
+    "notes": "policy=DetectorPolicy(fill_interval=1, search_interval=1), fast_crop=True"
+  },
+  "recording": "rubik-two-hands",
+  "mode": "every_frame",
+  "frame_w": 1280,
+  "frame_h": 720,
+  "fps": 29.5,
+  "n_source_frames": 803,
+  "extra": {
+    "timestamps_synthetic": true,
+    "max_side": 1280,
+    "start": 0,
+    "stop": null
+  }
+}

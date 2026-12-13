@@ -1,0 +1,67 @@
+name: AirControlLab
+options:
+  bundleIdPrefix: com.aircontrol.lab
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+packages:
+  ACTrackingCore:
+    path: ../../swift/ACTrackingCore
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+targets:
+  AirControlLab:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources
+    dependencies:
+      - package: ACTrackingCore
+        product: ACWire
+      - package: ACTrackingCore
+        product: ACInteraction
+      - package: ACTrackingCore
+        product: ACSurface
+      - package: ACTrackingCore
+        product: ACSurfaceVision
+      - package: ACTrackingCore
+        product: ACTracking
+      - package: ACTrackingCore
+        product: ACTrackingCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aircontrol.lab.aircontrollab
+        ENABLE_APP_SANDBOX: NO
+        GENERATE_INFOPLIST_FILE: NO
+        COMBINE_HIDPI_IMAGES: YES
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Air Control Lab
+        CFBundleName: AirControlLab
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSMicrophoneUsageDescription: Air Control Lab listens while you dictate, and for taps and knocks on the desk while you have "Listen for knocks" on. Sound is worked on in this Mac and not kept.
+        NSSpeechRecognitionUsageDescription: Air Control Lab turns what you dictate into text, on this Mac.
+        NSMotionUsageDescription: Air Control Lab reads head motion from your AirPods to measure what they can add, and only while you switch that on.
+        NSHighResolutionCapable: true
+        NSCameraUsageDescription: Air Control Lab tracks your hands with the Mac's camera to drive the live view and demos.
+        NSLocalNetworkUsageDescription: Air Control Lab receives hand-tracking packets from the iPhone sensor on your local network.
+        NSBonjourServices: [_aircontrol._udp]
+  aclab-send:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Tools/aclab-send
+    dependencies:
+      - package: ACTrackingCore
+        product: ACWire
+    settings:
+      base:
+        PRODUCT_NAME: aclab-send

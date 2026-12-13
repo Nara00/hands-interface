@@ -1,0 +1,1773 @@
+{
+  "board" : {
+    "drops" : 24,
+    "grabs" : 24,
+    "maxDragDistancePx" : 639,
+    "throws" : 2,
+    "twoHandTransforms" : 0
+  },
+  "checks" : {
+    "actionDispatcher" : {
+      "appleScriptAuthorised" : {
+        "pass" : true,
+        "seen" : "Optional((executable: \"\/usr\/bin\/osascript\", arguments: [], input: Optional(\"tell application \\\"Music\\\" to playpause\")))"
+      },
+      "brightness" : {
+        "pass" : true,
+        "seen" : "keys true, set 0.5625"
+      },
+      "doubleClick" : {
+        "pass" : true,
+        "seen" : "[\"1x1\", \"2x1\", \"1x2\", \"2x2\"]"
+      },
+      "driveBrightness" : {
+        "pass" : true,
+        "seen" : "up 3 down 4 set 0.7"
+      },
+      "driveCanvas" : {
+        "pass" : true,
+        "seen" : "(0.7, 0.3, 0.10000000000000009) 1.0 0.0"
+      },
+      "driveKeysCarried" : {
+        "pass" : true,
+        "seen" : "[1, 2, 3] [124, 124, 124] [123] then 0"
+      },
+      "drivePointer" : {
+        "pass" : true,
+        "seen" : "Optional((130.0, 80.0)) Optional((1439.0, 0.0))"
+      },
+      "driveScroll" : {
+        "pass" : true,
+        "seen" : "[1, 4, 4, 4, 4, 4, 8] total 2.0"
+      },
+      "driveVolumeClamped" : {
+        "pass" : true,
+        "seen" : "0.6 0.25 1.0 0.0 1.0"
+      },
+      "driveZoomFallback" : {
+        "pass" : true,
+        "seen" : "first 0, plus true, minus 3"
+      },
+      "driveZoomRotationHooks" : {
+        "pass" : true,
+        "seen" : "zoom hook 1, rotation none true"
+      },
+      "hooksAndCanvas" : {
+        "pass" : true,
+        "seen" : "[\"Music\"] [\"tick\"] [ACSurface.Action.CanvasAction.undo, ACSurface.Action.CanvasAction.colour(red: 1.0, green: 0.0, blue: 0.0)]"
+      },
+      "key" : {
+        "pass" : true,
+        "seen" : "[\"10:40:1179648\", \"11:40:1179648\"]"
+      },
+      "keys" : {
+        "pass" : true,
+        "seen" : "[0, 0, 9, 9]"
+      },
+      "launch" : {
+        "pass" : true,
+        "seen" : "[\"com.example.nothing\"] failed(\"no application com.example.nothing\")"
+      },
+      "media" : {
+        "pass" : true,
+        "seen" : "[\"14\/8\/16\/10 14\/8\/16\/11\", \"14\/8\/17\/10 14\/8\/17\/11\", \"14\/8\/18\/10 14\/8\/18\/11\"]"
+      },
+      "noAccessibilityDrives" : {
+        "pass" : true,
+        "seen" : "refused(\"Accessibility is off\")"
+      },
+      "noAccessibilityRefused" : {
+        "pass" : true,
+        "seen" : "[\"refused(\\\"Accessibility is off\\\")\", \"refused(\\\"Accessibility is off\\\")\", \"refused(\\\"Accessibility is off\\\")\", \"refused(\\\"Accessibility is off\\\")\", \"refused(\\\"Accessibility is off\\\")\", \"refused(\\\"Accessibility is off\\\")\", \"refused(\\\"Accessibility is off\\\")\"]"
+      },
+      "openURL" : {
+        "pass" : true,
+        "seen" : "[\"https:\/\/example.com\/a?b=1\", \"file:\/\/\/Users\/someone\/notes.txt (with a yes)\", \"spotify:track:42 (with a yes)\"]"
+      },
+      "openURLRefusesMalformed" : {
+        "pass" : true,
+        "seen" : "8 refused"
+      },
+      "openURLThatRunsNeedsAuthorisation" : {
+        "pass" : true,
+        "seen" : "refused without: true, opened with: true"
+      },
+      "otherButtons" : {
+        "pass" : true,
+        "seen" : "[\"25b2\", \"26b2\"]"
+      },
+      "pass" : true,
+      "refusalsSeen" : {
+        "pass" : true,
+        "seen" : "[\"refused(\\\"not authorised\\\")\", \"refused(\\\"not authorised\\\")\", \"refused(\\\"not authorised\\\")\"]"
+      },
+      "refused_appleScript" : {
+        "pass" : true,
+        "seen" : "refused(\"not authorised\")"
+      },
+      "refused_shell" : {
+        "pass" : true,
+        "seen" : "refused(\"not authorised\")"
+      },
+      "refused_shortcut" : {
+        "pass" : true,
+        "seen" : "refused(\"not authorised\")"
+      },
+      "shellAuthorised" : {
+        "pass" : true,
+        "seen" : "Optional((executable: \"\/bin\/zsh\", arguments: [\"-c\", \"say \\'hi\\' && open -a Notes\"], input: nil))"
+      },
+      "shortcutAuthorised" : {
+        "pass" : true,
+        "seen" : "Optional((executable: \"\/usr\/bin\/shortcuts\", arguments: [\"run\", \"Focus; rm -rf ~\"], input: nil))"
+      },
+      "system" : {
+        "pass" : true,
+        "seen" : "[\"appExpose:125\", \"lockScreen:12\", \"missionControl:126\", \"nextSpace:124\", \"previousSpace:123\", \"screenshot:20\", \"showDesktop:103\", \"spotlight:49\"]"
+      },
+      "systemOwnShortcut" : {
+        "pass" : true,
+        "seen" : "99 nil"
+      },
+      "type" : {
+        "pass" : true,
+        "seen" : "Hé ✓😀"
+      },
+      "volumeSteps" : {
+        "pass" : true,
+        "seen" : "0.5625 0.375 1.0 0.0 mute 1"
+      },
+      "volumeWithoutDevice" : {
+        "pass" : true,
+        "seen" : "failed(\"the output has no volume control\")"
+      }
+    },
+    "airUI" : {
+      "aFistPressesNothing" : {
+        "pass" : true,
+        "seen" : "pressed [] held false"
+      },
+      "aPinchBegunElsewhereStaysTheDemos" : {
+        "pass" : true,
+        "seen" : "pressed [] focus while pinching [:]"
+      },
+      "aPinchOnAButtonPressesItOnceAndIsNotTheDemos" : {
+        "pass" : true,
+        "seen" : "before the commit [] pressed [\"b\"] the demo saw a pinch false still held false"
+      },
+      "aQuickClickPresses" : {
+        "pass" : true,
+        "seen" : "pressed [\"a\"] held false"
+      },
+      "pass" : true,
+      "theFocusIsSticky" : {
+        "pass" : true,
+        "seen" : "outside - kept a beyond - neighbour b"
+      }
+    },
+    "board2D" : {
+      "fistSpeed" : 0,
+      "followedPx" : 128.00000000000011,
+      "pass" : true,
+      "throwPxPerS" : 501,
+      "twoHandScale" : 2.576941016011038,
+      "twoHandTurn" : 0.24497866312686434
+    },
+    "canvas" : {
+      "brushWidths" : {
+        "pass" : true,
+        "seen" : "size 0: documented 2.0 px, measured 2.00 px; size 1: documented 30.0 px, measured 30.00 px"
+      },
+      "colourMidStroke" : {
+        "pass" : true,
+        "seen" : "first #FF0000 width 0.0104, second #0000FF width 0.03; first red all along in the PNG: true"
+      },
+      "eraser" : {
+        "pass" : true,
+        "seen" : "crossing gone true, rest kept true, back after undo true, gone after redo true, erasing bare paper added 0 steps"
+      },
+      "guide" : {
+        "pass" : true,
+        "seen" : "near stroke on the ruler: true; far stroke guided false, its y spans 0.0154"
+      },
+      "paperView" : {
+        "pass" : true,
+        "seen" : "rendered 800 x 600: crossing cleared by the live eraser true, ink beside it true"
+      },
+      "pass" : true,
+      "redStroke" : {
+        "pass" : true,
+        "seen" : "red at 11\/11 places along it, 3924 red pixels, 0 beyond its width (half-width 4.2 px + 2.5)"
+      },
+      "render20k" : {
+        "pass" : true,
+        "seen" : "20154 points in 106 strokes to a 2000 x 1500 PNG (1403504 bytes) in 278 ms; one frame (cached ink + a 2000-sample stroke in progress, 2400 x 1800) in 7.6 ms"
+      },
+      "shapes" : {
+        "pass" : true,
+        "seen" : "line: places ok ink true bare true; rectangle: places ok ink true bare true; ellipse: places ok ink true bare true"
+      },
+      "smoothing" : {
+        "pass" : true,
+        "seen" : "still: 1.46 mm raw, 0.47 mm smoothed (kept samples); moving at 15 cm\/s: 1.06 mm raw across the stroke, 0.64 mm smoothed, lag along it 0.99 mm; a corner taken at 15 cm\/s without slowing cut by 0.38 mm"
+      },
+      "svg" : {
+        "pass" : true,
+        "seen" : "6 strokes, 6 paths, 1 mask, parsed: yes, 6 path elements, 21262 bytes"
+      },
+      "twoAtOnce" : {
+        "pass" : true,
+        "seen" : "2 live, 2 finished with [61, 61] samples, each on its own line: true"
+      },
+      "undoRedoClear" : {
+        "pass" : true,
+        "seen" : "counts [3, 2, 3, 0, 3, 0, 2, 3, 0] (expected [3, 2, 3, 0, 3, 0, 2, 3, 0]); redo emptied by a new stroke: true"
+      }
+    },
+    "deskDictation" : {
+      "aClickElsewhereAndADragAreNotListenedTo" : {
+        "pass" : true,
+        "seen" : "starts 0"
+      },
+      "aClickInATextFieldIsHeardAndWrittenOnce" : {
+        "pass" : true,
+        "seen" : "listening true before the silence [] written [\"hola mundo\"]"
+      },
+      "aFieldThatLostTheKeyboardASecondPressAndTheSwitchWriteNothing" : {
+        "pass" : true,
+        "seen" : "after the focus moved [] after a press [] after the switch []"
+      },
+      "nothingHeardEndsByItself" : {
+        "pass" : true,
+        "seen" : "phase idle stops 1"
+      },
+      "pass" : true
+    },
+    "deskEvents" : {
+      "coastPhases" : {
+        "pass" : true,
+        "seen" : "1 4 8"
+      },
+      "fingerPhases" : {
+        "pass" : true,
+        "seen" : "1 4 8"
+      },
+      "keyDownThenUp" : {
+        "pass" : true,
+        "seen" : "10 11"
+      },
+      "ownShortcut" : {
+        "pass" : true,
+        "seen" : "Optional(AirControlLab.DeskEvents.Shortcut(key: 99, flags: __C.CGEventFlags(rawValue: 8388608)))"
+      },
+      "pass" : true,
+      "precisePoints" : {
+        "pass" : true,
+        "seen" : "precise true dy -12.0 dx 0.0"
+      },
+      "sideways" : {
+        "pass" : true,
+        "seen" : "dx 7.0 dy 0.0"
+      },
+      "slowScrollCarried" : {
+        "pass" : true,
+        "seen" : "4.0"
+      },
+      "switchedOffShortcut" : {
+        "pass" : true,
+        "seen" : ""
+      },
+      "systemShortcuts" : {
+        "pass" : true,
+        "seen" : "Optional(AirControlLab.DeskEvents.Shortcut(key: 124, flags: __C.CGEventFlags(rawValue: 8650752))) Optional(AirControlLab.DeskEvents.Shortcut(key: 123, flags: __C.CGEventFlags(rawValue: 8650752)))"
+      }
+    },
+    "deskGestures" : {
+      "dockSwipeFields" : {
+        "pass" : true,
+        "seen" : "type 30 hid 23 phase 4 motion 2 progress 0.4000000059604645 v 12.0"
+      },
+      "dockSwipePayload" : {
+        "pass" : true,
+        "seen" : "events 2+2 payload 96\/68 bytes, count 2\/1, progress -32768\/16384, payload kept true\/true"
+      },
+      "dockSwipeTrack" : {
+        "pass" : true,
+        "seen" : "1 2 end 4 v 20.0 back 8"
+      },
+      "gateShut" : {
+        "pass" : true,
+        "seen" : ""
+      },
+      "magnify" : {
+        "pass" : true,
+        "seen" : "type 30 m 0.25 phase 1; type 30 m 0.25 phase 4; type 30 m 0.25 phase 8; type 30 m 0.25 phase 16"
+      },
+      "ownShortcuts" : {
+        "pass" : true,
+        "seen" : "desktop 99\/8388608 spotlight none launchpad 37\/1310720 next 124\/8650752"
+      },
+      "pass" : true,
+      "rotate" : {
+        "pass" : true,
+        "seen" : "type 18 r -12.5 phase 1; type 18 r -12.5 phase 4; type 18 r -12.5 phase 8; type 18 r -12.5 phase 16"
+      },
+      "rotateHasNoPublicWay" : {
+        "pass" : true,
+        "seen" : ""
+      },
+      "sameAsDeskEvents" : {
+        "pass" : true,
+        "seen" : ""
+      },
+      "smartMagnify" : {
+        "pass" : true,
+        "seen" : "32"
+      },
+      "systemActionKeys" : {
+        "pass" : true,
+        "seen" : "10 key 126 flags 8650752; 11 key 126 flags 8650752"
+      },
+      "systemShortcuts" : {
+        "pass" : true,
+        "seen" : "missionControl 126\/8650752, appExpose 125\/8650752, showDesktop 103\/8388608, launchpad none, nextSpace 124\/8650752, previousSpace 123\/8650752, spotlight 49\/1048576, lockScreen 12\/1310720, screenshot 20\/1179648"
+      },
+      "thisMac" : {
+        "pass" : true,
+        "seen" : "missionControl 126\/8650752, appExpose 125\/8650752, showDesktop 103\/8388608, launchpad off, nextSpace 124\/8650752, previousSpace 123\/8650752, spotlight off, lockScreen 12\/1310720, screenshot 20\/1179648"
+      },
+      "zoomKeys" : {
+        "pass" : true,
+        "seen" : "in [\"24\", \"24\", \"24\", \"24\"] out [\"27\", \"27\"]"
+      },
+      "zoomKeysThisLayout" : {
+        "pass" : true,
+        "seen" : "in 24 out 27 (US: 24, 27)"
+      },
+      "zoomSteps" : {
+        "pass" : true,
+        "seen" : "slow 1 fast 3 back -2"
+      }
+    },
+    "deskHUD" : {
+      "boxToAppKit" : {
+        "pass" : true,
+        "seen" : "(5.0, 860.0, 10.0, 20.0)"
+      },
+      "compassSize" : {
+        "pass" : true,
+        "seen" : "(172.0, 198.0)"
+      },
+      "layouts" : {
+        "pass" : true,
+        "seen" : "1287 placements clear"
+      },
+      "mainUnchanged" : {
+        "pass" : true,
+        "seen" : "(0.0, 0.0, 1440.0, 900.0)"
+      },
+      "noneDrawsNothing" : {
+        "pass" : true,
+        "seen" : "0"
+      },
+      "pass" : true,
+      "pick0" : {
+        "pass" : true,
+        "seen" : "(100.0, 899.5) -> (0.0, 0.0, 1440.0, 900.0)"
+      },
+      "pick1" : {
+        "pass" : true,
+        "seen" : "(400.0, 900.0) -> (300.0, 900.0, 1920.0, 1080.0)"
+      },
+      "pick2" : {
+        "pass" : true,
+        "seen" : "(1439.9, 500.0) -> (0.0, 0.0, 1440.0, 900.0)"
+      },
+      "pick3" : {
+        "pass" : true,
+        "seen" : "(1440.0, 500.0) -> (1440.0, 120.0, 1920.0, 1080.0)"
+      },
+      "pick4" : {
+        "pass" : true,
+        "seen" : "(-0.5, 10.0) -> (-1920.0, -180.0, 1920.0, 1080.0)"
+      },
+      "pick5" : {
+        "pass" : true,
+        "seen" : "(0.0, -0.5) -> (-200.0, -1080.0, 1920.0, 1080.0)"
+      },
+      "pick6" : {
+        "pass" : true,
+        "seen" : "(5000.0, 500.0) -> (1440.0, 120.0, 1920.0, 1080.0)"
+      },
+      "ringSize" : {
+        "pass" : true,
+        "seen" : "32.0"
+      },
+      "roundTrip_above" : {
+        "pass" : true,
+        "seen" : "(-200.0, 900.0, 1920.0, 1080.0)"
+      },
+      "roundTrip_below" : {
+        "pass" : true,
+        "seen" : "(300.0, -1080.0, 1920.0, 1080.0)"
+      },
+      "roundTrip_left" : {
+        "pass" : true,
+        "seen" : "(-1920.0, 0.0, 1920.0, 1080.0)"
+      },
+      "roundTrip_right" : {
+        "pass" : true,
+        "seen" : "(1440.0, -300.0, 1920.0, 1080.0)"
+      },
+      "toCG_above" : {
+        "pass" : true,
+        "seen" : "(-200.0, -1080.0, 1920.0, 1080.0)"
+      },
+      "toCG_below" : {
+        "pass" : true,
+        "seen" : "(300.0, 900.0, 1920.0, 1080.0)"
+      },
+      "toCG_left" : {
+        "pass" : true,
+        "seen" : "(-1920.0, -180.0, 1920.0, 1080.0)"
+      },
+      "toCG_right" : {
+        "pass" : true,
+        "seen" : "(1440.0, 120.0, 1920.0, 1080.0)"
+      }
+    },
+    "deskMicrophone" : {
+      "downmixMono" : {
+        "pass" : true,
+        "seen" : "[1.0, 1.0, 1.0, -1.0]"
+      },
+      "downmixStereo" : {
+        "pass" : true,
+        "seen" : "[0.5, 0.75, 1.0, 0.0]"
+      },
+      "hostTicksToSeconds" : {
+        "pass" : true,
+        "seen" : "1.0 1.5"
+      },
+      "latencySubtracted" : {
+        "pass" : true,
+        "seen" : "9.988 9.988"
+      },
+      "noEngineMade" : {
+        "pass" : true,
+        "seen" : "0"
+      },
+      "pass" : true,
+      "sameClockAsUptime" : {
+        "pass" : true,
+        "seen" : "mach 118875.4239 uptime 118875.4239"
+      }
+    },
+    "deskOnTake" : {
+      "pass" : true,
+      "stillOnAtTheEnd" : true
+    },
+    "edges" : {
+      "deliveredBegan" : 44,
+      "deliveredEnded" : 44,
+      "deliveredEvents" : 130,
+      "engineBegan" : 45,
+      "engineEnded" : 45,
+      "expectedEvents" : 130,
+      "mismatch" : "none",
+      "notToldBecauseCancelledWithinAFrame" : 1,
+      "pass" : true
+    },
+    "headphones" : {
+      "driftAcrossWrap" : true,
+      "driftFarWrap" : true,
+      "driftPlain" : true,
+      "emptyStats" : true,
+      "intervalStats" : true,
+      "joltIsNeither" : true,
+      "lookAsideIsNeither" : true,
+      "nodFound" : true,
+      "nodFoundAt25Hz" : true,
+      "nodWhileTurningIsNeither" : true,
+      "pass" : true,
+      "refusesInAutomatedRun" : true,
+      "shakeFound" : true,
+      "threeNods" : true,
+      "thresholdsAreGuesses" : {
+        "crossRatio" : 0.5,
+        "enterRate" : 0.29999999999999999,
+        "minAngleDeg" : 6,
+        "nodWindow" : 0.59999999999999998,
+        "peakRate" : 0.80000000000000004,
+        "shakeWindow" : 1
+      },
+      "walkingIsNeither" : true
+    },
+    "input" : {
+      "aBeginIsDatedFromWhenTheFingersClosed" : "ok",
+      "aClickCapturedLongAgoSaysSo" : "ok",
+      "aHandRightAfterARestartIsNotTheOldOne" : "ok",
+      "aHandThatLeftSaysWhenItWasLastSeen" : "ok",
+      "aPinchBegunAfterTheChangeIsTheNewConsumers" : "ok",
+      "aPinchIsTheirsWhoHadThePinchesWhenTheFingersClosed" : "ok",
+      "aPointersTimeIsThatOfThePoseItShows" : "ok",
+      "aQuickClicksCommitIsAsOldAsItsRelease" : "ok",
+      "clickFromBeforeAScreenChangeIsNotDelivered" : "ok",
+      "clickNobodySawIsNotCarriedOutLate" : "ok",
+      "clickReadALittleLateIsAClick" : "ok",
+      "clickThenGoneIsOneClick" : "ok",
+      "commitDoesNotDependOnWhenTheDisplayReads" : "ok",
+      "committedAfter150ms" : "ok",
+      "fistIsTakenBackAndNeverCommits" : "ok",
+      "heldPinchDoesNotClearPaintWhenTheHandsBecomeIts" : "ok",
+      "heldPinchIsNothingToTheNextConsumer" : "ok",
+      "latePacketChangesNothing" : "ok",
+      "lostHandEndsCancelledOnce" : "ok",
+      "mirrorEndsWithTheMouseOnAScreenChange" : "ok",
+      "mouseEdges" : "ok",
+      "mouseHeldAcrossAScreenChange" : "ok",
+      "noPressFromAHoldThatWasCutOff" : "ok",
+      "oldCommitSaysHowOldItIs" : "ok",
+      "oneMissingPacketKeepsThePinch" : "ok",
+      "overflowBoundary" : "ok",
+      "overflowCancelsWhatWasShown" : "ok",
+      "overflowDeliversNothingInPart" : "ok",
+      "pass" : true,
+      "pinchBeganCommittedEnded" : "ok",
+      "pinchNumbersOnPointers" : "ok",
+      "pinchTakenBackWithinAFrameNeverHappened" : "ok",
+      "pressAgainAfterOpening" : "ok",
+      "producerChangesWithTheSenderNotWithASeek" : "ok",
+      "releaseOfAHeldPinchSurvivesALongStall" : "ok",
+      "releaseThenPressOfAHigherHandIsOneFrame" : "ok",
+      "releaseThenPressOfALowerHandKeepsItsOrder" : "ok",
+      "repeatedPacketDoesNotKeepTheSourceAlive" : "ok",
+      "repeatsAreCountedNotUsed" : "ok",
+      "resetFromAReplacedProducerIsIgnored" : "ok",
+      "screenChangeEndsTheHoldForGood" : "ok",
+      "seekDoesNotReplayAClick" : "ok",
+      "senderNumberingRestartIsSurvived" : "ok",
+      "sourceChangeCancelsAndOldPacketsAreDropped" : "ok",
+      "stallReleaseThenRegrip" : "ok",
+      "stoppedSourceCancelsOnce" : "ok",
+      "theFenceDoesNotDependOnTheHandBeingShown" : "ok",
+      "theFenceHoldsUntilTheHandWasSeenOpen" : "ok",
+      "theFenceIsForWhatWasHeldAcrossTheChange" : "ok",
+      "unreadMousePressDoesNotCrossAScreenChange" : "ok"
+    },
+    "instrument" : {
+      "constants" : {
+        "heightHighM" : 0.44,
+        "heightLowM" : 0.16,
+        "heightSmoothingS" : 0.070000000000000007,
+        "laneHysteresis" : 0.29999999999999999
+      },
+      "fistNoTail" : {
+        "pass" : true,
+        "tailRmsFistCancelled" : 0,
+        "tailRmsNormalPluck" : 0.039
+      },
+      "noFlutter" : {
+        "laneChangesWith6pctWobble" : 0,
+        "pass" : true
+      },
+      "pass" : true,
+      "pluck" : {
+        "centsFromScale" : 0,
+        "f0Hz" : 440,
+        "noteOns" : 3,
+        "pass" : true,
+        "strums" : 0
+      },
+      "sampleRate" : 48000,
+      "stops" : {
+        "pass" : true,
+        "rmsAfterCancelInteraction" : 0,
+        "rmsAfterHandLost" : 6.1461020852928703e-06,
+        "rmsPlaying" : 0.182
+      },
+      "thereminPitch" : {
+        "centsFromScale" : [
+          0,
+          0,
+          -0
+        ],
+        "expectedNotes" : [
+          "D4",
+          "A4",
+          "E5"
+        ],
+        "f0Hz" : [
+          293.66000000000003,
+          440,
+          659.25
+        ],
+        "pass" : true,
+        "peak" : 0.28100000000000003,
+        "rms" : 0.182
+      }
+    },
+    "macPointer" : {
+      "aTremblingHandScrollsNothing" : "ok",
+      "cancelledNeverClicks" : "ok",
+      "clicksOffMovesOnly" : "ok",
+      "clicksOffWithoutHandLetsGo" : "ok",
+      "coastsAndStops" : "ok",
+      "dragBeginsAfterTheWait" : "ok",
+      "drags" : "ok",
+      "driftingAsItRisesStillScrolls" : "ok",
+      "failedPressNoUp" : "ok",
+      "fistBroughtBackDoesNothing" : "ok",
+      "fistLostDoesNothing" : "ok",
+      "fistNeverClicked" : "ok",
+      "fistOffersFourWays" : "ok",
+      "fistOffMovesPointer" : "ok",
+      "fistOpenedWhereItClosedDoesNothing" : "ok",
+      "fistPullsLeft" : "ok",
+      "fistPullsUp" : "ok",
+      "goneFarThenRisingScrollsNothing" : "ok",
+      "heldBeforeControlNoPress" : "ok",
+      "heldPinchDrags" : "ok",
+      "lostEndsScroll" : "ok",
+      "lostKeepsHolding" : "ok",
+      "lostLetsGo" : "ok",
+      "lostOnce" : "ok",
+      "menuEndsScroll" : "ok",
+      "menuHoldsStill" : "ok",
+      "menuLetsGo" : "ok",
+      "menuWithoutHandLetsGo" : "ok",
+      "mousePointsHandScrolls" : "ok",
+      "mousePointsNoDrag" : "ok",
+      "pass" : true,
+      "pointerStillWhileHeld" : "ok",
+      "pointerWaitsAtPress" : "ok",
+      "pressAtPressPoint" : "ok",
+      "provisionalNoPress" : "ok",
+      "quickClickDown" : "ok",
+      "quickClickUp" : "ok",
+      "quickClickUpWithoutHand" : "ok",
+      "releases" : "ok",
+      "risingPinchScrolls" : "ok",
+      "secondClickAfterFirstUp" : "ok",
+      "secondClickUp" : "ok",
+      "sinkingPinchScrollsTheOtherWay" : "ok",
+      "slidingSidewaysScrollsNothing" : "ok",
+      "slidingUpScrollsNothing" : "ok",
+      "stillPinchClicks" : "ok",
+      "stoppedThenReleasedDoesNotCoast" : "ok",
+      "thenMoves" : "ok",
+      "touchStopsCoasting" : "ok",
+      "typingBeginsNothing" : "ok"
+    },
+    "map" : {
+      "fistNoGlide" : {
+        "movedPt" : 0,
+        "pass" : true
+      },
+      "flightLands" : {
+        "durationS" : 4,
+        "pass" : true,
+        "worstPanStepPt" : 51.277000000000001,
+        "worstZoomStepOctaves" : 0.092999999999999999
+      },
+      "grabStaysUnderHand" : {
+        "joltPt" : 0,
+        "pass" : true,
+        "worstPt" : 3.8365223208730143e-11
+      },
+      "lostHandNoGlide" : {
+        "movedPt" : 0,
+        "pass" : true
+      },
+      "pass" : true,
+      "releaseGlidesToFormula" : {
+        "errorPt" : 8.9357854449190199e-11,
+        "formulaPt" : 255.488,
+        "glidePt" : 255.488,
+        "pass" : true,
+        "releasePtPerS" : 512,
+        "settledAfterS" : 2.7669999999999999
+      },
+      "stillReleaseStays" : {
+        "movedPt" : 0,
+        "pass" : true
+      },
+      "twoHandsZoomAboutMidpoint" : {
+        "handRatio" : 1.8120000000000001,
+        "midpointWorstPt" : 0,
+        "panWorstPt" : 6.9246040650562218e-11,
+        "pass" : true,
+        "turnDeg" : 14.994999999999999,
+        "zoom" : 1.8120000000000001
+      },
+      "twoToOneNoJump" : {
+        "jumpPt" : 0,
+        "pass" : true,
+        "thenWorstPt" : 6.7227478914732085e-11
+      },
+      "zoomButton" : {
+        "at0_15s" : 1.8340000000000001,
+        "pass" : true,
+        "scale" : 2
+      }
+    },
+    "menu" : {
+      "aFistChoosesNothing" : {
+        "pass" : true,
+        "performed" : [
+
+        ],
+        "stillOpen" : true
+      },
+      "aPalmTurnedUpAgainBringsItThere" : {
+        "centre" : "320,300",
+        "opened" : 2,
+        "pass" : true
+      },
+      "aPinchAwayFromItIsTheDemos" : {
+        "pass" : true,
+        "pinchFramesTheDemoSaw" : 22,
+        "stillOpen" : true
+      },
+      "aPinchChoosesOnceOnItsCommit" : {
+        "beforeTheCommit" : [
+
+        ],
+        "otherHandBegan" : 1,
+        "pass" : true,
+        "performed" : [
+          "a"
+        ],
+        "pinchLeaked" : 0,
+        "selectSounds" : 1
+      },
+      "aPinchInTheMiddleCloses" : {
+        "open" : false,
+        "pass" : true,
+        "performed" : [
+
+        ],
+        "pinchLeaked" : 0
+      },
+      "eitherHandChooses" : {
+        "otherHandBeganInTheDemo" : 0,
+        "pass" : true,
+        "performed" : [
+          "b"
+        ]
+      },
+      "frozenHandOpensNothing" : {
+        "opened" : 0,
+        "pass" : true
+      },
+      "nothingToOfferClosesIt" : {
+        "open" : false,
+        "pass" : true
+      },
+      "pass" : true,
+      "staysOpenWhenThePalmTurnsBack" : {
+        "openAfterTheTurn" : true,
+        "openAt0_25s" : false,
+        "openAt0_58s" : true,
+        "openWithNoHand" : true,
+        "pass" : true
+      },
+      "theFocusIsWhatThePointerIsOn" : {
+        "focusSequence" : [
+          "a",
+          "b",
+          "c",
+          "shell.reset",
+          "close",
+          "-"
+        ],
+        "pass" : true,
+        "ticks" : 5
+      },
+      "thePressIsWhereThePointerStood" : {
+        "pass" : true,
+        "performed" : [
+          "a"
+        ]
+      }
+    },
+    "offAxis" : {
+      "bystanderDoesNotTakeOver" : true,
+      "centredHeadEqualsModeOff" : true,
+      "centredVsOffMaxDiff" : 0,
+      "deniedTurnsOff" : true,
+      "failedTurnsOff" : true,
+      "handHoldsCameraRefusesOn" : true,
+      "handTakesCameraTurnsOff" : true,
+      "onThenOffStopsAndTearsDown" : true,
+      "pass" : true,
+      "projectionMatchesMaths" : true,
+      "projectionMaxErr" : 0.0012342345834248647
+    },
+    "paint2D" : {
+      "buttons" : {
+        "isBlue" : true,
+        "nothingDrawnByPresses" : true,
+        "pass" : true,
+        "tool" : "pencil"
+      },
+      "draw" : {
+        "afterClear" : 0,
+        "afterFistStroke" : [
+          21
+        ],
+        "drawn" : [
+          21
+        ],
+        "pass" : true
+      },
+      "eraser" : {
+        "cutInto" : [
+          19,
+          19
+        ],
+        "fistRestores" : true,
+        "pass" : true,
+        "undoErasure" : true,
+        "undoStroke" : true
+      },
+      "pass" : true
+    },
+    "particles" : {
+      "cpuFallback" : {
+        "maxSpeed" : 804,
+        "particles" : 5000,
+        "pass" : true
+      },
+      "device" : "Apple M2 Max",
+      "fistDissolves" : {
+        "burstsAdded" : 0,
+        "pass" : true
+      },
+      "handParts" : {
+        "after" : 0,
+        "capsules" : 21,
+        "inFingerBefore" : 22,
+        "pass" : true
+      },
+      "knotAndBurst" : {
+        "after1_2s" : 10081,
+        "bursts" : 1,
+        "pass" : true,
+        "within40ptBefore" : 822
+      },
+      "metal" : true,
+      "noDrawableNoWait" : {
+        "framesNotPresented" : 30,
+        "msPerFrame" : 0.10000000000000001,
+        "pass" : true
+      },
+      "pass" : true,
+      "violentMotion" : {
+        "maxSpeed" : 942,
+        "pass" : true
+      }
+    },
+    "reader" : {
+      "aMovingReleaseGlidesToTheFormulasRest" : {
+        "pass" : true,
+        "seen" : "rest -1208.3 pt after the release, formula -1215.7 (± 7.4)"
+      },
+      "anEmptyNoteIsRemoved" : {
+        "pass" : true,
+        "seen" : "notes while listening 2, after 8.5 s of silence 1"
+      },
+      "aNoteTakesTheWordsAndEndsOnSilence" : {
+        "pass" : true,
+        "seen" : "started true, listening 1.3 s after the last word true, then ended with \"Check the figures on page 3\""
+      },
+      "aStillOrCancelledReleaseDoesNotGlide" : {
+        "pass" : true,
+        "seen" : "still release moved 0.0 pt, cancelled one 0.0 pt"
+      },
+      "aStrokeTakenBackAsAFistLeavesNothing" : {
+        "pass" : true,
+        "seen" : "strokes while drawing 2, after the fist 1"
+      },
+      "doneIsAlwaysThereAndUsableOnlyWhileDictating" : {
+        "pass" : true,
+        "seen" : "right bar while dictating (count: 3, enabled: true), after (count: 3, enabled: false) (items, Done enabled)"
+      },
+      "inkStaysOnItsPlaceOfThePage" : {
+        "pass" : true,
+        "seen" : "11 points; first drawn at 576.0,400.0 (pinch at 576.0,400.0); after a scroll of 237.6 pt it is -237.6 pt away"
+      },
+      "pageTurnsLandAtTheTop" : {
+        "pass" : true,
+        "seen" : "page 2's top after Next: 18.0 pt below the window's top (margin 18.0); back at 18.0"
+      },
+      "pass" : true,
+      "slidingOverTheDeskScrollsNothing" : {
+        "pass" : true,
+        "seen" : "the page moved 0.0 pt"
+      },
+      "theEndGivesAndSpringsBack" : {
+        "pass" : true,
+        "seen" : "pulled 237.6 pt, the page gave 110.4; 1.5 s later 0.0 from the limit, lowest 0.0"
+      },
+      "thePageRisesWithTheHand" : {
+        "pass" : true,
+        "seen" : "moved -237.6 pt for a hand that rose 20 %, expected -237.6"
+      },
+      "twoHandsZoomAboutTheirMidpoint" : {
+        "pass" : true,
+        "seen" : "zoom 2.0x; the point that was between the hands is 0.0 pt from it"
+      },
+      "undoRemovesTheLastMark" : {
+        "pass" : true,
+        "seen" : "after one undo (0, 1), after two 0, 0"
+      }
+    },
+    "routing" : {
+      "anotherProducerDisarmsTheDesktop" : "ok",
+      "creepingPointerIsATakeover" : "ok",
+      "desktopClickIsNotADemoClick" : "ok",
+      "failedPressIsNotReleased" : "ok",
+      "heldPinchConfirmsTheMenuOnly" : "ok",
+      "lateReadbackIsNotATakeover" : "ok",
+      "menuOpenedByTheOtherHandLetsTheButtonGo" : "ok",
+      "mouseBeforeAnyHandIsNotATakeover" : "ok",
+      "pass" : true,
+      "quickPinchConfirmsTheMenuOnly" : "ok",
+      "replayNeverDrivesTheDesktop" : "ok",
+      "trackpadTakesOver" : "ok",
+      "twoNumberedClicksInARow" : "ok",
+      "withoutDesktopClicksThePinchIsTheDemos" : "ok"
+    },
+    "sceneView" : {
+      "aChangeOfShapeIsMappedPerAxis" : {
+        "pass" : true,
+        "seen" : "old drawable: scale (3.2, 1.25) targets (640, 400) | next: scale (2.0, 2.0) targets (400, 640), wanted (400, 640) at 2.0 x 1.0 | drawn 3"
+      },
+      "aSecondViewIsNotHeldUpByTheFirst" : {
+        "pass" : true,
+        "seen" : "first asking true, still true, hoarded 3 | second waiting true after 3 ms, drawn 1"
+      },
+      "aViewWithoutSizeKeepsNothing" : {
+        "pass" : true,
+        "seen" : "(waiting: false, asking: false) drawn 3"
+      },
+      "drawsAgainAfterARelease" : {
+        "pass" : true,
+        "seen" : "without 1 waiting true drawn 2"
+      },
+      "failures" : [
+
+      ],
+      "frameWithoutADrawableIsNotDrawnAndDoesNotWait" : {
+        "pass" : true,
+        "seen" : "drawn 0 without 1 took 0.9 ms"
+      },
+      "nextFrameIsDrawn" : {
+        "pass" : true,
+        "seen" : "waiting true drawn 1"
+      },
+      "oneFramePerFireWhoeverAsks" : {
+        "pass" : true,
+        "seen" : "a fire: true then false | no drawable: false, then true, then false | drawn 2 | AppKit, off screen: true | another layer's drawable refused: true"
+      },
+      "pass" : true,
+      "releaseGivesBackWhatWaitsAndWhatIsOnItsWay" : {
+        "pass" : true,
+        "seen" : "after (waiting: false, asking: false) later (waiting: false, asking: false)"
+      }
+    },
+    "sound" : {
+      "ceiling" : {
+        "ceiling" : 0.80000001192092896,
+        "nonFiniteSamples" : 0,
+        "pass" : true,
+        "peak" : 0.80000000000000004,
+        "rmsLast300ms" : 0.48799999999999999
+      },
+      "close" : {
+        "centroidHz" : 670,
+        "dc" : 0,
+        "durationMs" : 220,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 87,
+        "peak" : 0.16,
+        "rms" : 0.048500000000000001
+      },
+      "grab" : {
+        "centroidHz" : 297,
+        "dc" : 0,
+        "durationMs" : 120,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 31.699999999999999,
+        "peak" : 0.34000000000000002,
+        "rms" : 0.084099999999999994
+      },
+      "impact" : {
+        "centroidHz" : 155,
+        "dc" : 0,
+        "durationMs" : 200,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 46,
+        "peak" : 0.5,
+        "rms" : 0.10440000000000001
+      },
+      "mixer" : {
+        "pass" : true,
+        "peak" : 0.59799999999999998,
+        "refusedWhenFull" : 5,
+        "startedVoices" : 3
+      },
+      "mute" : {
+        "muteFadeMs" : 5,
+        "pass" : true,
+        "peakAfterFade" : 0,
+        "refusedWhileMuted" : true,
+        "rmsAfterUnmute" : 0.13500000000000001,
+        "soundAtStartOfFade" : true
+      },
+      "offlineProcess" : {
+        "engineRequestsByPlay" : 0,
+        "hardwareTouchesByPlay" : 0,
+        "hardwareTouchesInProcess" : 0,
+        "pass" : true,
+        "playRefusedByOfflineGuard" : true,
+        "realEngineRequests" : 0,
+        "selftestArgument" : true
+      },
+      "open" : {
+        "centroidHz" : 962,
+        "dc" : -0,
+        "durationMs" : 280,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 114.8,
+        "peak" : 0.20000000000000001,
+        "rms" : 0.050500000000000003
+      },
+      "outputRestart" : {
+        "pass" : true,
+        "peakAfterRestart" : 0,
+        "rmsAfterFreshUpdate" : 0.185,
+        "rmsBefore" : 0.36599999999999999
+      },
+      "pass" : true,
+      "release" : {
+        "centroidHz" : 434,
+        "dc" : -0,
+        "durationMs" : 100,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 25.199999999999999,
+        "peak" : 0.26000000000000001,
+        "rms" : 0.067799999999999999
+      },
+      "sampleRate" : 48000,
+      "select" : {
+        "centroidHz" : 1181,
+        "dc" : 0,
+        "durationMs" : 200,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 53.799999999999997,
+        "peak" : 0.29999999999999999,
+        "rms" : 0.070800000000000002
+      },
+      "tick" : {
+        "centroidHz" : 909,
+        "dc" : 0,
+        "durationMs" : 30,
+        "edgesQuiet" : true,
+        "energy90pctMs" : 7.2999999999999998,
+        "peak" : 0.20000000000000001,
+        "rms" : 0.050599999999999999
+      }
+    },
+    "stage" : {
+      "handShadow" : {
+        "offsetHigh" : 1.1920928955078125e-07,
+        "offsetLow" : 0,
+        "pass" : true,
+        "radiusHigh" : 1.060171365737915,
+        "radiusLow" : 0.43635916709899902
+      },
+      "meshWinding" : {
+        "Faceted gem" : 1,
+        "Gyroscope" : 1,
+        "pass" : true,
+        "Ringed planet" : 1,
+        "Soft blob" : 1,
+        "Torus knot" : 1,
+        "Twisted ribbon" : 1,
+        "Twisted tower" : 1
+      },
+      "objectFist" : {
+        "fromOriginAfter" : 0,
+        "movedWhileHeld" : 0.79268419742584229,
+        "pass" : true
+      },
+      "objectMoves" : {
+        "intoScreen" : [
+          0,
+          0,
+          -1.440000057220459
+        ],
+        "pass" : true,
+        "right" : [
+          0.95999997854232788,
+          0,
+          0
+        ],
+        "turnRightYaw" : -0.63999998569488525,
+        "twoHandScale" : 1.5,
+        "up" : [
+          0,
+          0.80000001192092896,
+          0
+        ]
+      },
+      "pass" : true,
+      "physicsEnds" : {
+        "fistSounds" : 0,
+        "fistVelocity" : [
+          0,
+          0,
+          0
+        ],
+        "lostVelocity" : [
+          0,
+          0,
+          0
+        ],
+        "pass" : true,
+        "vanishedVelocity" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "physicsThrows" : {
+        "diagonalUpIntoScreen" : {
+          "ballVelocity" : [
+            6,
+            5.6399998664855957,
+            -15.600000381469727
+          ],
+          "deg" : 0.80000001192092896
+        },
+        "gentle" : {
+          "ballVelocity" : [
+            0.5,
+            0,
+            -1.2999999523162842
+          ],
+          "deg" : 0
+        },
+        "intoScreen" : {
+          "ballVelocity" : [
+            0,
+            1.059999942779541,
+            -19.5
+          ],
+          "deg" : 3.0999999046325684
+        },
+        "left" : {
+          "ballVelocity" : [
+            -15,
+            0,
+            0
+          ],
+          "deg" : 0
+        },
+        "pass" : true,
+        "right" : {
+          "ballVelocity" : [
+            15,
+            0,
+            0
+          ],
+          "deg" : 0
+        },
+        "towardUser" : {
+          "ballVelocity" : [
+            0,
+            0,
+            15.600000381469727
+          ],
+          "deg" : 0
+        },
+        "up" : {
+          "ballVelocity" : [
+            0,
+            10.800000190734863,
+            0
+          ],
+          "deg" : 0
+        }
+      }
+    },
+    "surfaceEditor" : {
+      "aspectKeptAndYUp" : {
+        "pass" : true,
+        "seen" : "aspect error 0.0, y up true, fit and centred true"
+      },
+      "attachedRegionPose" : {
+        "pass" : true,
+        "seen" : "rect(centre: SIMD2<Double>(0.05000000000000002, 0.2), size: SIMD2<Double>(0.12, 0.08), angle: 0.5235987755982989)"
+      },
+      "changingTheCodeTakesTheYesAway" : {
+        "pass" : true,
+        "seen" : "yes true, no false, edited false, unchanged true, other kind false, stale answer false, not code false"
+      },
+      "codeShownShortAndQuoted" : {
+        "pass" : true,
+        "seen" : "Run “xxxxxxxxxxxxxxxxxxxxxxxxxxx…”"
+      },
+      "everyTitleSaysSomething" : {
+        "pass" : true,
+        "seen" : "37 triggers, 41 actions (17 of 17 kinds), 10 drives; empty: []"
+      },
+      "handlesOnATurnedRectangle" : {
+        "pass" : true,
+        "seen" : "9 handles, each hits itself true, centre Optional(AirControlLab.EditorHandle.body), outside nil"
+      },
+      "metresToPointsAndBack" : {
+        "pass" : true,
+        "seen" : "worst error 1.8947806286936006e-16 m over 9 mappings"
+      },
+      "moveSnapsTheCentre" : {
+        "pass" : true,
+        "seen" : "0.0600, 0.1900; free 0.0632, 0.1929"
+      },
+      "pass" : true,
+      "recordedKeys" : {
+        "pass" : true,
+        "seen" : "⌘→ fn A"
+      },
+      "resizeByEdgeAndMinimum" : {
+        "pass" : true,
+        "seen" : "edge: 0.1400 x 0.0800; past the far edge: width 0.0200"
+      },
+      "resizeSnapsToCentimetres" : {
+        "pass" : true,
+        "seen" : "0.1300 x 0.0900"
+      },
+      "resizeTurnedByCorner" : {
+        "pass" : true,
+        "seen" : "size 0.1500 x 0.1000, angle 0.5236, anchor moved 2.8609792490763984e-17"
+      },
+      "snappingAndDrawing" : {
+        "pass" : true,
+        "seen" : "snap true; drawn Optional(ACSurface.Shape.rect(centre: SIMD2<Double>(0.065, 0.05499999999999999), size: SIMD2<Double>(0.11, 0.06999999999999999), angle: 0.0)); free Optional(ACSurface.Shape.rect(centre: SIMD2<Double>(0.0655, 0.057499999999999996), size: SIMD2<Double>(0.105, 0.073), angle: 0.0)); thin Optional(ACSurface.Shape.rect(centre: SIMD2<Double>(0.15000000000000002, 0.11), size: SIMD2<Double>(0.1, 0.02), angle: 0.0)); circle Optional(ACSurface.Shape.circle(centre: SIMD2<Double>(0.1, 0.2), radius: 0.05)); click nil"
+      },
+      "titlesReadRight" : {
+        "pass" : true,
+        "seen" : "⇧⌘K | ⌃⌥⇧⌘A | ← | Double knock | Swipe left with 3 fingers | Triple tap with 2 fingers | Play\/Pause | ⇧⌘K | Turn → Volume | Run “echo hi rm x” | Double-click"
+      },
+      "triggerChangeKeepsTheMappingWhole" : {
+        "pass" : true,
+        "seen" : "Tap → Nothing"
+      },
+      "triggersPerTarget" : {
+        "pass" : true,
+        "seen" : "button 22, slider 3, pad 3, trackpad 12, canvas 9, thing 9"
+      },
+      "turnByHandle" : {
+        "pass" : true,
+        "seen" : "1.5708 0.5236 0.4000"
+      },
+      "turnHandleAboveFarEdge" : {
+        "pass" : true,
+        "seen" : "local 0.0000, 0.0586"
+      },
+      "untrustedTextShownFlat" : {
+        "pass" : true,
+        "seen" : "“do shell script \"rm…”"
+      }
+    },
+    "surfaceHub" : {
+      "aCardPutOnTheDeskIsFound" : {
+        "pass" : true,
+        "seen" : "empty desk: 0 things; then 1 0 mm from where it was put, colour SIMD3<Double>(0.15813868076092763, 0.4501242161967834, 0.8382214389226051)"
+      },
+      "aFingerOnTheCanvasDraws" : {
+        "pass" : true,
+        "seen" : "1 strokes"
+      },
+      "aFingerThatVanishesIsNotATap" : {
+        "pass" : true,
+        "seen" : "buttons (down: 0, up: 0)"
+      },
+      "aKnockOverARegionActs" : {
+        "pass" : true,
+        "seen" : "[49]"
+      },
+      "anEditNeedsAFreshYes" : {
+        "pass" : true,
+        "seen" : ""
+      },
+      "aPhoneStartedAgainGetsAFreshDesk" : {
+        "pass" : true,
+        "seen" : "media key events 0"
+      },
+      "aQuietPhoneLetsGo" : {
+        "pass" : true,
+        "seen" : "held: (down: 2, up: 1); after 0.3 s still held: true; after 0.6 s: (down: 2, up: 2), fingers shown 0"
+      },
+      "armedMovesThePointer" : {
+        "pass" : true,
+        "seen" : "23 moves, 678.0 points"
+      },
+      "aStrangeFileDoesNothingUntilAccepted" : {
+        "pass" : true,
+        "seen" : "before: from a file this Mac has not accepted; code authorised in memory: false"
+      },
+      "fingerPlacedOnTheDesk" : {
+        "pass" : true,
+        "seen" : "at SIMD2<Double>(-0.04002907747286391, 0.3502543479279291) height 0.011633916997168092 down true"
+      },
+      "itsOwnFileIsItsOwn" : {
+        "pass" : true,
+        "seen" : "0 unaccepted"
+      },
+      "marksSet" : {
+        "pass" : true,
+        "seen" : "[SIMD2<Double>(-0.10002973406642546, 0.25007433967178794), SIMD2<Double>(0.11998717804201989, 0.2799700825214093)]"
+      },
+      "noDeskNoFingers" : {
+        "pass" : true,
+        "seen" : ""
+      },
+      "notArmedPostsNothing" : {
+        "pass" : true,
+        "seen" : "posted 0, shown pointer at SIMD2<Double>(0.970393372255602, 0.4998808048913278)"
+      },
+      "pass" : true,
+      "statusOfThePhone" : {
+        "pass" : true,
+        "seen" : "height 0.5 looking down 45.00000000000001"
+      },
+      "tapOnAButtonActs" : {
+        "pass" : true,
+        "seen" : "2 media key events; [\"Tap on Lamp\", \"Tap → Play\/Pause\"]"
+      },
+      "theDeskFromAbove" : {
+        "pass" : true,
+        "seen" : "560 x 370"
+      },
+      "theFilesYesIsNotEnough" : {
+        "pass" : true,
+        "seen" : "0 run; not authorised on this Mac"
+      },
+      "thePersonsYesIs" : {
+        "pass" : true,
+        "seen" : "[\"\/bin\/zsh [\\\"-c\\\", \\\"echo hi\\\"]\"]"
+      },
+      "theStarterDeskNeedsNoYes" : {
+        "pass" : true,
+        "seen" : "[\"Trackpad\", \"Knock\", \"Volume\", \"Canvas\"], 3 mappings"
+      },
+      "twoMarksBringTheDeskBack" : {
+        "pass" : true,
+        "seen" : "without the marks the lamp was missed: true; with them: 2 media key events"
+      }
+    },
+    "targets2D" : {
+      "click" : [
+        1,
+        1
+      ],
+      "fist" : [
+        0,
+        0
+      ],
+      "pass" : true
+    },
+    "water" : {
+      "allFinite" : true,
+      "allInsideTank" : true,
+      "countAsExpected" : true,
+      "device" : "Apple M2 Max",
+      "failures" : [
+
+      ],
+      "grid" : "229x145",
+      "meanFrameSimGPUms" : 1.407,
+      "meanSubsteps" : 10.311999999999999,
+      "metal" : true,
+      "noDrawable" : {
+        "afterwards" : {
+          "presented" : 60,
+          "simulated" : 60,
+          "worstTickMs" : 0.13800000000000001
+        },
+        "criterion" : "60 frames each: worst tick < 4 ms on one of up to 3 passes (the best is shown); stalled: >= 50 simulated, at most 1 presented; before and after: >= 50 presented",
+        "helperStalled" : {
+          "presented" : 1,
+          "simulated" : 60,
+          "worstTickMs" : 0.082000000000000003
+        },
+        "withDrawables" : {
+          "presented" : 59,
+          "simulated" : 60,
+          "worstTickMs" : 0.65500000000000003
+        },
+        "worstTickMsPerPass" : [
+          0.65500000000000003
+        ]
+      },
+      "p95FrameSimGPUms" : 1.5940000000000001,
+      "particles" : 30106,
+      "pass" : true,
+      "pinch" : {
+        "criterion" : "a ball of >= 200 particles moving > 50 cells\/s; let go: none held; thrown keeps > 0.45 of its speed, fist and lost hand < 0.45",
+        "fist" : {
+          "ballParticles" : 1000,
+          "speedAfter" : 67,
+          "speedHeld" : 254,
+          "stillHeld" : 0
+        },
+        "handLost" : {
+          "ballParticles" : 1000,
+          "speedAfter" : 68.799999999999997,
+          "speedHeld" : 255,
+          "stillHeld" : 0
+        },
+        "thrown" : {
+          "ballParticles" : 1000,
+          "speedAfter" : 202.30000000000001,
+          "speedHeld" : 253.40000000000001,
+          "stillHeld" : 0
+        }
+      },
+      "realTime" : {
+        "at60Hz" : {
+          "frameGPUms" : 5.0090000000000003,
+          "gpuTooSlow" : false,
+          "intervalMs" : 16.667000000000002,
+          "overruns" : 0,
+          "substepCap" : 20,
+          "timeScale" : 1
+        },
+        "at120Hz" : {
+          "frameGPUms" : 2.7149999999999999,
+          "gpuTooSlow" : false,
+          "intervalMs" : 8.3330000000000002,
+          "overruns" : 0,
+          "substepCap" : 11,
+          "timeScale" : 1
+        },
+        "back120Hz" : {
+          "frameGPUms" : 2.903,
+          "gpuTooSlow" : false,
+          "intervalMs" : 8.3330000000000002,
+          "overruns" : 0,
+          "substepCap" : 11,
+          "timeScale" : 1
+        }
+      },
+      "restMeanKE" : 14.6,
+      "restTogether" : 1,
+      "sweepDeepestInsideFingerCells" : 0,
+      "worstFrameSimGPUms" : 1.9930000000000001
+    }
+  },
+  "cursorRangeScreenNorm" : [
+    -0.245,
+    0.064000000000000001,
+    1.1599999999999999,
+    1.5600000000000001
+  ],
+  "desk" : {
+    "counts" : {
+      "click" : 22,
+      "scroll" : 1
+    },
+    "gestures" : [
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 51.420000000000002
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 52.799999999999997
+      },
+      {
+        "coastPoints" : 0,
+        "kind" : "scroll",
+        "points" : 9,
+        "t" : 54.350000000000001,
+        "vertical" : true
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 56.049999999999997
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 57.630000000000003
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 59.380000000000003
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 61.049999999999997
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 62.719999999999999
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 65.480000000000004
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 66.019999999999996
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 66.5
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 67
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 67.519999999999996
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 67.980000000000004
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 68.450000000000003
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 68.950000000000003
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 69.420000000000002
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 69.879999999999995
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 131.06999999999999
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 132.09999999999999
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 133.15000000000001
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 134.09999999999999
+      },
+      {
+        "kind" : "click",
+        "points" : 0,
+        "seconds" : 0.02,
+        "t" : 135.06999999999999
+      }
+    ],
+    "stillOnAtTheEnd" : true
+  },
+  "durationS" : 162.41999999999999,
+  "failedChecks" : [
+
+  ],
+  "instrument" : {
+    "handHeightM_p2_p50_p98" : [
+      0.153,
+      0.20999999999999999,
+      0.35499999999999998
+    ],
+    "killedByFist" : 2,
+    "mode" : "theremin",
+    "notesPlayed" : 57,
+    "pitchRangeHz" : [
+      262,
+      523
+    ],
+    "pitchRangeNotes" : [
+      "C4",
+      "C5"
+    ],
+    "plucks" : 0,
+    "soundingSeconds" : 18.100000000000001,
+    "strums" : 0
+  },
+  "lostPackets" : 0,
+  "maxPointers" : 2,
+  "object" : {
+    "grabs" : 44,
+    "handSpaceMax" : [
+      0.28899999999999998,
+      0.69899999999999995,
+      0.372
+    ],
+    "handSpaceMin" : [
+      -0.36099999999999999,
+      0.050000000000000003,
+      -0.017999999999999999
+    ],
+    "handSpaceP5P50P95" : [
+      [
+        -0.152,
+        0.067000000000000004,
+        0.14899999999999999
+      ],
+      [
+        0.17000000000000001,
+        0.20999999999999999,
+        0.29199999999999998
+      ],
+      [
+        0.023,
+        0.048000000000000001,
+        0.072999999999999995
+      ]
+    ],
+    "handVisualCostMs" : {
+      "max" : 0.095000000000000001,
+      "mean" : 0.029999999999999999
+    },
+    "item" : "Torus knot",
+    "maxScale" : 1,
+    "maxTravelScene" : 2.7599999904632568,
+    "minScale" : 0.84836649894714355,
+    "totalRotationDeg" : 1030,
+    "twoHandFrames" : 113
+  },
+  "orientedCursorP2P98" : [
+    0.189,
+    0.81000000000000005,
+    0.52800000000000002,
+    0.85399999999999998
+  ],
+  "packets" : 38924,
+  "packetsWithHands" : 36173,
+  "packetsWithTwoHands" : 10034,
+  "paint" : {
+    "clears" : 1,
+    "points" : 358,
+    "strokes" : 39
+  },
+  "particles" : {
+    "count" : 150000
+  },
+  "pinchBegan" : 44,
+  "pinchCommitted" : 42,
+  "pinchEnded" : 44,
+  "pinchTakenBackAsFist" : 2,
+  "pointerTicksLeft" : 2690,
+  "pointerTicksRight" : 8937,
+  "recording" : "track.acrec",
+  "take" : "air-flash",
+  "targets" : {
+    "hits" : 0,
+    "hitsOnRandomTargetsExpectedNearZeroOnRecordings" : true,
+    "meanTimePerHitS" : 0,
+    "medianMissDistancePx" : 636,
+    "misses" : 42,
+    "throughputBitsPerS" : 0,
+    "trials" : 42
+  },
+  "ticks60Hz" : 9749,
+  "ticksWithPointers" : 9079,
+  "ticksWithTwoPinching" : 113,
+  "wallSeconds" : 20.18,
+  "water" : {
+    "capacity" : 81718,
+    "drawableWaitOffFramePathMeanMs" : 0,
+    "drawableWaitOffFramePathWorstMs" : 0,
+    "drops" : 2,
+    "failedCommandBuffers" : 0,
+    "frames" : 8642,
+    "framesNotPresented" : 0,
+    "framesPresented" : 0,
+    "framesSimulated" : 161,
+    "governorBudgetMs" : 12.5,
+    "governorIntervalMs" : 16.667000000000002,
+    "gravity" : false,
+    "grid" : "229x145",
+    "gridNonFinite" : 0,
+    "lowestShareOfRealTime" : 0.34999999999999998,
+    "maxCapsules" : 50,
+    "maxSubsteps" : 20,
+    "meanRenderGPUms" : 0,
+    "meanSimGPUms" : 3.855,
+    "meanStepGPUms" : 3.855,
+    "meanSubsteps" : 7.9320000000000004,
+    "menuChoices" : 0,
+    "metal" : true,
+    "nanResets" : 0,
+    "palette" : "Ocean",
+    "particles" : 30106,
+    "pinches" : 44,
+    "poured" : 0,
+    "skippedGPUBusy" : 8481,
+    "skippedSteps" : 8481,
+    "steps" : 161,
+    "substepCap" : 7,
+    "thick" : false,
+    "throws" : 42,
+    "timeScale" : 0.0080000000000000002,
+    "warmingFrames" : 1107,
+    "worstRenderGPUms" : 0,
+    "worstSimGPUms" : 19.02,
+    "worstStepGPUms" : 19.02,
+    "worstSubstepDisplacementOverLimit" : 1
+  }
+}

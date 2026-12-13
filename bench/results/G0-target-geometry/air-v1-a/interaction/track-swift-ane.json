@@ -1,0 +1,695 @@
+{
+ "take": "air-v1-a",
+ "stream": "track-swift-ane.acrec",
+ "scoring": "a pinch belongs to the segment in which it starts, from the start of the spoken prompt",
+ "provenance": {
+  "commit": "22da9db648f9d8e34b0c9455cfb58a6fdea140de",
+  "uncommitted_changes": true,
+  "stream_sha256": "8290c2d0c3eef03a1c5fe638d84956c12d89f393f4522ed344a9601a3a762d68",
+  "acrec_stats_sha256": "e440704a24ae9a659007745287c9e0dbcff7177abb1312944e4ba300bd48c2c1",
+  "acrec_stats_args": [],
+  "written_utc": "2026-12-08T15:47:13Z"
+ },
+ "config": {
+  "arming": true,
+  "cursor_beta": 20,
+  "cursor_min_cutoff": 1,
+  "duplicate_radius": 0.5,
+  "enter": 0.30000001192092896,
+  "in_view": true,
+  "leave": 0.699999988079071,
+  "max_missed_s": 0.1,
+  "reject_fist": true,
+  "release_hold_s": 0.035
+ },
+ "segments": [
+  {
+   "segment": "hover_still",
+   "pinches": 0,
+   "asked": 0,
+   "per_identity": {},
+   "between_cues": null,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "hover_braced",
+   "pinches": 0,
+   "asked": 0,
+   "per_identity": {},
+   "between_cues": null,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "slow_move",
+   "pinches": 1,
+   "asked": 0,
+   "per_identity": {
+    "2": 1
+   },
+   "between_cues": null,
+   "prompt_finished": true,
+   "shortest_ms": 458.6,
+   "longest_ms": 458.6
+  },
+  {
+   "segment": "fast_move",
+   "pinches": 0,
+   "asked": 0,
+   "per_identity": {},
+   "between_cues": null,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "height",
+   "pinches": 0,
+   "asked": 0,
+   "per_identity": {},
+   "between_cues": null,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "pinch_slow",
+   "pinches": 2,
+   "asked": 8,
+   "per_identity": {
+    "6": 2
+   },
+   "between_cues": 2,
+   "prompt_finished": true,
+   "shortest_ms": 296.0,
+   "longest_ms": 7828.7
+  },
+  {
+   "segment": "pinch_fast",
+   "pinches": 1,
+   "asked": 10,
+   "per_identity": {
+    "6": 1
+   },
+   "between_cues": 1,
+   "prompt_finished": true,
+   "shortest_ms": 4264.5,
+   "longest_ms": 4264.5
+  },
+  {
+   "segment": "pinch_drag",
+   "pinches": 5,
+   "asked": 4,
+   "per_identity": {
+    "6": 5
+   },
+   "between_cues": 5,
+   "prompt_finished": true,
+   "shortest_ms": 179.3,
+   "longest_ms": 1254.8
+  },
+  {
+   "segment": "fist",
+   "pinches": 0,
+   "asked": 0,
+   "per_identity": {},
+   "between_cues": 0,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "pinch_curled",
+   "pinches": 0,
+   "asked": 6,
+   "per_identity": {},
+   "between_cues": 0,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "half_pinch",
+   "pinches": 5,
+   "asked": 0,
+   "per_identity": {
+    "6": 5
+   },
+   "between_cues": 5,
+   "prompt_finished": true,
+   "shortest_ms": 504.4,
+   "longest_ms": 842.1
+  },
+  {
+   "segment": "rotate_palm",
+   "pinches": 0,
+   "asked": 0,
+   "per_identity": {},
+   "between_cues": null,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "exit_reenter",
+   "pinches": 2,
+   "asked": 0,
+   "per_identity": {
+    "11": 1,
+    "13": 1
+   },
+   "between_cues": 2,
+   "prompt_finished": true,
+   "shortest_ms": 100.0,
+   "longest_ms": 108.4
+  },
+  {
+   "segment": "two_hands",
+   "pinches": 0,
+   "asked": 0,
+   "per_identity": {},
+   "between_cues": null,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "two_pinch",
+   "pinches": 9,
+   "asked": 10,
+   "per_identity": {
+    "14": 5,
+    "15": 4
+   },
+   "between_cues": 9,
+   "prompt_finished": true,
+   "shortest_ms": 208.4,
+   "longest_ms": 1413.2
+  },
+  {
+   "segment": "cross",
+   "pinches": 0,
+   "asked": 0,
+   "per_identity": {},
+   "between_cues": null,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "natural",
+   "pinches": 5,
+   "asked": null,
+   "per_identity": {
+    "16": 1,
+    "17": 1,
+    "18": 3
+   },
+   "between_cues": null,
+   "prompt_finished": true,
+   "shortest_ms": 245.9,
+   "longest_ms": 1996.8
+  }
+ ],
+ "engine_output": {
+  "config": {
+   "arming": true,
+   "cursor_beta": 20,
+   "cursor_min_cutoff": 1,
+   "duplicate_radius": 0.5,
+   "enter": 0.30000001192092896,
+   "in_view": true,
+   "leave": 0.699999988079071,
+   "max_missed_s": 0.1,
+   "reject_fist": true,
+   "release_hold_s": 0.035
+  },
+  "cursor_path_filtered_over_raw": 0.4181364255210115,
+  "identities": [
+   {
+    "frames": 1,
+    "handedness_turns": 0,
+    "id": 0,
+    "right_fraction": 0,
+    "t0": 1.2797793750000002,
+    "t1": 1.2797793750000002
+   },
+   {
+    "frames": 8,
+    "handedness_turns": 1,
+    "id": 1,
+    "right_fraction": 0.875,
+    "t0": 4.9565295,
+    "t1": 4.985709959
+   },
+   {
+    "frames": 9667,
+    "handedness_turns": 0,
+    "id": 2,
+    "right_fraction": 1,
+    "t0": 4.973204,
+    "t1": 45.288216334000005
+   },
+   {
+    "frames": 288,
+    "handedness_turns": 1,
+    "id": 3,
+    "right_fraction": 0.96875,
+    "t0": 45.500817542,
+    "t1": 46.697220292000004
+   },
+   {
+    "frames": 317,
+    "handedness_turns": 1,
+    "id": 4,
+    "right_fraction": 0.9716088328075709,
+    "t0": 46.964014000000006,
+    "t1": 48.281307875
+   },
+   {
+    "frames": 327,
+    "handedness_turns": 0,
+    "id": 5,
+    "right_fraction": 1,
+    "t0": 48.485571750000005,
+    "t1": 49.84455225
+   },
+   {
+    "frames": 31032,
+    "handedness_turns": 1,
+    "id": 6,
+    "right_fraction": 0.9968741943799948,
+    "t0": 50.065490875,
+    "t1": 179.50208333400002
+   },
+   {
+    "frames": 2,
+    "handedness_turns": 0,
+    "id": 7,
+    "right_fraction": 1,
+    "t0": 113.512358625,
+    "t1": 113.51652725000001
+   },
+   {
+    "frames": 3,
+    "handedness_turns": 0,
+    "id": 8,
+    "right_fraction": 0,
+    "t0": 115.058927959,
+    "t1": 115.067265167
+   },
+   {
+    "frames": 1,
+    "handedness_turns": 0,
+    "id": 9,
+    "right_fraction": 1,
+    "t0": 146.87406558400002,
+    "t1": 146.87406558400002
+   },
+   {
+    "frames": 3,
+    "handedness_turns": 0,
+    "id": 10,
+    "right_fraction": 1,
+    "t0": 179.452059584,
+    "t1": 179.460396917
+   },
+   {
+    "frames": 232,
+    "handedness_turns": 0,
+    "id": 11,
+    "right_fraction": 1,
+    "t0": 180.27328350000002,
+    "t1": 181.25708466700002
+   },
+   {
+    "frames": 2,
+    "handedness_turns": 0,
+    "id": 12,
+    "right_fraction": 1,
+    "t0": 181.22790408400002,
+    "t1": 181.23624137500002
+   },
+   {
+    "frames": 243,
+    "handedness_turns": 1,
+    "id": 13,
+    "right_fraction": 0.9876543209876543,
+    "t0": 182.16168154200003,
+    "t1": 183.170494792
+   },
+   {
+    "frames": 8865,
+    "handedness_turns": 2,
+    "id": 14,
+    "right_fraction": 0.9967287084038353,
+    "t0": 183.920851625,
+    "t1": 220.905033209
+   },
+   {
+    "frames": 11715,
+    "handedness_turns": 0,
+    "id": 15,
+    "right_fraction": 0,
+    "t0": 192.862598292,
+    "t1": 241.723193167
+   },
+   {
+    "frames": 2865,
+    "handedness_turns": 0,
+    "id": 16,
+    "right_fraction": 1,
+    "t0": 221.98887866700002,
+    "t1": 233.977873584
+   },
+   {
+    "frames": 316,
+    "handedness_turns": 1,
+    "id": 17,
+    "right_fraction": 0.9968354430379747,
+    "t0": 234.41141120900002,
+    "t1": 235.72869887500002
+   },
+   {
+    "frames": 1387,
+    "handedness_turns": 0,
+    "id": 18,
+    "right_fraction": 1,
+    "t0": 235.937130542,
+    "t1": 241.723193167
+   }
+  ],
+  "packets": 57953,
+  "pinches": [
+   {
+    "id": 2,
+    "outer_fingers_at_start": 3,
+    "t0": 25.520477875,
+    "t1": 25.979029292,
+    "x0": 0.5670671290514006,
+    "x1": 0.5925496943807179,
+    "y0": 0.4259207139074466,
+    "y1": 0.4367498635332211
+   },
+   {
+    "id": 6,
+    "outer_fingers_at_start": 3,
+    "t0": 55.41803920900001,
+    "t1": 55.714013459,
+    "x0": 0.5975632670746123,
+    "x1": 0.5976118053404356,
+    "y0": 0.5393882809829527,
+    "y1": 0.5345194477684561
+   },
+   {
+    "id": 6,
+    "outer_fingers_at_start": 3,
+    "t0": 56.322636542000005,
+    "t1": 64.151363375,
+    "x0": 0.5975005097229531,
+    "x1": 0.5973257935567307,
+    "y0": 0.5328359926986874,
+    "y1": 0.5331101989315351
+   },
+   {
+    "id": 6,
+    "outer_fingers_at_start": 3,
+    "t0": 78.13301945900001,
+    "t1": 82.397549209,
+    "x0": 0.5661874766174501,
+    "x1": 0.566359029478281,
+    "y0": 0.4810777261454612,
+    "y1": 0.481664175864966
+   },
+   {
+    "id": 6,
+    "outer_fingers_at_start": 3,
+    "t0": 92.75247837500001,
+    "t1": 93.76962912500001,
+    "x0": 0.5441425017173742,
+    "x1": 0.871031823473485,
+    "y0": 0.5035015119552622,
+    "y1": 0.5392008248898895
+   },
+   {
+    "id": 6,
+    "outer_fingers_at_start": 3,
+    "t0": 94.58251604200001,
+    "t1": 95.83727987500001,
+    "x0": 0.8725456290220349,
+    "x1": 0.4103483744181075,
+    "y0": 0.551461930493218,
+    "y1": 0.5241132352179074
+   },
+   {
+    "id": 6,
+    "outer_fingers_at_start": 3,
+    "t0": 96.40004766700001,
+    "t1": 96.57929975,
+    "x0": 0.3783466531916656,
+    "x1": 0.36291357025246784,
+    "y0": 0.5360270660092527,
+    "y1": 0.5087453403551778
+   },
+   {
+    "id": 6,
+    "outer_fingers_at_start": 3,
+    "t0": 96.683515959,
+    "t1": 97.63396825000001,
+    "x0": 0.4062065701339693,
+    "x1": 0.7592459661341288,
+    "y0": 0.5146660415894174,
+    "y1": 0.4058737576450586
+   },
+   {
+    "id": 6,
+    "outer_fingers_at_start": 3,
+    "t0": 98.367650834,
+    "t1": 99.589065542,
+    "x0": 0.8291501563204543,
+    "x1": 0.3728537431399358,
+    "y0": 0.5818697742636453,
+    "y1": 0.3880169167489509
+   },
+   {
+    "id": 6,
+    "outer_fingers_at_start": 3,
+    "t0": 148.37061083400002,
+    "t1": 149.212678125,
+    "x0": 0.5994317042221019,
+    "x1": 0.5994442998490178,
+    "y0": 0.5453651779096544,
+    "y1": 0.5453245574014649
+   },
+   {
+    "id": 6,
+    "outer_fingers_at_start": 3,
+    "t0": 149.91301125,
+    "t1": 150.41741783400002,
+    "x0": 0.5994474461275348,
+    "x1": 0.599447755904734,
+    "y0": 0.5453275266697918,
+    "y1": 0.5453252671350659
+   },
+   {
+    "id": 6,
+    "outer_fingers_at_start": 3,
+    "t0": 151.005197584,
+    "t1": 151.638832334,
+    "x0": 0.5996638921225476,
+    "x1": 0.599664245282283,
+    "y0": 0.5462283941607605,
+    "y1": 0.5462284430458214
+   },
+   {
+    "id": 6,
+    "outer_fingers_at_start": 3,
+    "t0": 152.48506825,
+    "t1": 153.139546792,
+    "x0": 0.5996759722827638,
+    "x1": 0.5996685465122993,
+    "y0": 0.5465371955910813,
+    "y1": 0.5465346113584834
+   },
+   {
+    "id": 6,
+    "outer_fingers_at_start": 3,
+    "t0": 154.19004600000002,
+    "t1": 154.73613862500002,
+    "x0": 0.5999970132300569,
+    "x1": 0.5999970132300569,
+    "y0": 0.5478942653688248,
+    "y1": 0.5478942653688248
+   },
+   {
+    "id": 11,
+    "outer_fingers_at_start": 3,
+    "t0": 181.24874737500002,
+    "t1": 181.357132084,
+    "x0": 0.7240496487078724,
+    "x1": 0.6928977400143559,
+    "y0": 0.7890632669722967,
+    "y1": 0.762772569829542
+   },
+   {
+    "id": 13,
+    "outer_fingers_at_start": 3,
+    "t0": 183.170494792,
+    "t1": 183.270542417,
+    "x0": 0.6794044684342994,
+    "x1": 0.6794044684342994,
+    "y0": 1.0424803179080293,
+    "y1": 1.0424803179080293
+   },
+   {
+    "id": 14,
+    "outer_fingers_at_start": 3,
+    "t0": 205.268478125,
+    "t1": 205.54360837500002,
+    "x0": 0.47263732595678676,
+    "x1": 0.4723798654819603,
+    "y0": 0.45790983934813523,
+    "y1": 0.4582169095323035
+   },
+   {
+    "id": 15,
+    "outer_fingers_at_start": 3,
+    "t0": 205.293489959,
+    "t1": 205.50192195900001,
+    "x0": 0.6789388567439086,
+    "x1": 0.6789556795568229,
+    "y0": 0.5748172890745937,
+    "y1": 0.5744510385379284
+   },
+   {
+    "id": 14,
+    "outer_fingers_at_start": 3,
+    "t0": 206.01049591700001,
+    "t1": 206.510732584,
+    "x0": 0.47227903545650457,
+    "x1": 0.4728152253567175,
+    "y0": 0.45853811312132975,
+    "y1": 0.4580051942959349
+   },
+   {
+    "id": 15,
+    "outer_fingers_at_start": 3,
+    "t0": 206.03133912500002,
+    "t1": 207.444507125,
+    "x0": 0.6780673911651689,
+    "x1": 0.6721699600657398,
+    "y0": 0.5746067452276432,
+    "y1": 0.5711183520333215
+   },
+   {
+    "id": 14,
+    "outer_fingers_at_start": 3,
+    "t0": 207.002631709,
+    "t1": 207.507036792,
+    "x0": 0.4804357065682823,
+    "x1": 0.47611571615016945,
+    "y0": 0.47697417544863613,
+    "y1": 0.48310529839426175
+   },
+   {
+    "id": 14,
+    "outer_fingers_at_start": 3,
+    "t0": 207.757154917,
+    "t1": 208.282403125,
+    "x0": 0.47611571615016945,
+    "x1": 0.47611571615016945,
+    "y0": 0.48310529839426175,
+    "y1": 0.48310529839426175
+   },
+   {
+    "id": 15,
+    "outer_fingers_at_start": 3,
+    "t0": 207.76549225000002,
+    "t1": 208.58671366700003,
+    "x0": 0.6721699600657398,
+    "x1": 0.671963300576757,
+    "y0": 0.5711183520333215,
+    "y1": 0.5709914349909406
+   },
+   {
+    "id": 15,
+    "outer_fingers_at_start": 3,
+    "t0": 208.65341187500002,
+    "t1": 208.98690275,
+    "x0": 0.6718414947624994,
+    "x1": 0.6435510707418254,
+    "y0": 0.5694288450331145,
+    "y1": 0.5535251097738455
+   },
+   {
+    "id": 14,
+    "outer_fingers_at_start": 3,
+    "t0": 208.67842370900001,
+    "t1": 209.00774600000003,
+    "x0": 0.46484910893563064,
+    "x1": 0.455649227443402,
+    "y0": 0.4838302959637787,
+    "y1": 0.48478558450402653
+   },
+   {
+    "id": 16,
+    "outer_fingers_at_start": 3,
+    "t0": 232.127000417,
+    "t1": 233.51098691700003,
+    "x0": 0.5267813624708925,
+    "x1": 0.49784978601517565,
+    "y0": 0.5679112309412789,
+    "y1": 0.37291677542029306
+   },
+   {
+    "id": 17,
+    "outer_fingers_at_start": 3,
+    "t0": 234.91581562500002,
+    "t1": 235.20345116700003,
+    "x0": 0.7106010760584972,
+    "x1": 0.6059603114169777,
+    "y0": 0.564522684471697,
+    "y1": 0.5263202018693259
+   },
+   {
+    "id": 18,
+    "outer_fingers_at_start": 3,
+    "t0": 237.429500667,
+    "t1": 237.67544987500003,
+    "x0": 0.6269043033481314,
+    "x1": 0.5878620035791822,
+    "y0": 0.32809992894696816,
+    "y1": 0.3550804479366
+   },
+   {
+    "id": 18,
+    "outer_fingers_at_start": 3,
+    "t0": 238.525850917,
+    "t1": 238.80514933400002,
+    "x0": 0.4519898076823113,
+    "x1": 0.502302826339433,
+    "y0": 0.7674101031644293,
+    "y1": 0.5767690778523283
+   },
+   {
+    "id": 18,
+    "open_at_end": true,
+    "outer_fingers_at_start": 3,
+    "t0": 239.72641716700002,
+    "t1": 241.723193167,
+    "x0": 0.44620780216094597,
+    "x1": 0.44620780216094597,
+    "y0": 0.5090464402603622,
+    "y1": 0.5090464402603622
+   }
+  ],
+  "seconds": 241.723193167,
+  "two_hand": {
+   "episodes": 5,
+   "frames": 469
+  }
+ }
+}

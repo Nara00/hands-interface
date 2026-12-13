@@ -1,0 +1,526 @@
+{
+  "det_fp16_b1": {
+    "convert_seconds": 3.92,
+    "created": "2026-12-04T15:11:22-0300",
+    "graph": {
+      "inputs": {
+        "input_1": [
+          1,
+          192,
+          192,
+          3
+        ]
+      },
+      "n_ops": 139,
+      "n_params": 1132536,
+      "ops": {
+        "ADD": 30,
+        "CONCATENATION": 2,
+        "CONV_2D": 35,
+        "DEPTHWISE_CONV_2D": 28,
+        "MAX_POOL_2D": 4,
+        "PAD": 3,
+        "PRELU": 31,
+        "RESHAPE": 4,
+        "RESIZE_BILINEAR": 2
+      },
+      "outputs": {
+        "Identity": [
+          1,
+          2016,
+          18
+        ],
+        "Identity_1": [
+          1,
+          2016,
+          1
+        ]
+      }
+    },
+    "max_abs_diff_vs_torch": {
+      "CPU_AND_NE": {
+        "Identity": 0.4553852081298828,
+        "Identity_1": 0.07343101501464844
+      },
+      "CPU_ONLY": {
+        "Identity": 0.9705743789672852,
+        "Identity_1": 0.16338729858398438
+      }
+    },
+    "model": "detector",
+    "name": "det_fp16_b1",
+    "options": {
+      "batch": 1,
+      "input": "tensor",
+      "keep_outputs": null,
+      "precision": "fp16",
+      "size": 192,
+      "target": "macOS14"
+    },
+    "outputs": [
+      "Identity",
+      "Identity_1"
+    ],
+    "path": "models/coreml/det_fp16_b1.mlpackage",
+    "source": {
+      "task": "models/mediapipe/hand_landmarker.task",
+      "task_sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+      "tflite": "hand_detector.tflite",
+      "tflite_sha256": "945f713bc23570bd4ed60f848c401dc8eaf95713183d43ba14cf12e467d27a7d"
+    },
+    "tools": {
+      "coremltools": "9.0",
+      "torch": "2.15.0"
+    },
+    "torch_max_abs_diff_vs_tflite": {
+      "Identity": 0.00011444091796875,
+      "Identity_1": 2.6702880859375e-05
+    }
+  },
+  "lm_fp16_b1": {
+    "convert_seconds": 3.46,
+    "created": "2026-12-04T15:10:44-0300",
+    "graph": {
+      "inputs": {
+        "input_1": [
+          1,
+          224,
+          224,
+          3
+        ]
+      },
+      "n_ops": 63,
+      "n_params": 2715680,
+      "ops": {
+        "ADD": 9,
+        "CONV_2D": 31,
+        "DEPTHWISE_CONV_2D": 16,
+        "FULLY_CONNECTED": 4,
+        "LOGISTIC": 2,
+        "MEAN": 1
+      },
+      "outputs": {
+        "Identity": [
+          1,
+          63
+        ],
+        "Identity_1": [
+          1,
+          1
+        ],
+        "Identity_2": [
+          1,
+          1
+        ],
+        "Identity_3": [
+          1,
+          63
+        ]
+      }
+    },
+    "max_abs_diff_vs_torch": {
+      "CPU_AND_NE": {
+        "Identity": 0.1795654296875,
+        "Identity_1": 0.00021615158766508102,
+        "Identity_2": 0.0008043050765991211,
+        "Identity_3": 0.0004063546657562256
+      },
+      "CPU_ONLY": {
+        "Identity": 0.885955810546875,
+        "Identity_1": 0.00022378098219633102,
+        "Identity_2": 0.0006605386734008789,
+        "Identity_3": 0.0014329999685287476
+      }
+    },
+    "model": "landmark",
+    "name": "lm_fp16_b1",
+    "options": {
+      "batch": 1,
+      "input": "tensor",
+      "keep_outputs": null,
+      "precision": "fp16",
+      "size": 224,
+      "target": "macOS14"
+    },
+    "outputs": [
+      "Identity",
+      "Identity_1",
+      "Identity_2",
+      "Identity_3"
+    ],
+    "path": "models/coreml/lm_fp16_b1.mlpackage",
+    "source": {
+      "task": "models/mediapipe/hand_landmarker.task",
+      "task_sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+      "tflite": "hand_landmarks_detector.tflite",
+      "tflite_sha256": "6acda74af3fbf40e68265c20c7394b2bad81a16a481dcd79ad7a081887c3d6b9"
+    },
+    "tools": {
+      "coremltools": "9.0",
+      "torch": "2.15.0"
+    },
+    "torch_max_abs_diff_vs_tflite": {
+      "Identity": 9.1552734375e-05,
+      "Identity_1": 4.563480615615845e-08,
+      "Identity_2": 1.7881393432617188e-07,
+      "Identity_3": 2.2351741790771484e-07
+    }
+  },
+  "lm_fp16_b1_img": {
+    "convert_seconds": 2.46,
+    "created": "2026-12-04T15:11:37-0300",
+    "graph": {
+      "inputs": {
+        "input_1": [
+          1,
+          224,
+          224,
+          3
+        ]
+      },
+      "n_ops": 63,
+      "n_params": 2715680,
+      "ops": {
+        "ADD": 9,
+        "CONV_2D": 31,
+        "DEPTHWISE_CONV_2D": 16,
+        "FULLY_CONNECTED": 4,
+        "LOGISTIC": 2,
+        "MEAN": 1
+      },
+      "outputs": {
+        "Identity": [
+          1,
+          63
+        ],
+        "Identity_1": [
+          1,
+          1
+        ],
+        "Identity_2": [
+          1,
+          1
+        ],
+        "Identity_3": [
+          1,
+          63
+        ]
+      }
+    },
+    "max_abs_diff_vs_torch": {
+      "CPU_AND_NE": {
+        "Identity": 0.242889404296875,
+        "Identity_1": 0.00028801243752241135,
+        "Identity_2": 0.0033812224864959717,
+        "Identity_3": 0.00029772520065307617
+      },
+      "CPU_ONLY": {
+        "Identity": 0.5373992919921875,
+        "Identity_1": 0.00022697728127241135,
+        "Identity_2": 0.003942996263504028,
+        "Identity_3": 0.0013556741178035736
+      }
+    },
+    "model": "landmark",
+    "name": "lm_fp16_b1_img",
+    "options": {
+      "batch": 1,
+      "input": "image",
+      "keep_outputs": null,
+      "precision": "fp16",
+      "size": 224,
+      "target": "macOS14"
+    },
+    "outputs": [
+      "Identity",
+      "Identity_1",
+      "Identity_2",
+      "Identity_3"
+    ],
+    "path": "models/coreml/lm_fp16_b1_img.mlpackage",
+    "source": {
+      "task": "models/mediapipe/hand_landmarker.task",
+      "task_sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+      "tflite": "hand_landmarks_detector.tflite",
+      "tflite_sha256": "6acda74af3fbf40e68265c20c7394b2bad81a16a481dcd79ad7a081887c3d6b9"
+    },
+    "tools": {
+      "coremltools": "9.0",
+      "torch": "2.15.0"
+    },
+    "torch_max_abs_diff_vs_tflite": {
+      "Identity": 9.1552734375e-05,
+      "Identity_1": 4.563480615615845e-08,
+      "Identity_2": 1.7881393432617188e-07,
+      "Identity_3": 2.2351741790771484e-07
+    }
+  },
+  "lm_fp16_b2": {
+    "convert_seconds": 2.68,
+    "created": "2026-12-04T15:10:52-0300",
+    "graph": {
+      "inputs": {
+        "input_1": [
+          1,
+          224,
+          224,
+          3
+        ]
+      },
+      "n_ops": 63,
+      "n_params": 2715680,
+      "ops": {
+        "ADD": 9,
+        "CONV_2D": 31,
+        "DEPTHWISE_CONV_2D": 16,
+        "FULLY_CONNECTED": 4,
+        "LOGISTIC": 2,
+        "MEAN": 1
+      },
+      "outputs": {
+        "Identity": [
+          1,
+          63
+        ],
+        "Identity_1": [
+          1,
+          1
+        ],
+        "Identity_2": [
+          1,
+          1
+        ],
+        "Identity_3": [
+          1,
+          63
+        ]
+      }
+    },
+    "max_abs_diff_vs_torch": {
+      "CPU_AND_NE": {
+        "Identity": 0.1795654296875,
+        "Identity_1": 0.0003671795129776001,
+        "Identity_2": 0.0027785897254943848,
+        "Identity_3": 0.0005807206034660339
+      },
+      "CPU_ONLY": {
+        "Identity": 0.8859710693359375,
+        "Identity_1": 0.0002813190221786499,
+        "Identity_2": 0.006498754024505615,
+        "Identity_3": 0.0028272317722439766
+      }
+    },
+    "model": "landmark",
+    "name": "lm_fp16_b2",
+    "options": {
+      "batch": 2,
+      "input": "tensor",
+      "keep_outputs": null,
+      "precision": "fp16",
+      "size": 224,
+      "target": "macOS14"
+    },
+    "outputs": [
+      "Identity",
+      "Identity_1",
+      "Identity_2",
+      "Identity_3"
+    ],
+    "path": "models/coreml/lm_fp16_b2.mlpackage",
+    "source": {
+      "task": "models/mediapipe/hand_landmarker.task",
+      "task_sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+      "tflite": "hand_landmarks_detector.tflite",
+      "tflite_sha256": "6acda74af3fbf40e68265c20c7394b2bad81a16a481dcd79ad7a081887c3d6b9"
+    },
+    "tools": {
+      "coremltools": "9.0",
+      "torch": "2.15.0"
+    },
+    "torch_max_abs_diff_vs_tflite": {
+      "Identity": 0.0001068115234375,
+      "Identity_1": 4.563480615615845e-08,
+      "Identity_2": 7.748603820800781e-07,
+      "Identity_3": 3.4086406230926514e-07
+    }
+  },
+  "lm_fp16_b2_xy": {
+    "convert_seconds": 2.63,
+    "created": "2026-12-04T15:11:51-0300",
+    "graph": {
+      "inputs": {
+        "input_1": [
+          1,
+          224,
+          224,
+          3
+        ]
+      },
+      "n_ops": 63,
+      "n_params": 2715680,
+      "ops": {
+        "ADD": 9,
+        "CONV_2D": 31,
+        "DEPTHWISE_CONV_2D": 16,
+        "FULLY_CONNECTED": 4,
+        "LOGISTIC": 2,
+        "MEAN": 1
+      },
+      "outputs": {
+        "Identity": [
+          1,
+          63
+        ],
+        "Identity_1": [
+          1,
+          1
+        ],
+        "Identity_2": [
+          1,
+          1
+        ],
+        "Identity_3": [
+          1,
+          63
+        ]
+      }
+    },
+    "max_abs_diff_vs_torch": {
+      "CPU_AND_NE": {
+        "Identity": 0.1795654296875,
+        "Identity_1": 0.0003671795129776001,
+        "Identity_2": 0.0027785897254943848
+      },
+      "CPU_ONLY": {
+        "Identity": 0.8859710693359375,
+        "Identity_1": 0.0002813190221786499,
+        "Identity_2": 0.006498754024505615
+      }
+    },
+    "model": "landmark",
+    "name": "lm_fp16_b2_xy",
+    "options": {
+      "batch": 2,
+      "input": "tensor",
+      "keep_outputs": [
+        "Identity",
+        "Identity_1",
+        "Identity_2"
+      ],
+      "precision": "fp16",
+      "size": 224,
+      "target": "macOS14"
+    },
+    "outputs": [
+      "Identity",
+      "Identity_1",
+      "Identity_2"
+    ],
+    "path": "models/coreml/lm_fp16_b2_xy.mlpackage",
+    "source": {
+      "task": "models/mediapipe/hand_landmarker.task",
+      "task_sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+      "tflite": "hand_landmarks_detector.tflite",
+      "tflite_sha256": "6acda74af3fbf40e68265c20c7394b2bad81a16a481dcd79ad7a081887c3d6b9"
+    },
+    "tools": {
+      "coremltools": "9.0",
+      "torch": "2.15.0"
+    },
+    "torch_max_abs_diff_vs_tflite": {
+      "Identity": 0.0001068115234375,
+      "Identity_1": 4.563480615615845e-08,
+      "Identity_2": 7.748603820800781e-07,
+      "Identity_3": 3.4086406230926514e-07
+    }
+  },
+  "lm_fp32_b1": {
+    "convert_seconds": 1.63,
+    "created": "2026-12-04T15:11:42-0300",
+    "graph": {
+      "inputs": {
+        "input_1": [
+          1,
+          224,
+          224,
+          3
+        ]
+      },
+      "n_ops": 63,
+      "n_params": 2715680,
+      "ops": {
+        "ADD": 9,
+        "CONV_2D": 31,
+        "DEPTHWISE_CONV_2D": 16,
+        "FULLY_CONNECTED": 4,
+        "LOGISTIC": 2,
+        "MEAN": 1
+      },
+      "outputs": {
+        "Identity": [
+          1,
+          63
+        ],
+        "Identity_1": [
+          1,
+          1
+        ],
+        "Identity_2": [
+          1,
+          1
+        ],
+        "Identity_3": [
+          1,
+          63
+        ]
+      }
+    },
+    "max_abs_diff_vs_torch": {
+      "CPU_AND_NE": {
+        "Identity": 9.918212890625e-05,
+        "Identity_1": 1.210719347000122e-08,
+        "Identity_2": 6.854534149169922e-07,
+        "Identity_3": 2.5331974029541016e-07
+      },
+      "CPU_ONLY": {
+        "Identity": 9.918212890625e-05,
+        "Identity_1": 1.210719347000122e-08,
+        "Identity_2": 6.854534149169922e-07,
+        "Identity_3": 2.5331974029541016e-07
+      }
+    },
+    "model": "landmark",
+    "name": "lm_fp32_b1",
+    "options": {
+      "batch": 1,
+      "input": "tensor",
+      "keep_outputs": null,
+      "precision": "fp32",
+      "size": 224,
+      "target": "macOS14"
+    },
+    "outputs": [
+      "Identity",
+      "Identity_1",
+      "Identity_2",
+      "Identity_3"
+    ],
+    "path": "models/coreml/lm_fp32_b1.mlpackage",
+    "source": {
+      "task": "models/mediapipe/hand_landmarker.task",
+      "task_sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+      "tflite": "hand_landmarks_detector.tflite",
+      "tflite_sha256": "6acda74af3fbf40e68265c20c7394b2bad81a16a481dcd79ad7a081887c3d6b9"
+    },
+    "tools": {
+      "coremltools": "9.0",
+      "torch": "2.15.0"
+    },
+    "torch_max_abs_diff_vs_tflite": {
+      "Identity": 9.1552734375e-05,
+      "Identity_1": 4.563480615615845e-08,
+      "Identity_2": 1.7881393432617188e-07,
+      "Identity_3": 2.2351741790771484e-07
+    }
+  }
+}

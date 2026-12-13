@@ -1,0 +1,37 @@
+{
+  "what": "Seconds until an MKMapView reports itself fully rendered after its camera is set on a place it has never shown, cold or after an MKMapSnapshotter snapshot of the same camera (1210x796 points, 30 km above, flat)",
+  "date": "2026-12-09",
+  "tool": "tools/map-preload-probe/main.swift",
+  "n": "one run per place; a place can only be cold once on a machine",
+  "standard": {
+    "cold": {
+      "lyon": 2.43,
+      "krakow": 1.64,
+      "leipzig": 1.42
+    },
+    "afterSnapshot": {
+      "toulouse": 0.35,
+      "porto": 0.32,
+      "gdansk": 0.32
+    },
+    "snapshotTook": {
+      "toulouse": 3.23,
+      "porto": 3.07,
+      "gdansk": 1.85
+    }
+  },
+  "satellite": {
+    "cold": {
+      "valencia": 2.34,
+      "sevilla": 2.21
+    },
+    "afterSnapshot": {
+      "bilbao": 0.15,
+      "zaragoza": 0.17
+    },
+    "snapshotTook": {
+      "bilbao": 2.66,
+      "zaragoza": 1.7
+    }
+  }
+}

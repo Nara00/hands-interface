@@ -1,0 +1,139 @@
+// The edits the editor makes to the workspace, in one place: where a region is shown now, deleting, attaching
+// to a thing. Each writes `model.workspace` and nothing else.
+import ACSurface
+import CoreGraphics
+import Foundation
+import simd
+
+/// What is selected in the editor.
+enum EditorSelection: Hashable {
+    case region(String)
+    case thing(String)
+    /// Something on the desk the workspace does not know yet (`SurfaceObject.id`).
+    case object(Int)
+}
+
+extension SurfaceModel {
+    /// How a known thing lies now against where it was when its regions were drawn; nil while it is away.
+    func editorPose(thing id: String) -> EditorThingPose? {
+        guard let t = workspace.things.first(where: { $0.id == id }),
+              let o = frame.objects.first(where: { $0.identity == id }) else { return nil }
+        return EditorThingPose(home: t.homeCentre, homeAngle: t.homeAngle, centre: o.centre, angle: o.angle)
+    }
+
+    /// Where a region is drawn: a place on the desk where it was drawn; one that belongs to a thing where the
+    /// engine put it on this frame (`regionsNow`), or where the thing's pose puts it while it is being edited.
+    /// `away`: its thing is not on the desk, so it is shown where it was drawn.
+    func editorShape(_ r: Region, editing: Bool = false) -> (shape: ACSurface.Shape, away: Bool) {
+        guard let thing = r.attachedTo else { return (r.shape, false) }
+        if !editing, let now = regionsNow[r.id] { return (now, false) }
+        if let pose = editorPose(thing: thing) { return (pose.apply(r.shape), false) }
+        return (r.shape, true)
+    }
+
+    /// Writes a region's shape given where it should be drawn NOW (undoing its thing's move, if it has one).
+    func editorSetShape(region id: String, display s: ACSurface.Shape, pose: EditorThingPose?) {
+        guard let i = workspace.regions.firstIndex(where: { $0.id == id }) else { return }
+        workspace.regions[i].shape = pose?.invert(s) ?? s
+    }
+
+    var deskArea: DeskArea {
+        deskPhoto.area(for: workspace.deskArea) ?? DeskArea(lo: extent.lo, hi: extent.hi)
+    }
+
+    func editorSetArea(_ area: DeskArea?) {
+        guard !workspace.isLocked else { return }
+        workspace.deskArea = area
+    }
+
+    /// Every pixel of the inscribed crop is in view, including black paper and
+    /// pixels still waiting for a clear picture. Both count as usable desk.
+    func editorFootprint() -> DeskFootprint {
+        let area = deskArea
+        return DeskFootprint(lo: area.lo, hi: area.hi)
+    }
+
+    func editorBringControls(undoManager: UndoManager?) {
+        guard !workspace.isLocked else {
+            note(.note, "Unlock the workspace to move the controls.")
+            return
+        }
+        let regions = workspace.regions
+        let poses = regions.map { $0.attachedTo.flatMap { editorPose(thing: $0) } }
+        let displayed = zip(regions, poses).map { $1?.apply($0.shape) ?? $0.shape }
+        switch editorFootprint().bring(displayed) {
+        case .failure(let reason):
+            note(.note, reason.localizedDescription)
+        case .success(let moved):
+            let stored = zip(moved, poses).map { $1?.invert($0) ?? $0 }
+            editorReplaceShapes(stored, undoManager: undoManager)
+            note(.note, "Controls moved to your side. Use Save to keep them or ⌘Z to undo.")
+        }
+    }
+
+    private func editorReplaceShapes(_ shapes: [ACSurface.Shape], undoManager: UndoManager?) {
+        let before = workspace.regions.map(\.shape)
+        guard before != shapes else { return }
+        let name = workspace.name
+        let ids = workspace.regions.map(\.id)
+        undoManager?.registerUndo(withTarget: self) { [weak undoManager] model in
+            // Undo belongs to this layout. Never write over a newly opened workspace or a later drag.
+            guard !model.workspace.isLocked, model.workspace.name == name,
+                  model.workspace.regions.map(\.id) == ids, model.workspace.regions.map(\.shape) == shapes else { return }
+            model.editorReplaceShapes(before, undoManager: undoManager)
+        }
+        undoManager?.setActionName("Move Desk Controls")
+        for i in shapes.indices { workspace.regions[i].shape = shapes[i] }
+    }
+
+    func editorDeleteRegion(_ id: String) {
+        guard !workspace.isLocked else { return }
+        workspace.regions.removeAll { $0.id == id }
+        workspace.mappings.removeAll { $0.target == id }
+    }
+
+    /// A thing goes; its mappings with it; its regions stay where they are now, as places on the desk; and no
+    /// condition waits for it any more.
+    func editorDeleteThing(_ id: String) {
+        guard !workspace.isLocked else { return }
+        for i in workspace.regions.indices where workspace.regions[i].attachedTo == id {
+            workspace.regions[i].shape = editorShape(workspace.regions[i], editing: true).shape
+            workspace.regions[i].attachedTo = nil
+        }
+        workspace.mappings.removeAll { $0.target == id }
+        for i in workspace.mappings.indices {
+            if workspace.mappings[i].conditions.present == id { workspace.mappings[i].conditions.present = nil }
+            if workspace.mappings[i].conditions.absent == id { workspace.mappings[i].conditions.absent = nil }
+        }
+        workspace.things.removeAll { $0.id == id }
+    }
+
+    /// A region becomes part of a thing (stored in the thing's home pose, so it stays where it is drawn now
+    /// and then follows the thing), or a place on the desk again (nil).
+    func editorAttach(region id: String, to thing: String?) {
+        guard let i = workspace.regions.firstIndex(where: { $0.id == id }) else { return }
+        let now = editorShape(workspace.regions[i], editing: true).shape
+        workspace.regions[i].attachedTo = thing
+        if let thing, let pose = editorPose(thing: thing) {
+            workspace.regions[i].shape = pose.invert(now)
+        } else {
+            workspace.regions[i].shape = now
+        }
+    }
+
+    /// A name not yet used by a region: "Button", "Button 2", ...
+    func editorFreshName(_ kind: Region.Kind) -> String {
+        let used = Set(workspace.regions.map(\.name))
+        if !used.contains(kind.editorTitle) { return kind.editorTitle }
+        var n = 2
+        while used.contains("\(kind.editorTitle) \(n)") { n += 1 }
+        return "\(kind.editorTitle) \(n)"
+    }
+
+    func editorName(target: String) -> String {
+        if target == Workspace.everywhere { return "Anywhere" }
+        if let r = workspace.regions.first(where: { $0.id == target }) { return r.name }
+        if let t = workspace.things.first(where: { $0.id == target }) { return t.name }
+        return "?"
+    }
+}

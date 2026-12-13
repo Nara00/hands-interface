@@ -1,0 +1,56 @@
+# macOS
+.DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Third-party source clones kept only for inspection
+external/
+
+# Model weights and compiled models: fetched/converted by scripts, never committed
+models/**
+!models/README.md
+!models/coreml/
+models/coreml/**
+!models/coreml/manifest.json
+
+# Recordings and datasets: large, may contain faces/hands of real people
+data/**
+!data/README.md
+!data/public/
+!data/public/manifest.json
+
+# Benchmark raw outputs that are large; summaries, reports and configs are committed
+bench/results/**/frames.npz
+# Rendered overlays and contact sheets can show real people and rooms: never versioned
+bench/results/**/*.mp4
+bench/results/**/*.jpg
+bench/results/**/*.png
+bench/results/smoke/
+*.rrd
+*.mlpackage/
+*.mlmodelc/
+
+# Xcode
+DerivedData/
+xcuserdata/
+*.xcuserstate
+build/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Agent worktrees of the coding assistant (scratch checkouts)
+.claude/worktrees/
+
+# Per-person agent settings
+.claude/settings.local.json

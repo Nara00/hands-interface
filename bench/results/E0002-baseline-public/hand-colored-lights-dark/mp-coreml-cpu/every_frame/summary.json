@@ -1,0 +1,156 @@
+{
+  "tracker": "mp-coreml-cpu",
+  "recording": "hand-colored-lights-dark",
+  "mode": "every_frame",
+  "frame": [
+    1280,
+    720
+  ],
+  "fps": 23.976023976023978,
+  "latency_ms": {
+    "stages": {
+      "det_infer": {
+        "n": 265,
+        "mean": 4.0028851820850075,
+        "p50": 3.9343749813269824,
+        "p95": 4.429333010921254,
+        "p99": 4.706585123203697,
+        "max": 6.105667009251192
+      },
+      "det_post": {
+        "n": 265,
+        "mean": 0.14527015429745727,
+        "p50": 0.1399169850628823,
+        "p95": 0.19340060534887016,
+        "p99": 0.22236176184378578,
+        "max": 0.23712500114925206
+      },
+      "det_pre": {
+        "n": 265,
+        "mean": 0.1377273692512217,
+        "p50": 0.13629201566800475,
+        "p95": 0.17262498731724915,
+        "p99": 0.19327811780385687,
+        "max": 0.5088750040158629
+      },
+      "lm_infer": {
+        "n": 265,
+        "mean": 0.2684688753501143,
+        "p50": 0.0,
+        "p95": 3.403708984842524,
+        "p99": 3.6597418866585962,
+        "max": 5.065083008958027
+      },
+      "lm_post": {
+        "n": 265,
+        "mean": 0.002280501253410893,
+        "p50": 0.0010420044418424368,
+        "p95": 0.005741813220083713,
+        "p99": 0.008131604408845337,
+        "max": 0.10083295637741685
+      },
+      "lm_pre": {
+        "n": 265,
+        "mean": 0.011642758716952126,
+        "p50": 0.0,
+        "p95": 0.14027440338395525,
+        "p99": 0.18311187508516016,
+        "max": 0.19208298181183636
+      },
+      "total": {
+        "n": 265,
+        "mean": 4.574991992393614,
+        "p50": 4.236457985825837,
+        "p95": 7.819632987957448,
+        "p99": 8.455930127529433,
+        "max": 10.027208976680413
+      },
+      "wall": {
+        "n": 265,
+        "mean": 4.576798584663643,
+        "p50": 4.238374996930361,
+        "p95": 7.825457787839696,
+        "p99": 8.458518654806545,
+        "max": 10.028832999523729
+      }
+    },
+    "total_by_n_hands": {
+      "0": {
+        "n": 263,
+        "mean": 4.545321935272559,
+        "p50": 4.232457984471694,
+        "p95": 7.774862804217264,
+        "p99": 8.221227502217516,
+        "max": 10.027208976680413
+      },
+      "1": {
+        "n": 2,
+        "mean": 8.476604503812268,
+        "p50": 8.476604503812268,
+        "p95": 8.655085763894022,
+        "p99": 8.670950764790177,
+        "max": 8.674917015014216
+      }
+    },
+    "total_when_detector_ran": {
+      "n": 265,
+      "mean": 4.574991992393614,
+      "p50": 4.236457985825837,
+      "p95": 7.819632987957448,
+      "p99": 8.455930127529433,
+      "max": 10.027208976680413
+    },
+    "total_tracking_only": {
+      "n": 0
+    },
+    "detector_run_fraction": 1.0
+  },
+  "live": {},
+  "tracking": {
+    "frames": 265,
+    "frames_with_hand_fraction": 0.007547169811320755,
+    "hands_per_frame_hist": {
+      "0": 263,
+      "1": 2
+    },
+    "n_tracks": 1,
+    "track_len_frames": {
+      "n": 1,
+      "mean": 2.0,
+      "p50": 2.0,
+      "p95": 2.0,
+      "p99": 2.0,
+      "max": 2.0
+    },
+    "interior_gaps": 0,
+    "short_gaps": 0,
+    "short_gap_frames": 0,
+    "short_gaps_per_min": 0.0,
+    "handedness_flips": 1,
+    "handedness_flips_per_min": 5.428533730420536,
+    "note": "gaps are intervals with zero hands between detections; without visibility ground truth a gap can be a real dropout or the hand genuinely leaving the frame"
+  },
+  "jitter": {
+    "n_tracks": 0
+  },
+  "pinch": {
+    "thresholds": {
+      "enter": 0.22,
+      "leave": 0.32,
+      "frames": 1,
+      "status": "uncalibrated initial values"
+    },
+    "tracks": [],
+    "total_events_2d": 0,
+    "total_events_3d": 0
+  },
+  "bones": {
+    "available": false
+  },
+  "resources": {
+    "wall_s": 1.8811087920039427,
+    "process_cpu_s": 6.756726783999973,
+    "rss_mb": 746.921875,
+    "note": "process CPU includes video decode; ANE/GPU work is not visible to the process and needs powermetrics (root) to be measured"
+  }
+}

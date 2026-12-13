@@ -1,0 +1,46 @@
+
+demo3d-a:track-swift-ane.acrec: identities 30 (6 lasting 1 s or more), left/right turns 12, two-hand episodes 0, filtered/raw cursor path 0.594  {'arming': True, 'cursor_beta': 20, 'cursor_min_cutoff': 1, 'duplicate_radius': 0.5, 'enter': 0.30000001192092896, 'in_view': True, 'leave': 0.699999988079071, 'max_missed_s': 0.1, 'reject_fist': True, 'release_hold_s': 0.035}
+  hover_still      0 /  0   shortest    0.0 ms  longest     0.0 ms
+  pinch_hold_still   2 /  0   shortest 1246.4 ms  longest  9066.9 ms  between cues 1   <--
+  pinch_drag_slow   5 /  0   shortest  304.3 ms  longest  4748.1 ms  between cues 5   <--
+  release_small    1 /  0   shortest 11518.0 ms  longest 11518.0 ms  between cues 1   <--
+  fist_hold        0 /  0   shortest    0.0 ms  longest     0.0 ms
+  fist_open_pinch   6 /  0   shortest  120.9 ms  longest   450.2 ms  between cues 6   <--
+  flip             0 /  0   shortest    0.0 ms  longest     0.0 ms  between cues 0
+  flip_browse      0 /  0   shortest    0.0 ms  longest     0.0 ms
+  flip_pinch       4 /  0   shortest    8.3 ms  longest   375.2 ms  between cues 4   <--
+  height_steps     0 /  0   shortest    0.0 ms  longest     0.0 ms  between cues 0
+  reach_steps      0 /  0   shortest    0.0 ms  longest     0.0 ms  between cues 0
+  pinch_lift       3 /  0   shortest 1846.7 ms  longest  2347.0 ms  between cues 3   <--
+  throw_forward    5 /  0   shortest    4.2 ms  longest  2217.7 ms  per hand 4+1  between cues 4   <--
+  throw_left       3 /  0   shortest  396.0 ms  longest   491.9 ms  between cues 3   <--
+  throw_right      2 /  0   shortest  466.9 ms  longest  1950.9 ms  between cues 2   <--
+  throw_up         3 /  0   shortest  446.0 ms  longest  1600.8 ms  between cues 3   <--
+  throw_down       3 /  0   shortest  575.3 ms  longest   683.7 ms  between cues 3   <--
+  throw_back       4 /  0   shortest   79.2 ms  longest   562.8 ms  per hand 1+1+2  between cues 4   <--
+  wrist_roll       1 /  0   shortest 5456.8 ms  longest  5456.8 ms   <--
+  natural          8 /  ?   shortest  250.1 ms  longest  1529.9 ms
+  saved bench/results/G0-target-geometry/demo3d-a/interaction/track-swift-ane.json
+
+demo3d-a:track.acrec: identities 30 (6 lasting 1 s or more), left/right turns 12, two-hand episodes 0, filtered/raw cursor path 0.591  {'arming': True, 'cursor_beta': 20, 'cursor_min_cutoff': 1, 'duplicate_radius': 0.5, 'enter': 0.30000001192092896, 'in_view': True, 'leave': 0.699999988079071, 'max_missed_s': 0.1, 'reject_fist': True, 'release_hold_s': 0.035}
+  hover_still      0 /  0   shortest    0.0 ms  longest     0.0 ms
+  pinch_hold_still   2 /  0   shortest 1246.4 ms  longest  9066.9 ms  between cues 1   <--
+  pinch_drag_slow   5 /  0   shortest   12.5 ms  longest  4739.8 ms  between cues 5   <--
+  release_small    1 /  0   shortest 10421.7 ms  longest 10421.7 ms  between cues 1   <--
+  fist_hold        0 /  0   shortest    0.0 ms  longest     0.0 ms
+  fist_open_pinch   6 /  0   shortest  120.9 ms  longest   450.2 ms  between cues 6   <--
+  flip             0 /  0   shortest    0.0 ms  longest     0.0 ms  between cues 0
+  flip_browse      0 /  0   shortest    0.0 ms  longest     0.0 ms
+  flip_pinch       3 /  0   shortest   70.9 ms  longest   371.0 ms  between cues 3   <--
+  height_steps     0 /  0   shortest    0.0 ms  longest     0.0 ms  between cues 0
+  reach_steps      0 /  0   shortest    0.0 ms  longest     0.0 ms  between cues 0
+  pinch_lift       3 /  0   shortest 1846.7 ms  longest  2342.8 ms  between cues 3   <--
+  throw_forward    5 /  0   shortest    4.2 ms  longest  2217.7 ms  per hand 4+1  between cues 4   <--
+  throw_left       3 /  0   shortest  396.0 ms  longest   491.9 ms  between cues 3   <--
+  throw_right      2 /  0   shortest  466.9 ms  longest  1955.1 ms  between cues 2   <--
+  throw_up         3 /  0   shortest  450.2 ms  longest  1600.8 ms  between cues 3   <--
+  throw_down       3 /  0   shortest  575.3 ms  longest   683.7 ms  between cues 3   <--
+  throw_back       5 /  0   shortest    4.2 ms  longest   562.8 ms  per hand 1+1+3  between cues 5   <--
+  wrist_roll       1 /  0   shortest 5456.8 ms  longest  5456.8 ms   <--
+  natural          8 /  ?   shortest  250.1 ms  longest  1529.9 ms
+  saved bench/results/G0-target-geometry/demo3d-a/interaction/track.json

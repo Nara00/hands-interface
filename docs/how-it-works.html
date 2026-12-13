@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air Control — how it works</title>
+<style>
+  :root { --ink:#1d1d1f; --dim:#6e6e73; --line:#d2d2d7; --bg:#fbfbfd; --card:#fff; --acc:#0071e3; --ok:#1a7f37; --warn:#b45309; --pad:#f2f2f7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1080px; margin:0 auto; padding:32px 20px 80px; }
+  h1 { font-size:30px; margin:0 0 4px; }
+  h2 { font-size:21px; margin:40px 0 12px; }
+  h3 { font-size:17px; margin:18px 0 6px; }
+  .sub { color:var(--dim); margin:0 0 20px; }
+  .modes { display:inline-flex; background:var(--pad); border-radius:10px; padding:3px; margin:6px 0 18px; }
+  .modes button { border:0; background:none; padding:8px 16px; border-radius:8px; font:inherit; font-weight:600; color:var(--dim); cursor:pointer; }
+  .modes button.on { background:var(--card); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  /* the pipeline */
+  .flow { display:flex; align-items:stretch; gap:0; overflow-x:auto; padding:4px 0 10px; }
+  .node { flex:1 0 96px; min-width:96px; background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:10px 8px; text-align:center; cursor:pointer; transition:.15s; }
+  .node:hover { border-color:var(--acc); }
+  .node.on { border-color:var(--acc); background:#eaf3ff; }
+  .node .ico { font-size:24px; line-height:1; }
+  .node .nm { font-size:13px; font-weight:600; margin-top:6px; }
+  .node .wh { font-size:11px; color:var(--dim); margin-top:2px; }
+  .arrow { flex:0 0 18px; display:flex; align-items:center; justify-content:center; color:var(--dim); font-size:16px; }
+  .side { display:flex; justify-content:space-between; font-size:12px; color:var(--dim); margin:2px 4px 0; }
+  .side span { border-top:2px solid var(--line); padding-top:3px; text-align:center; }
+  /* the step panel */
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 24px; margin-top:12px; min-height:360px; }
+  .panel h2 { margin:0 0 2px; }
+  .panel .what { color:var(--dim); margin:0 0 14px; }
+  .cols { display:grid; grid-template-columns: 1.15fr 1fr; gap:24px; }
+  @media (max-width:820px) { .cols { grid-template-columns:1fr; } }
+  ul { margin:6px 0; padding-left:20px; }
+  li { margin:3px 0; }
+  .num { font-weight:700; }
+  .fig { background:var(--pad); border-radius:10px; padding:12px; }
+  .fig svg { width:100%; height:auto; display:block; }
+  .cap { font-size:12px; color:var(--dim); margin-top:6px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; margin:6px 0; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; color:var(--dim); font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
+  tr.pick td { background:#eef8f0; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:20px; margin-left:4px; vertical-align:1px; }
+  .tag.m { background:#e6f4ea; color:var(--ok); }
+  .tag.n { background:#fdf0e1; color:var(--warn); }
+  code { font:13px ui-monospace, Menlo, monospace; background:var(--pad); padding:1px 5px; border-radius:5px; }
+  .nav { display:flex; justify-content:space-between; margin-top:18px; }
+  .nav button { font:inherit; font-weight:600; border:1px solid var(--line); background:var(--card); padding:8px 14px; border-radius:9px; cursor:pointer; }
+  .nav button:disabled { opacity:.35; cursor:default; }
+  /* a term with its plain meaning on hover */
+  .t { border-bottom:1.5px dotted var(--acc); cursor:help; position:relative; }
+  .t:hover::after { content:attr(data-t); position:absolute; left:0; top:1.6em; z-index:9; width:260px; background:#1d1d1f; color:#fff; font-size:13px; font-weight:400; line-height:1.4; padding:8px 10px; border-radius:8px; }
+  /* time budget bar */
+  .bar { display:flex; height:46px; border-radius:10px; overflow:hidden; border:1px solid var(--line); margin:8px 0 4px; }
+  .bar div { display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; padding:0 4px; }
+  .legend { font-size:13px; color:var(--dim); }
+  .gl { columns:2; column-gap:32px; font-size:14px; }
+  @media (max-width:820px) { .gl { columns:1; } }
+  .gl p { margin:0 0 8px; break-inside:avoid; }
+  .note { font-size:13px; color:var(--dim); }
+  .demo { background:var(--pad); border-radius:10px; padding:12px; font-size:14px; }
+  .demo .ctl { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:0 0 8px; }
+  .demo button { font:inherit; font-size:13px; border:1px solid var(--line); background:var(--card); padding:4px 10px; border-radius:7px; cursor:pointer; }
+  .demo button.on { border-color:var(--acc); background:#eaf3ff; }
+  .demo input[type=range] { vertical-align:middle; width:120px; }
+  .demo .lbl { font-size:12px; color:var(--dim); margin:6px 0 3px; }
+  .demo .row { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  .demo .row3 { display:grid; grid-template-columns:2fr 1fr 1fr; gap:10px; align-items:end; }
+  .demo canvas { border-radius:6px; background:#fff; }
+  .demo .pic { display:grid; grid-template-columns:repeat(3,38px); gap:3px; }
+  .demo .pic b { height:38px; display:flex; align-items:center; justify-content:center; border-radius:4px; cursor:pointer; color:#1d1d1f; font-size:12px; }
+  .demo .cells { display:flex; flex-wrap:wrap; gap:2px; }
+  .demo .cells span { font:11px ui-monospace, Menlo, monospace; padding:3px 4px; border-radius:3px; min-width:22px; text-align:center; }
+  .demo .state { font-size:22px; font-weight:700; color:#2f7fd8; }
+  .demo .state.yes { color:var(--ok); }
+  .demo .legend span { font-size:12px; }
+  .kbd { font-size:12px; color:var(--dim); }
+  details.big { margin:0 0 16px; } details.big summary { cursor:pointer; font-weight:600; margin-bottom:8px; }
+  .fl .bx rect { fill:#fff; stroke:#999; transition:.2s; } .fl .bx { transition:opacity .2s; }
+  .fl .bx.on rect { fill:#eaf3ff; stroke:#2f7fd8; stroke-width:2; } .fl .bx.off { opacity:.25; } .fl .bx.bad rect { fill:#fde8e6; stroke:#d93025; stroke-width:2; }
+  .story li { margin-bottom:10px; }
+  .storybox { background:#fffaf0; border:1px solid #f0dcae; border-radius:10px; padding:12px 16px 10px; margin:0 0 18px; }
+  .storybox ol { margin:8px 0 4px; padding-left:22px; }
+  .storyfoot { font-size:12px; color:var(--dim); margin-top:4px; }
+  .tech { font-size:12.5px; color:var(--dim); border-left:3px solid var(--line); padding:2px 0 2px 8px; margin-top:4px; }
+  .tech code { font-size:11.5px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Air Control — how it works</h1>
+<p class="sub">An iPhone watches your hand; the Mac turns what the hand does into pointer, clicks and shortcuts.
+Click each box, or use ← →. Dotted words explain themselves on hover. About 30 minutes.</p>
+
+<details class="big" open><summary>The whole system on one page</summary><div class="fig" id="big"></div>
+<p class="note">Each box is a piece of code (its name in grey). Air mode is the top row, Desk mode the bottom row; they share the hand tracker and the receiving side. The tabs below walk through each box.</p></details>
+
+<div class="modes" id="modes">
+  <button data-m="air" class="on">Air mode: hand above a phone lying flat</button>
+  <button data-m="desk">Desk mode: phone looks at the desk</button>
+  <button data-m="models">The models: from Google's file to the Neural Engine</button>
+</div>
+
+<div class="flow" id="flow"></div>
+<div class="side" id="side"></div>
+<div class="panel" id="panel"></div>
+<p class="kbd"><b>Sources.</b> How each step works is read from the code (the file or type is named in each step).
+Code cannot tell how long something takes, so timings come from runs on the real phone and Mac, marked
+<span class="tag m">measured</span> with their run (e.g. L-1 in <code>docs/experiments/LEDGER.md</code>);
+<span class="tag n">not measured</span> means nobody has timed it.</p>
+
+<h2>What we built, and what we took</h2>
+<p class="note">The short answer to "isn't this just a model from the internet plugged in?". Each line names the code that proves it.</p>
+<div class="cols">
+<div>
+<h3>Taken, not ours</h3>
+<ul>
+  <li><b>The two neural networks' weights</b>: Google's MediaPipe hand models (free licence, Apache-2.0). <b>We did not train or fine-tune any model.</b></li>
+  <li><b>fasthands</b> (open source, MIT, by Vimal Mollyn): the Python port of MediaPipe's steps and the TFLite → PyTorch translator our conversion builds on. Credited in the code (<code>perception/src/aircontrol/convert/__init__.py</code>, <code>mp_pipeline.py</code>).</li>
+  <li>Apple's frameworks: camera (AVFoundation), ARKit, Core ML, Network, CGEvent.</li>
+</ul>
+<h3>Why two models and not one</h3>
+<ul>
+  <li>Finding a hand in a whole picture is expensive; drawing 21 points on a small square around a hand is cheap.</li>
+  <li>So: find (palm detector), then follow (landmarks on a crop placed from last frame's points). The detector is skipped once every allowed hand is followed; with Google's rule, kept on the phone, it still runs while there is room for another hand.</li>
+  <li>When to run the detector is our own rule (<code>DetectorPolicy</code> in <code>HandTrackingCore.swift</code>).</li>
+</ul>
+</div>
+<div>
+<h3>Built by us: the hard parts</h3>
+<ol>
+  <li><b>Google's runtime is not used at all.</b> The steps it runs around the two networks were re-created in Swift for the phone, checked stage by stage against a Python reference (<code>ACTrackingCore/</code>, <code>ParityTests.swift</code>). The Python reference itself is the open-source <b>fasthands</b> port (MIT), extended by us with a detector schedule and timings (<code>mp_pipeline.py</code>).</li>
+  <li><b>We convert Google's original file ourselves</b> to Core ML, half-precision, including a <b>two-hands-in-one-call</b> version, each checked against the original. The translator is adapted from fasthands (MIT). <code>perception/scripts/convert_mediapipe.py</code> → the phone loads <code>det_fp16_b1</code>, <code>lm_fp16_b1</code>, <code>lm_fp16_b2</code>. Details: the "The models" tab above.</li>
+  <li><b>Reading the Neural Engine's answers right.</b> The answer comes back as a table of numbers in memory, but the Neural Engine leaves some unused space at the end of each row (for speed). Code that reads the numbers one after another, ignoring that gap, picks up wrong values from the second row on. <code>HandModels.swift</code> asks Core ML how long each row really is and skips the gap.</li>
+  <li><b>Crops straight from the camera's format</b>: colour is converted only for the pixels kept, not the whole picture. Its result differs from the Python reference by at most one step of brightness out of 255. <code>FrameCropper.swift</code>.</li>
+  <li><b>Keeping the chip awake.</b> A real-time thread plus a per-frame deadline borrowed from the <b>audio</b> API (<code>AudioWorkIntervalCreate</code>), so iOS treats hand tracking like live sound. <code>WorkInterval.c</code>, <code>StreamProbe.swift</code>.</li>
+  <li><b>Our own wire</b>: packet format, newest-frame mailbox, clock sync between phone and Mac. <code>ACWire</code>, <code>NetworkSource.swift</code>.</li>
+  <li><b>The feel</b>: Kalman pointer that looks ahead to when the screen lights up, precision gain, a pinch rule that survives a known model glitch. <code>Filters.swift</code>, <code>PinchTrigger.swift</code>, <code>AppModel.swift</code>.</li>
+  <li><b>Real trackpad events</b> (scroll with phases and momentum) so every Mac app just works. <code>DeskEvents.swift</code>.</li>
+  <li><b>All of Desk mode</b>: desk from depth, pixel → centimetres, touch from height, a trackpad recogniser, rules, objects on the desk, a safety model. <code>ACSurface/</code>, <code>ACSurfaceVision/</code>, <code>SurfaceProbe.swift</code>, <code>SurfaceHub.swift</code>.</li>
+</ol>
+</div>
+</div>
+
+<h2>Where the time goes (Air mode, one frame)</h2>
+<p class="note">From the moment the camera takes the picture to the moment the Mac has the hand. Median of one live 60-second run (L-1) over Wi-Fi. By cable the same total has not been measured (step "Network").</p>
+<div class="bar">
+  <div style="flex:8.6;background:#7c8db5">camera hands over the picture 8.6 ms</div>
+  <div style="flex:1.0;background:#5a9bd4">crop 1.0</div>
+  <div style="flex:1.2;background:#2f7fd8">AI 1.2</div>
+  <div style="flex:1.5;background:#1f5fae">rest 1.5</div>
+  <div style="flex:4.3;background:#8a8f99">Wi-Fi ≈4.3</div>
+  <div style="flex:5;background:repeating-linear-gradient(45deg,#ddd,#ddd 6px,#eee 6px,#eee 12px);color:#555">Mac + screen ?</div>
+</div>
+<p class="legend">≈ <b>12.3 ms</b> on the phone (picture taken → packet sent) + ≈ 4 ms network = <b>16.6 ms</b> until the Mac has it <span class="tag m">measured L-1</span>.
+The Mac's own work, the screen's refresh and the full "hand moves → you see it move" time <span class="tag n">not measured</span>.
+The biggest piece is not the AI: it is the camera itself.</p>
+
+<h2>Words used here</h2>
+<div class="gl" id="glossary"></div>
+
+</main>
+
+<script>
+// ---------------------------------------------------------------------------------------------------------
+// Plain meanings. Used in the glossary and, through t('word'), as hover tips inside the steps.
+const G = {
+  "MediaPipe": "Google's free, open-source library of ready-made AI for cameras (faces, hands, body). Ships trained models plus Google's own program that runs them.",
+  "TFLite": "TensorFlow Lite: Google's file format and engine for running AI on phones. Apple's Core ML cannot read it.",
+  "FlatBuffer": "A compact binary file layout from Google that can be read in place, without unpacking. TFLite files use it.",
+  "NHWC": "The order numbers of a picture are stored in: N pictures, H rows, W columns, C colours. NCHW puts the colour first. Same numbers, different order.",
+  "letterbox": "Fitting a picture into a square without stretching it: shrink it until it fits, then fill the empty bands with black.",
+  "PyTorch":"The most used library for writing neural networks in Python. Used here only as a middle step: Apple's converter reads PyTorch.",
+  "coremltools": "Apple's Python tool that turns a model from PyTorch (and others) into Core ML's format.",
+  "weights": "The millions of numbers a network learnt in training. The 'knowledge' of the model. Ours are Google's.",
+  "NMS": "Non-maximum suppression: the detector proposes many overlapping boxes for one hand; NMS merges them into one.",
+  "anchors": "2016 fixed candidate boxes spread over the picture; the detector says, for each, 'is there a palm here, and how should the box be adjusted'.",
+  "fps": "Frames per second: how many pictures the camera takes each second. 240 fps = a new picture every 4.2 ms.",
+  "binned": "The sensor joins groups of 4 pixels into 1. Less detail, but each pixel gathers more light and the sensor reads out faster, which is how it reaches 240 fps.",
+  "exposure": "How long the sensor collects light for one picture. Shorter = less blur on a moving hand, but a darker, noisier picture.",
+  "NV12": "The colour format the camera hands over: brightness at full size plus colour at quarter size (a kind of YUV). No time is spent converting it to RGB.",
+  "Neural Engine": "A part of Apple's chip built only to run neural networks: fast and low-power. Sits next to the CPU (general work) and the GPU (graphics).",
+  "Core ML": "Apple's library for running a trained AI model on iPhone/Mac. You choose which part of the chip runs it (CPU, GPU, Neural Engine).",
+  "FP16": "Numbers stored with 16 bits instead of 32. Half the memory and faster on the Neural Engine, with no visible loss for this model.",
+  "landmarks": "The 21 points the model finds on a hand: the wrist and 4 joints per finger, each with x, y and a rough depth.",
+  "inference": "Running the AI model once on one input to get its answer.",
+  "batch": "Giving the model several inputs in one call. Two hands in one call cost 2.15 ms instead of 3.12 ms for two calls.",
+  "median": "The middle value: half the time it is faster, half slower. Written P50.",
+  "P99": "The value only 1 time in 100 is worse than. Tells you about the bad moments the median hides.",
+  "UDP": "A way to send small messages over a network with no waiting and no resending. A lost message is simply gone, which is what you want for live data: an old hand position is useless.",
+  "Bonjour": "Apple's way for devices to find each other on a network by name, with no IP addresses typed in.",
+  "latency": "Delay: how long from something happening to it showing up.",
+  "Kalman filter": "A filter that keeps a guess of where the hand is AND how fast it moves, and corrects the guess with each new measurement. Because it knows the speed, it can predict a little ahead.",
+  "One Euro filter": "A popular smoothing filter that smooths more when the hand is slow and less when it is fast. No prediction: it can only lag.",
+  "work interval": "A way to tell iOS 'this work has a deadline every frame'. The system then keeps the chip awake and fast for it.",
+  "thermal state": "The phone's own report of how hot it is: nominal, fair, serious, critical. Hot phones slow themselves down.",
+  "LiDAR": "The phone's depth sensor: it measures how far each point in front of it is, using invisible light.",
+  "ARKit": "Apple's augmented-reality library: it tracks where the phone is in the room and gives the camera picture with depth.",
+  "CGEvent": "The way a Mac app creates mouse and keyboard events for the whole system, as if a real mouse had sent them.",
+  "Accessibility permission": "The macOS switch (Settings › Privacy & Security) that lets an app control the pointer and keyboard. Without it, CGEvents are ignored.",
+  "display link": "A timer tied to the screen's refresh: it fires exactly once per screen frame, so drawing never runs out of step.",
+  "hysteresis": "Two thresholds instead of one: to switch ON you must go below the low one, to switch OFF above the high one. Stops flickering at the border.",
+  "ray": "A straight line from the camera out through one pixel: everything on that line lands on that pixel.",
+};
+const t = w => `<span class="t" data-t="${G[w].replace(/"/g,'&quot;')}">${w}</span>`;
+const M = s => `<span class="tag m">measured${s ? ' ' + s : ''}</span>`;
+const N = `<span class="tag n">not measured</span>`;
+
+// ---------------------------------------------------------------------------------------------------------
+// Small pictures (illustrations unless the caption says the numbers are measured).
+const svgTwoModels = `<svg viewBox="0 0 440 236" font-size="11">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#999"/></marker></defs>
+  <rect x="150" y="6" width="140" height="40" rx="8" fill="#fff" stroke="#999"/><text x="220" y="24" text-anchor="middle" font-weight="700">camera picture</text><text x="220" y="39" text-anchor="middle" fill="#6e6e73">1920×1080</text>
+  <path d="M185 47 L105 78" stroke="#999" marker-end="url(#a)"/><path d="M255 47 L335 78" stroke="#999" marker-end="url(#a)"/>
+  <text x="96" y="62" text-anchor="middle" fill="#6e6e73">only while searching</text><text x="350" y="62" text-anchor="middle" fill="#6e6e73">every picture</text>
+  <rect x="10" y="82" width="190" height="58" rx="8" fill="#eaf3ff" stroke="#2f7fd8"/><text x="105" y="102" text-anchor="middle" font-weight="700">1. palm detector</text><text x="105" y="118" text-anchor="middle">whole picture, shrunk to 192</text><text x="105" y="133" text-anchor="middle" fill="#6e6e73">"where are palms?"</text>
+  <rect x="240" y="82" width="190" height="58" rx="8" fill="#eaf3ff" stroke="#2f7fd8"/><text x="335" y="102" text-anchor="middle" font-weight="700">2. points network</text><text x="335" y="118" text-anchor="middle">a 224 crop around one hand</text><text x="335" y="133" text-anchor="middle" fill="#6e6e73">"where are its 21 points?"</text>
+  <path d="M201 111 H238" stroke="#999" marker-end="url(#a)"/><text x="220" y="104" text-anchor="middle" fill="#6e6e73" font-size="9">palm → crop</text>
+  <path d="M335 141 V166" stroke="#999" marker-end="url(#a)"/>
+  <rect x="240" y="170" width="190" height="40" rx="8" fill="#fff" stroke="#999"/><text x="335" y="187" text-anchor="middle" font-weight="700">21 points × (x, y, z)</text><text x="335" y="202" text-anchor="middle" fill="#6e6e73">+ left/right + "is it a hand"</text>
+  <path d="M240 190 C200 190 200 130 238 128" stroke="#2f7fd8" stroke-dasharray="4 3" fill="none" marker-end="url(#a)"/>
+  <text x="10" y="186" fill="#2f7fd8">next picture: the crop is placed</text><text x="10" y="200" fill="#2f7fd8">from these points, no search</text></svg>`;
+
+const svgFrames = `<svg viewBox="0 0 440 104" font-size="11">
+  ${Array.from({length:21},(_,i)=>`<rect x="${10+i*20}" y="14" width="14" height="22" rx="2" fill="${i%5==4?'#ccc':'#2f7fd8'}"/>`).join('')}
+  <text x="10" y="52">240 fps: a picture every 4.2 ms</text>
+  ${Array.from({length:11},(_,i)=>`<rect x="${10+i*40}" y="60" width="14" height="22" rx="2" fill="#7c8db5"/>`).join('')}
+  <text x="10" y="98" fill="#6e6e73">120 fps: every 8.3 ms</text>
+  <text x="250" y="52" fill="#6e6e73">grey = skipped (AI still busy)</text></svg>`;
+
+const svgDesk = `<svg viewBox="0 0 440 200" font-size="11">
+  <rect x="0" y="160" width="440" height="40" fill="#c9b8a3"/><text x="8" y="194">desk (found from depth)</text>
+  <rect x="38" y="36" width="16" height="30" rx="3" fill="#1d1d1f" transform="rotate(-35 46 51)"/><text x="10" y="20">phone ≈32 cm above the desk, ≈55° down</text>
+  <path d="M56 58 L250 136" stroke="#d93025" stroke-width="1.5"/><path d="M250 136 L310 160" stroke="#2f7fd8" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <circle cx="250" cy="136" r="5" fill="#d93025"/><text x="258" y="126" fill="#d93025">fingertip (a pixel in the picture)</text>
+  <path d="M250 141 V160" stroke="#1d1d1f"/><text x="244" y="154" text-anchor="end">height above the desk, from depth</text>
+  <circle cx="310" cy="160" r="5" fill="#2f7fd8"/><text x="310" y="178" text-anchor="middle" fill="#1d1d1f">where the line meets the desk</text><text x="310" y="191" text-anchor="middle" fill="#1d1d1f">= place on the desk, in cm</text></svg>`;
+
+const svgBig = (() => {
+  const box = (x, y, w, a, b, c) => `<rect x="${x}" y="${y}" width="${w}" height="64" rx="8" fill="#fff" stroke="#999"/>
+    <text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" font-weight="700">${a}</text><text x="${x + w / 2}" y="${y + 36}" text-anchor="middle">${b}</text>
+    <text x="${x + w / 2}" y="${y + 53}" text-anchor="middle" fill="#6e6e73" font-size="10">${c}</text>`;
+  const row = (y, items) => items.map(([x, w, a, b, c], i) => box(x, y, w, a, b, c) + (i < items.length - 1 ? `<path d="M${x + w + 1} ${y + 32} H${items[i + 1][0] - 2}" stroke="#2f7fd8" stroke-width="1.5" marker-end="url(#ab)"/>` : "")).join("");
+  return `<svg viewBox="0 0 1000 250" font-size="11">
+  <defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f7fd8"/></marker></defs>
+  <rect x="0" y="0" width="438" height="250" rx="10" fill="#eef1f6"/><text x="10" y="18" font-weight="700">iPhone</text>
+  <rect x="446" y="0" width="58" height="250" rx="10" fill="#f6f6f8"/><text x="475" y="18" text-anchor="middle" font-weight="700">Wi-Fi</text><text x="475" y="32" text-anchor="middle" font-weight="700">or cable</text>
+  <rect x="512" y="0" width="488" height="250" rx="10" fill="#eef6ef"/><text x="522" y="18" font-weight="700">Mac</text>
+  <text x="10" y="40" fill="#6e6e73">AIR MODE</text><text x="10" y="150" fill="#6e6e73">DESK MODE</text>
+  ${row(48, [[8, 98, "Camera", "240 pictures/s", "AVCaptureSession"], [116, 98, "Mailbox", "keeps the newest", "StreamProbe"], [224, 100, "Hand tracker", "crop + 2 networks", "HandTracker"], [334, 98, "Packet", "≤564 bytes", "HandPacket"],
+     [520, 108, "Receive", "UDP, any sender", "UDPServer"], [638, 108, "Pipeline", "newest wins", "HandPipeline"], [756, 112, "Gestures", "filter + pinch", "PointerFilter"], [878, 114, "Screen", "pointer, clicks", "FrameClock · CGEvent"]])}
+  ${row(158, [[8, 98, "ARKit", "picture + depth", "SurfaceRunner"], [116, 98, "Find the desk", "from depth", "SurfaceProbe.level"], [224, 100, "Hand tracker", "+ height of fingers", "HandTracker"], [334, 98, "Packet", "≤720 bytes", "SurfacePacket"],
+     [520, 108, "Receive", "same listener", "UDPServer"], [638, 108, "Desk hub", "where? touching?", "SurfaceHub"], [756, 112, "Rules", "region + gesture", "MappingEngine"], [878, 114, "Actions", "keys, apps, links", "ActionDispatcher"]])}
+  <path d="M433 80 H514" stroke="#2f7fd8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ab)"/><path d="M433 190 H514" stroke="#2f7fd8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ab)"/>
+  <text x="475" y="72" text-anchor="middle" fill="#2f7fd8">UDP</text><text x="475" y="182" text-anchor="middle" fill="#2f7fd8">UDP</text>
+  <text x="10" y="242" fill="#6e6e73">Pictures never leave the phone (except optional small previews): only the points do.</text></svg>`;
+})();
+
+// ---------------------------------------------------------------------------------------------------------
+// The steps. side: which device does the work.
+const STEPS = {
+air: [
+ { story:`<ol class="story"><li>The phone lies flat on the desk with the rear camera looking up. You hold your hand above it, palm towards the lens, because the AI finds hands by their palm.<div class="tech">Under the hood: the rear Ultra Wide camera: 106° wide, focuses from 2 cm, so a hand close to the phone fits and stays sharp.</div></li><li>For every photo, the AI answers with 21 points of the hand. They are always the same 21, in the same order: number 0 is the wrist, then four per finger, from the knuckle to the tip. Google trained the model on photos where people had marked exactly those places.<div class="tech">Under the hood: per point: x and y in the photo and a rough depth z; per hand also a score "is this a hand" and left or right.</div></li><li>The Mac does not use all 21 for the gestures. The pointer follows the middle of the palm: the average of the wrist and the four knuckles. That spot stays still when the fingers close, so clicking does not move the pointer.<div class="tech">Under the hood: <code>palmCentre</code> = mean of points 0, 5, 9, 13, 17 (<code>HandInteraction.swift</code>).</div></li><li>A click is the thumb tip meeting the index tip. The gap between them is divided by the size of the hand, so the same pinch reads the same whether the hand is near the phone or far from it.<div class="tech">Under the hood: <code>pinchAperture</code> = distance(4, 8) ÷ palm size; closed at 0.25 or below, open again at 0.32 or above (<code>PinchTrigger</code>).</div></li></ol>`, ico:"✋", nm:"Your hand", wh:"above the phone", side:"you",
+   what:"The phone lies flat on the desk, camera up. You hold your hand in the air above it, palm down towards the lens.",
+   left:`<ul>
+     <li>The model finds hands by their <b>palm</b>, so the palm must face the camera.</li>
+     <li>Pointer = where your palm is. Click = quick pinch (thumb tip meets index tip). Scroll = pinch, then raise or lower the hand. Drag = pinch, hold 0.7 s, move.</li>
+     <li><b>The 21 points</b> are fixed by Google's model, not chosen by us: it always answers with the same 21 places, in the same order (number 0 is the wrist, 4 the thumb tip, 8 the index tip…). Google trained it on photos where people had marked exactly those places, so that is what it learnt to find. Hover the points on the right.</li>
+     <li><b>Which ones we use:</b> the pointer follows the <b>palm centre</b>, the average of the wrist and the four knuckles (0, 5, 9, 13, 17), because that spot stays still when the fingers close to click. The pinch is the gap between 4 and 8, divided by the hand's size (<code>HandInteraction.swift</code>).</li>
+     <li>Dim room? The phone's flash at 30 % power fixed it: the model lost the hand at night, and with the flash it held it as in daylight ${M('L-4, L-5')}. Brightening the picture in software did <b>not</b> help.</li>
+   </ul>`,
+   right:`<div class="fig" id="demo-hand"></div><div class="cap">What the AI gives back for each hand, every frame. Hover or tap a point.</div>`, demo:"hand" },
+
+ { story:`<ol class="story"><li>When the stream starts, our app asks iOS for the Ultra Wide camera in its fastest mode: 1920×1080 pictures, 240 a second.<div class="tech">Under the hood: <code>AVCaptureSession</code> + <code>AVCaptureDevice</code> with its <code>activeFormat</code> set to the binned 1920×1080 format at 240 fps, and an <code>AVCaptureVideoDataOutput</code>.</div></li><li>Each picture is exposed for about 4 ms, almost the whole 4.2 ms between two pictures. That is short enough for a moving hand not to blur, and it is also why a dim room is a problem: there is no time to gather more light.<div class="tech">Under the hood: 3.955 ms of a 4.17 ms frame at ISO 746 of the format's 750 in the recorded takes (ledger); the fix was the phone's flash at 30 %, not brightening in software.</div></li><li>iOS then calls one of our methods and hands over the picture, about 8.6 ms after the moment it was taken. Meanwhile the next pictures are already being taken: one comes out every 4.2 ms, so nothing is lost; each simply arrives 8.6 ms old.<div class="tech">Under the hood: <code>captureOutput(_:didOutput:from:)</code> receives a pixel buffer in NV12; delivery 8.6 ms median ${M('L-1')}; 239.9 fps delivered, 0 dropped ${M('E-0010')}.</div></li><li>Our method does almost nothing: it puts the picture in a one-place mailbox and returns, so the camera is never held up. If the tracker has not taken the previous picture yet, that one is replaced by the new one.<div class="tech">Under the hood: the newest-frame mailbox in <code>StreamProbe.swift</code>; about 2 % of pictures replaced this way ${M('L-1')}.</div></li></ol>`, ico:"📷", nm:"Camera", wh:"240 pictures/s", side:"iPhone",
+   what:"The rear Ultra Wide camera takes 240 pictures a second and hands each one to our app.",
+   left:`<ul>
+     <li><b>Code:</b> <code>AVCaptureSession</code> (Apple's camera pipeline) + <code>AVCaptureDevice</code> (the Ultra Wide lens, its <code>activeFormat</code> set to 1920×1080 ${t('binned')} at 240 ${t('fps')}) + <code>AVCaptureVideoDataOutput</code>. iOS then calls our method <code>captureOutput(_:didOutput:from:)</code> once per picture, with the picture in ${t('NV12')}.</li>
+     <li>Delivered: <span class="num">239.9 fps, 0 dropped</span> ${M('E-0010')}. Ultra Wide = 106° wide and focuses at 2 cm: it sees the whole hand close up.</li>
+     <li>The camera takes <span class="num">8.6 ms</span> from taking the picture to handing it over ${M('L-1')}: from the moment stamped on the picture until iOS calls our method. Inside that time the sensor is read out, Apple's image processor works on the picture, and the result is handed to our app; how those parts split the 8.6 ms is not measured.</li>
+     <li><b>8.6 ms is a delay, not a cost per picture.</b> The camera works like an assembly line: while one picture is still being processed, the next ones are already being taken. A new picture comes out every 4.2 ms; each one is 8.6 ms old when it does. So about two pictures are inside the camera at any moment, and none is lost (animation on the right).</li>
+     <li><b>What it implies:</b> everything the Mac shows is at least 8.6 ms late, the biggest single piece of the delay, and our code cannot shorten it. That is one reason the pointer filter looks ahead (step "Gesture engine").</li>
+     <li>Short ${t('exposure')}: 4 ms per picture, so a moving hand is not a blur.</li>
+   </ul>
+   <h3>Why 240 and not 120?</h3>
+   <table><tr><th>Mode</th><th>Picture handed over after</th><th>Note</th></tr>
+     <tr class="pick"><td>240 fps, binned</td><td>11.1 ms</td><td>newest picture, 4 ms blur</td></tr>
+     <tr><td>120 fps, binned</td><td>12.3 ms</td><td>8 ms blur</td></tr>
+     <tr><td>120 fps, full detail</td><td>19.3 ms</td><td>7 ms slower to arrive</td></tr></table>
+   <div class="note">${M('E-0010')} Simulating 120 from 240 changed nothing for one hand (F-1): 240 buys a newer, sharper picture, not better tracking. Its cost: less light per picture, and heat.</div>`,
+   right:`<h3>The assembly line: delay vs. pace</h3><div id="demo-line"></div><div class="fig" style="margin-top:10px">${svgFrames}</div><div class="cap">If the AI is still busy, the older picture is dropped and the newest is used ("mailbox"): about 2 % skipped ${M('L-1')}.</div>
+   <h3>Other cameras checked</h3>
+   <table><tr><th>Camera</th><th>Why not</th></tr>
+   <tr><td>Main (Wide)</td><td>74° only, needs 20 cm to focus</td></tr>
+   <tr><td>Front</td><td>120 fps at most</td></tr>
+   <tr><td>Telephoto</td><td>needs 1.2 m to focus</td></tr>
+   <tr><td>Depth (LiDAR)</td><td>60 fps at most</td></tr>
+   <tr><td>4:3 picture shape</td><td>stops at 60 fps</td></tr></table>
+   <div class="note">${M('E-0003')}: read from the phone itself, every format it offers.</div>`, demo:"line" },
+
+ { story:`<ol class="story"><li>A thread of ours, separate from the camera's, takes the newest picture out of the mailbox.<div class="tech">Under the hood: a real-time thread with a per-frame deadline (step "AI on the Neural Engine").</div></li><li>For every hand found in the previous picture, it places a crop straight from that hand's 21 points. Nothing has to be searched for: in 4.2 ms the hand has barely moved.<div class="tech">Under the hood: <code>beginFrame()</code> starts from the tracked regions; each is 2× the extent of the points (<code>trackRectScale</code>).</div></li><li>If it follows fewer hands than allowed (two on the phone), it also runs the palm detector on the whole picture, to find a hand it does not have yet. A palm found on top of a hand already followed is thrown away.<div class="tech">Under the hood: <code>detectorDue(trackedCount:)</code> with <code>DetectorPolicy.mediaPipe</code>; <code>mergeDetectorROIs</code> drops overlaps above 0.5; the detector ran on 41 % of pictures ${M('L-1')}.</div></li><li>Every crop goes to the points network, both in one call when there are two.<div class="tech">Under the hood: <code>lm_fp16_b2</code> takes two crops at once.</div></li><li>A hand whose score is above 0.5 is kept: its points go into the packet and place the next picture's crop. Below 0.5 it is forgotten, and the next picture searches again.<div class="tech">Under the hood: <code>minHandPresenceConfidence</code> = 0.5 (<code>Constants.swift</code>).</div></li></ol>`, ico:"🔄", nm:"Per picture", wh:"the loop", side:"iPhone",
+   what:"What happens to every picture, in order. It is not always the same path: it depends on what the previous picture found.",
+   left:`<ol>
+     <li><b>Picture in.</b> The camera hands it over; the mailbox keeps only the newest, so a late picture is replaced, never queued.</li>
+     <li><b>Hands already known?</b> For each hand found in the previous picture, a crop is placed straight from its 21 points. No search.</li>
+     <li><b>Search, only if room is left.</b> If fewer hands are followed than allowed (2 on the phone), the palm detector looks at the whole picture, shrunk to 192 with black bands. Each palm it finds becomes a crop; a palm on top of a hand already followed is thrown away (<code>mergeDetectorROIs</code>).</li>
+     <li><b>Points.</b> The landmark network looks at every crop, up to two in one call, and gives 21 points plus a score "is this really a hand?".</li>
+     <li><b>Keep or forget.</b> Score above 0.5: the points go into the packet and are remembered for the next picture's crop. Below: the hand is forgotten, and the search starts again.</li>
+   </ol>
+   <div class="note">So the order is <b>picture → (detector only when searching) → crop → points</b>. Code: <code>HandTrackingCore.swift</code> (<code>beginFrame</code>, <code>detectorDue</code>), driven by <code>HandTracker</code>. In the 60-second phone run the detector ran on 41 % of pictures ${M('L-1')}.</div>`,
+   right:`<h3>Try it: pick a moment</h3><div id="demo-flow"></div>
+   <h3>Why some pictures are skipped</h3>
+   <div class="fig"><svg viewBox="0 0 440 150" font-size="11">
+     ${[0,1,2,3,4].map(k=>`<line x1="${30+k*84}" y1="16" x2="${30+k*84}" y2="30" stroke="#999"/><text x="${30+k*84}" y="12" text-anchor="middle" fill="#6e6e73">${["A","B","C","D","E"][k]}</text>`).join('')}
+     <rect x="30" y="42" width="120" height="22" fill="#2f7fd8"/><text x="90" y="57" text-anchor="middle" fill="#fff">A: 6 ms (slow)</text>
+     <rect x="150" y="42" width="140" height="22" fill="#5a9bd4"/><text x="220" y="57" text-anchor="middle" fill="#fff">B: 7 ms (slow)</text>
+     <rect x="290" y="42" width="74" height="22" fill="#2f7fd8"/><text x="327" y="57" text-anchor="middle" fill="#fff">D</text>
+     <text x="114" y="84" fill="#6e6e73">B waits in the mailbox</text>
+     <text x="150" y="108" fill="#d93025">C waits, then D arrives: one place only, D replaces C</text>
+     <line x1="198" y1="66" x2="198" y2="96" stroke="#d93025" stroke-dasharray="3 2"/><line x1="282" y1="66" x2="282" y2="96" stroke="#d93025" stroke-dasharray="3 2"/>
+     <text x="10" y="134" fill="#6e6e73">ticks A–E: a picture arrives every 4.2 ms · bars: the tracker busy with one picture</text></svg></div>
+   <ul><li>A picture usually takes about 3.7 ms to crop, run the AI and send (median), less than the 4.2 ms until the next. Some take 5–6 ms.</li>
+   <li>While one is being worked on, the next waits in the mailbox. If two arrive before the tracker is free, the newer replaces the older: the older is skipped, never processed.</li>
+   <li>Why not queue them: a queue would make every later picture a little older, and the delay would pile up. Dropping keeps the tracker on the newest picture; the next one is 4.2 ms away.</li>
+   <li>It happens most with one hand in view and room for two (the detector runs on every picture: median 4.1 ms of the 4.17 available) and on a hot phone. Skipped: 2 % ${M('L-1')}, 3.6 % ${M('L-2')}.</li></ul>`, demo:"flow" },
+
+ { story:`<ol class="story"><li>The points network only accepts a 224×224 square, and the camera's picture is 1920×1080. Shrinking the whole picture to 224 would leave a hand a few dozen pixels wide, too small to tell the fingers apart.<div class="tech">Under the hood: 1920 → 224 is 8.6× smaller: a hand 300 px wide becomes about 35 px.</div></li><li>So a square is cut around the hand out of the full-size picture: 2.6 times the palm the detector found (or twice the spread of the points when following), pushed towards the fingers, turned so the hand points up, and resized to 224×224.<div class="tech">Under the hood: <code>cropRotatedRectTransform</code> in <code>CropTransform.swift</code>; the turn comes from the line wrist → base of the middle finger.</div></li><li>The camera hands colour over in its own format: brightness at full size, colour at a quarter. Turning the whole picture into ordinary red-green-blue costs time for each of its 2 million pixels, so our code converts only the 50,000 pixels of the square it keeps.<div class="tech">Under the hood: <code>FrameCropper.swift</code> samples the NV12 planes directly; 1.0 ms per frame ${M('L-1')}; within one brightness step of 255 of the Python reference.</div></li></ol>`, ico:"✂️", nm:"Crop", wh:"cut out the hand", side:"iPhone",
+   what:"The part of the picture with the hand is cut out and resized to the small square the points network expects. But where to cut, before knowing where the hand is? Two answers.",
+   left:`<ul>
+     <li><b>First picture with a hand:</b> nothing to cut yet. The detector looks at the <i>whole</i> picture (shrunk, not cut) and says where the palm is. Only then the crop is cut, around that palm.</li>
+     <li><b>Every picture after that:</b> the crop is placed where the hand was in the <i>previous</i> picture, from its 21 points. 4.2 ms later the hand has barely moved, so it is still inside the square (which is made 2× bigger than the hand for that reason).</li>
+     <li>If the hand is lost (moved too fast, left the picture), the points network says "no hand here", and the next picture goes back to the detector. Step "Per picture" shows these cases.</li>
+     <li>The models take tiny inputs: 192×192 to find hands, 224×224 for the points. The camera picture is 1920×1080. Why those sizes, and why crop instead of shrinking: tab <a href="#models" onclick="return jump('models','Why crop, why these sizes')">The models › Why crop, why these sizes</a>.</li>
+     <li>Our own code (<code>FrameCropper</code>, Swift) cuts and resizes straight from the camera's ${t('NV12')} picture: no copy, no colour conversion first.</li>
+     <li>Cost: <span class="num">1.0 ms</span> per frame ${M('L-1')}.</li>
+     <li>It runs on its <b>own thread</b> (a separate lane of work), not inside the camera's callback, so the camera is never held up.</li>
+   </ul>`,
+   right:`<div class="fig"><svg viewBox="0 0 440 120" font-size="11"><rect x="10" y="10" width="200" height="112" fill="#fff" stroke="#999"/><text x="16" y="24" fill="#6e6e73">1920×1080</text><rect x="90" y="40" width="60" height="60" fill="none" stroke="#2f7fd8" stroke-width="2"/><text x="98" y="74">hand</text><path d="M152 70 L268 70" stroke="#2f7fd8" stroke-dasharray="4 3"/><rect x="270" y="30" width="80" height="80" fill="#eaf3ff" stroke="#2f7fd8" stroke-width="2"/><text x="278" y="74">224×224</text></svg></div>` },
+
+ { story:`<ol class="story"><li>The palm detector looks at the whole picture, shrunk to 192×192, and answers with 2016 candidate boxes and a score for each. Our code keeps the confident ones and merges boxes that cover the same palm.<div class="tech">Under the hood: <code>DetectionDecoder.swift</code>: decode against the 2016 anchors, keep scores above 0.5, weighted non-maximum suppression at 0.3.</div></li><li>The points network looks at each 224×224 crop and answers with 21 points and a score "is this a hand".<div class="tech">Under the hood: 63 numbers per hand plus presence, left/right and 21 points in metres.</div></li><li>Both run on the Neural Engine, the part of Apple's chip made for this maths. The only way an app can reach it is Core ML, which is why the networks were converted (tab "The models").<div class="tech">Under the hood: <code>computeUnits = .cpuAndNeuralEngine</code>; landmarks once per frame: Neural Engine 1.66 ms, CPU 3.94, GPU 4.82 ${M('E-0004')}.</div></li><li>Called once every 4 ms, the chip used to slow down between calls, and each call took about four times its real cost. Our thread now tells iOS it has a deadline every frame, the same way audio apps do, and the AI time halved.<div class="tech">Under the hood: <code>AudioWorkIntervalCreate</code> in <code>WorkInterval.c</code>; 2.2 → 1.1 ms ${M('E-0011')}; AI per frame 1.16 ms median ${M('L-1')}.</div></li></ol>`, ico:"🧠", nm:"AI on the Neural Engine", wh:"2 small models", side:"iPhone",
+   what:"Two small neural networks from Google (MediaPipe Hand Landmarker) find the hand and its 21 points. They run on the iPhone's Neural Engine.",
+   left:`<ul>
+     <li><b>Model 1, palm detector:</b> looks at the whole picture and answers "where are palms?". It is the expensive one, so the question is <i>when</i> to run it. The phone follows up to 2 hands:
+       <ul><li>following 2 hands: it does <b>not</b> run, there is nothing left to look for;</li>
+       <li>following 0 or 1: it runs on <b>every</b> picture, looking for a hand it does not have yet.</li></ul>
+       That is Google's rule, and the phone keeps it. In a 60-second test it ran on <span class="num">41 %</span> of the pictures ${M('L-1')}; on the other 59 % both hands were already followed. Step "Per picture" shows each case.</li>
+     <li><b>Model 2, landmarks:</b> "where are the 21 points of this hand?" Runs every frame, on the crop where the hand was last frame. Two hands go in one call (${t('batch')}).</li>
+     <li><b>Code:</b> ${t('Core ML')} models in ${t('FP16')}, loaded with <code>computeUnits = .cpuAndNeuralEngine</code>, called from <code>HandTracker</code> (our Swift package <code>ACTracking</code>).</li>
+     <li>Cost of the AI per frame: <span class="num">1.16 ms</span> ${t('median')}, 5.6 ms ${t('P99')} ${M('L-1')}.</li>
+   </ul>
+   <h3>Why the ${t('Neural Engine')}?</h3>
+   <table><tr><th>Chip part</th><th>Landmarks, once per frame</th><th></th></tr>
+   <tr class="pick"><td>Neural Engine</td><td>1.66 ms</td><td>fastest, steadiest</td></tr>
+   <tr><td>CPU</td><td>3.94 ms</td><td>fine fallback</td></tr>
+   <tr><td>GPU</td><td>4.82 ms, worst 12.8</td><td>+ a 2–3 s freeze on first use</td></tr></table>
+   <div class="note">${M('E-0004')} on the iPhone, at camera pace.</div>
+   <h3>The trick that halved it</h3>
+   <ul><li>Called once every few ms, the chip falls asleep between calls and each call paid ~4× its real cost (0.37 ms flat out, 1.66 ms at camera pace).</li>
+   <li>Telling iOS "this work has a deadline every frame" (a ${t('work interval')}) halved the AI time (2.2 → 1.1 ms) <b>and</b> made the camera hand pictures over 2 ms sooner ${M('E-0011')}.</li></ul>`,
+   right:`<div class="fig">${svgTwoModels}</div><div class="cap">Find, then follow. The detector is skipped only when every allowed hand is followed (both, on the phone); with one hand in view it keeps looking for a second. Step "Per picture" shows each case.</div>
+   <h3>Other models checked</h3>
+   <table><tr><th>Option</th><th>Result</th></tr>
+   <tr class="pick"><td>MediaPipe on Core ML (ours)</td><td>2.5 ms on the Mac, free to use (Apache-2.0)</td></tr>
+   <tr><td>Apple Vision hand pose</td><td>12 ms on the Mac; finds a returning hand sooner, but its points tremble more</td></tr>
+   <tr><td>Google's own MediaPipe runtime</td><td>22 ms on the Mac, dropped 27 % of frames</td></tr>
+   <tr><td>NVIDIA EgoHand</td><td>883 M parameters: a server model, not a phone one</td></tr>
+   <tr><td>Newer research models</td><td>trained on data you cannot use commercially</td></tr>
+   <tr><td>ARKit hand tracking</td><td>exists on Vision Pro only</td></tr></table>
+   <div class="note">${M('E-0002, G0-4')} for the first three; the rest is desk research (M-1).</div>` },
+
+ { story:`<ol class="story"><li>For every picture the phone writes one small packet: a sequence number, when the picture was taken, when the packet left, and for each hand its 21 points, left or right, and the score.<div class="tech">Under the hood: <code>HandPacket</code>: 44-byte header + 260 bytes per hand, at most 564 bytes; magic "ACH1".</div></li><li>Times are written in the phone's own clock, in nanoseconds. The Mac converts them to its clock on arrival (step "Network").<div class="tech">Under the hood: <code>captureTimeNs</code>, <code>sendTimeNs</code>.</div></li><li>The packet also carries how long each stage took on the phone, so the Mac can show where time goes without asking.<div class="tech">Under the hood: <code>deliveryMicros</code>, <code>cropMicros</code>, <code>inferenceMicros</code>, <code>processMicros</code>, and a flag saying whether the detector ran.</div></li><li>Optionally, a few small JPEG pictures a second go in packets of another kind, so the Mac can show what the camera sees.<div class="tech">Under the hood: <code>PreviewPacket</code>, magic "ACP1".</div></li><li>The same Swift code writes the packet on the phone and reads it on the Mac, so the two can never disagree on the layout.<div class="tech">Under the hood: package <code>ACWire</code>, used by both apps.</div></li></ol>`, ico:"📦", nm:"Packet", wh:"≤564 bytes", side:"iPhone",
+   what:"The 21 points of each hand, plus two timestamps, are packed into one small message.",
+   left:`<ul>
+     <li>One packet per picture: about <span class="num">238 a second</span> ${M('L-1')}.</li>
+     <li>Inside: a number (to spot lost packets), when the picture was taken, when it was sent, and for each hand 63 numbers (21 points × x, y, z) + left/right + how sure.</li>
+     <li>At most <span class="num">564 bytes</span>. Tiny: a photo is thousands of times bigger.</li>
+     <li>Optionally a few small JPEG previews per second, so the Mac can show what the camera sees.</li>
+     <li><b>Code:</b> <code>HandPacket</code> in our package <code>ACWire</code>, the same file on both sides, so phone and Mac can never disagree on the format.</li>
+     <li><b>Why the phone runs the AI and not the Mac:</b> sending 240 photos a second over Wi-Fi is impossible; sending 240 lists of points is easy.</li>
+   </ul>`,
+   right:`<div class="fig"><svg viewBox="0 0 440 90" font-size="11"><rect x="4" y="20" width="86" height="40" fill="#7c8db5"/><text x="12" y="44" fill="#fff">header 44 B</text><rect x="92" y="20" width="168" height="40" fill="#2f7fd8"/><text x="100" y="44" fill="#fff">hand 1: 260 B</text><rect x="262" y="20" width="168" height="40" fill="#5a9bd4"/><text x="270" y="44" fill="#fff">hand 2: 260 B</text><text x="4" y="80" fill="#6e6e73">seq · capture time · send time · 21 points × (x,y,z) per hand</text></svg></div>` },
+
+ { story:`<ol class="story"><li>The phone sends each packet as one UDP message to the Mac. There is no connection and no resending: a lost packet is simply gone, and the next one is 4 ms behind it.<div class="tech">Under the hood: UDP port 47470.</div></li><li>The phone finds the Mac by its name on the network, or by the address given when the stream is started.<div class="tech">Under the hood: Bonjour service <code>_aircontrol._udp</code>; <code>host=</code> in <code>stream.sh</code>.</div></li><li>Which way the packets go, through Wi-Fi or through the USB cable's network link, is decided by the operating system; our code is the same for both.<div class="tech">Under the hood: no interface is chosen in code; see the table on the right.</div></li><li>Phone and Mac have different clocks. Four times a second the Mac sends a time probe, the phone answers with its clock, and the fastest round trip of the last 10 seconds gives the difference between the two clocks.<div class="tech">Under the hood: "ACT1" probes; offset = ((t0 − t1) + (t3 − t2)) / 2; minimum-round-trip window of 10 s.</div></li><li>With that, the Mac knows how old every packet is when it arrives: 16.6 ms from the picture to the Mac, median, over home Wi-Fi.<div class="tech">Under the hood: ${M('L-1')}: 12.3 ms on the phone + about 4 ms of network and clock error.</div></li></ol>`, ico:"📡", nm:"Network", wh:"Wi-Fi or cable", side:"in the air",
+   what:"The packet goes to the Mac over the local network: through the air (Wi-Fi) or through the USB cable. The code is the same for both.",
+   left:`<ul>
+     <li>${t('UDP')}, port 47470. The Mac announces itself with ${t('Bonjour')} as <code>_aircontrol._udp</code>, so the phone finds it with no address typed in.</li>
+     <li>Picture taken → Mac has the hand: <span class="num">16.6 ms</span> median over home Wi-Fi ${M('L-1')} (12.3 on the phone + about 4 in the air). One bad 4-second stretch reached 100 ms: Wi-Fi has hiccups.</li>
+     <li>No packet lost in 10,450 ${M('L-1')}; a 700-second session ran with one connection and no errors ${M('L-2')}.</li>
+     <li><b>Clocks:</b> phone and Mac have different clocks. The Mac pings the phone 4 times a second and uses the fastest round trip to work out the difference, so "when was this picture taken" means the same on both.</li>
+   </ul>
+   <h3>Wi-Fi or cable?</h3>
+   <ul>
+     <li><b>How the cable works:</b> our code does not pick a route. The phone sends its UDP packets to the Mac's address (<code>host=…</code> in <code>stream.sh</code>) and the operating system chooses the way; with the cable plugged in there is a direct network link over USB, the one Xcode uses. Which way the packets actually took in each cable session was not recorded.</li>
+     <li><b>Both were used live:</b> Wi-Fi in the first sessions (L-1, L-2, L-3), the cable in the later ones (L-5, C-2; L-3 had asked for the cable "if the wireless link is not stable").</li>
+     <li><b>Not compared head to head:</b> no run has measured the same thing both ways. The tool for it exists (<code>acwire-recv</code>, which logs every packet's arrival) and has not been run on the phone ${N}.</li>
+   </ul>
+   <h3>Clock sync: why and how</h3>
+   <ul><li><b>Why:</b> the phone stamps each packet with the time of its picture, on its own clock, which has nothing to do with the Mac's (each counts from its own start). To show the hand where it will be when the screen lights up, the Mac must know how old each hand is: look-ahead = (when this frame is seen) − (when the picture was taken), both on the Mac's clock (<code>Pipeline.swift</code>). Without it that sum is meaningless. It is also how the delay is measured.</li>
+   <li><b>How</b> (the idea network time servers use): the Mac sends a probe and notes its clock (t0); the phone notes when it got it (t1) and when it answers (t2), on its clock; the Mac notes when the answer came (t3).</li>
+   <li>Round trip = (t3 − t0) − (t2 − t1). Clock difference = ((t1 − t0) + (t2 − t3)) / 2, assuming the trip there and back take as long.</li>
+   <li>Four probes a second; of the last 10 seconds the one with the shortest round trip is used, because it waited least in the network. Its error is at most half that round trip. <code>offsetAndRoundTrip</code> in <code>ACWire</code>, the 250 ms timer in <code>NetworkSource.swift</code>.</li></ul>
+   <div class="fig"><svg viewBox="0 0 440 130" font-size="11">
+     <text x="10" y="18" font-weight="700">Mac</text><line x1="50" y1="14" x2="430" y2="14" stroke="#999"/>
+     <text x="10" y="108" font-weight="700">Phone</text><line x1="50" y1="104" x2="430" y2="104" stroke="#999"/>
+     <path d="M90 14 L200 104" stroke="#2f7fd8" stroke-width="1.5"/><path d="M240 104 L350 14" stroke="#1a7f37" stroke-width="1.5"/>
+     <text x="90" y="30" text-anchor="middle">t0</text><text x="200" y="122" text-anchor="middle">t1</text><text x="240" y="122" text-anchor="middle">t2</text><text x="350" y="30" text-anchor="middle">t3</text>
+     <text x="120" y="66" fill="#2f7fd8">probe</text><text x="300" y="66" fill="#1a7f37">answer</text></svg></div>
+   <h3>Why UDP and not TCP?</h3>
+   <ul><li>TCP resends anything lost and waits for it, so one lost packet holds up all the newer ones. For a live hand, an old position is worthless: better to drop it and use the next one, 4 ms later.</li></ul>`,
+   right:`<h3>What has been measured</h3><table><tr><th></th><th>Wi-Fi</th><th>Cable</th></tr>
+   <tr><td>Picture → Mac has it, median</td><td>16.6 ms ${M('L-1')}</td><td>not measured ${N}</td></tr>
+   <tr><td>Bad moments</td><td>one 4 s window with P99 100 ms ${M('L-1')}</td><td>see below</td></tr>
+   <tr><td>Spread of the trip, phone send → Mac arrival, above the best trip of each 10 s</td><td>no recording</td><td>P50 0.2 ms, P99 0.6–0.8 ms in two sessions; P99 87 ms in a third ${M('W-1')}</td></tr>
+   <tr><td>Silences over 50 ms between packets</td><td>no recording</td><td>1 in 759 s (but 1.2 s long); 24 in 716 s; 517 in 263 s</td></tr>
+   <tr><td>Long sessions without send errors</td><td>700 s ${M('L-2')}</td><td>759 s ${M('L-5')}</td></tr></table>
+   <div class="note">The cable figures come from the Mac's own recordings of those sessions (packet send times and arrival times); the clocks differ, so only the spread of the trip can be read, not its length. The bad third session is the one where the phone was hot and stopped sending for an unknown reason (C-2): the cable alone does not guarantee a clean link. The Mac's arrival time is when the app read the packet, so a busy Mac shows up here too.</div>
+   <h3>So, which one?</h3><ul><li>On paper the cable should be steadier (no radio, no other devices on the air), and two of three cable sessions were very clean. Wi-Fi gives a free phone on the desk. Until the same run is done both ways with <code>acwire-recv</code>, "the cable is faster" is an expectation, not a result.</li></ul>` },
+
+ { story:`<ol class="story"><li>A listener in the Mac app receives every UDP message on the port.<div class="tech">Under the hood: <code>NWListener</code> (Apple's Network framework) inside <code>UDPServer</code>.</div></li><li>It checks that the bytes are exactly one packet of a version it knows; anything else is dropped.<div class="tech">Under the hood: magic, version, hand count and exact length are checked before a field is read.</div></li><li>It moves the picture's time onto the Mac's clock and hands the packet to the pipeline, which keeps only the newest hands.<div class="tech">Under the hood: <code>HandPipeline</code> (<code>Pipeline.swift</code>).</div></li><li>If two phones send at once, only one owns the hands; the other is ignored.<div class="tech">Under the hood: one sender at a time in <code>NetworkSource.swift</code>.</div></li><li>Every packet is also written to disk with its arrival time, so a session that felt wrong can be replayed and measured later. Those files are recordings of a person and never go into git.<div class="tech">Under the hood: <code>LiveRecorder</code> → <code>data/captures/live-…/</code> (<code>track.acrec</code>, <code>arrivals.bin</code>).</div></li></ol>`, ico:"💻", nm:"Mac receives", wh:"newest wins", side:"Mac",
+   what:"The Mac app listens, unpacks each packet and keeps only the newest hand.",
+   left:`<ul>
+     <li><b>Code:</b> <code>NWListener</code> (Apple's Network framework) inside <code>UDPServer</code>, in the Mac app <code>AirControlLab</code> (SwiftUI).</li>
+     <li>Checks the packet, moves its timestamp onto the Mac's clock, hands it to <code>HandPipeline</code>.</li>
+     <li>Several phones? Only one owns the hands at a time.</li>
+     <li>Every live session is also saved to disk (<code>data/captures/</code>, never in git: it is a recording of a person), so a bad session can be replayed and studied later.</li>
+     <li>The same pipeline can be fed by a recording (Replay) or the Mac's own camera: everything after this point cannot tell the difference.</li>
+   </ul>`,
+   right:`` },
+
+ { story:`<ol class="story"><li>Once per screen refresh, the Mac asks the pipeline for the hands as they will be when this frame is on the screen, not as they were when the camera saw them.<div class="tech">Under the hood: <code>pipeline.drain(target:)</code>; target = next refresh + 8 ms assumed for the screen (<code>displayLatency</code>, not measured).</div></li><li>The palm centre goes through a Kalman filter written by us. It smooths the trembling, keeps an estimate of the hand's speed, and pushes the pointer forward by speed × time to make up for the delay.<div class="tech">Under the hood: <code>PointerFilter</code> (<code>Filters.swift</code>); pushed by <code>advanced(by:)</code>, at most 50 ms; no push for a still hand.</div></li><li>Then the precision gain: below a slow speed the pointer does not move at all, above a faster one it follows the hand one to one, in between partly.<div class="tech">Under the hood: <code>PrecisionGain</code>: 30 and 120 px/s of a 1080-line picture.</div></li><li>The pinch is decided with two thresholds, plus checks for a known glitch of the model (when the thumb hides the index finger, the model briefly draws it straight).<div class="tech">Under the hood: <code>PinchTrigger</code>: enter 0.25, deep 0.20, leave 0.32, with timing rules.</div></li><li>From the pinch come the gestures: a quick pinch is a click, pinch and raise or lower the hand is a scroll, pinch and hold 0.7 s then move is a drag.<div class="tech">Under the hood: <code>DeskDriver</code> (<code>holdTime</code> 0.7 s), <code>LiftScroll</code>.</div></li></ol>`, ico:"🎯", nm:"Gesture engine", wh:"filter + pinch", side:"Mac",
+   what:"Turns raw points into a steady pointer and clean clicks. This is where most of the feel comes from.",
+   left:`<ul>
+     <li><b>Pointer:</b> the palm's centre → a ${t('Kalman filter')} (<code>PointerFilter</code>, package <code>ACInteraction</code>). It tracks position <b>and speed</b>, so it can show the pointer where the hand will be when the screen actually lights up, not where it was when the camera saw it.</li>
+     <li><b>Fine control:</b> a slow hand moves the pointer less (like a mouse's acceleration, in reverse), so small targets are reachable.</li>
+     <li><b>Pinch:</b> distance thumb tip ↔ index tip, divided by the hand's size (so it works near and far). Closed below about 0.25, open above about 0.32: two thresholds so it does not flicker (${t('hysteresis')}) ${M('K-1')}.</li>
+     <li>A known model glitch (index finger drawn straight for a moment when the thumb hides it) is detected and does not break a held pinch.</li>
+   </ul>
+   <h3>What the filter is for: two jobs</h3>
+   <ol><li><b>Calm the pointer:</b> the 21 points shake a little from picture to picture even when the hand is still.</li>
+   <li><b>Make up for the delay:</b> when the points reach the Mac they are already about 17 ms old (median, ${M('L-1')}), and the screen adds more before you see them. The filter knows how fast the hand moves, so it draws the pointer where the hand should be <i>at the moment you see it</i>.</li></ol>
+   <p>The two pull in opposite directions: smoothing more means reacting later. The Kalman filter is the one that does the first without making the second worse.</p>
+   <h3>How it is built: our own code, about 60 lines, no library</h3>
+   <ul>
+     <li><code>PointerFilter</code> in <code>Filters.swift</code> (package <code>ACInteraction</code>), plain Swift, only <code>Foundation</code> imported. Tested in <code>PointerFilterTests.swift</code>.</li>
+     <li><b>Its idea of a hand:</b> "it keeps its speed, give or take a random push" (a constant-velocity model). It remembers two things per axis: <b>where</b> the hand is and <b>how fast</b> it goes, plus how sure it is of each.</li>
+     <li><b>Each new sample, two moves:</b> <i>predict</i> (where should the hand be now, if it kept its speed?) and <i>correct</i> (move that guess towards the measured point, more or less depending on which of the two it trusts more).</li>
+     <li><b>Two knobs, both in the code:</b> how hard a hand is expected to accelerate (1500 px/s²) and how much the tracker's points shake (0.6 px), in pixels of a 1080-line picture (<code>cursorAcceleration</code>, <code>cursorNoise</code>). Their ratio sets the smoothing.</li>
+     <li><b>The look-ahead:</b> once per screen refresh the Mac asks for the hands "as they will be when this frame is seen": the next refresh plus 8 ms assumed for the screen (<code>displayLatency</code>, not measured). Each hand is pushed forward by speed × time (<code>advanced(by:)</code>), at most 50 ms.</li>
+     <li><b>Safety details:</b> a still hand is not pushed (the look-ahead fades out below a speed, <code>leadFadeSpeed</code>), and after more than 0.25 s without samples the old speed is forgotten.</li>
+     <li><b>After the filter:</b> the precision gain, which does not move the pointer at all below 30 px/s and follows one to one above 120 px/s.</li>
+   </ul>
+   <h3>Alternatives, compared on recorded hands</h3>
+   <table><tr><th>What</th><th>Still hand: movement per frame</th><th>Error in a slow drag</th></tr>
+   <tr><td>No filter (newest point)</td><td>1.00 px</td><td>20 px</td></tr>
+   <tr><td>${t('One Euro filter')} (what the app had)</td><td>0.45 px</td><td>25 px: smooth but late, the lag people felt</td></tr>
+   <tr><td>Kalman + look-ahead</td><td>0.69 px</td><td>6 px</td></tr>
+   <tr class="pick"><td>Kalman + look-ahead + precision gain (now)</td><td>0.34 px</td><td>6.5 px</td></tr>
+   <tr><td>Kalman whose settings change with speed or surprise</td><td colspan="2">jumpy, several times worse; dropped</td></tr></table>
+   <div class="note">${M('P-1')} on four recordings of one person, pixels of a 1080-line picture. Development figures, not a validation: the settings were chosen on the same recordings. The tremble of a still hand is slow sway (1–4 times a second): no filter removes it without lag, which is why the precision gain exists. Other families (a learnt predictor, a particle filter) were not tried.</div>`,
+   right:`<h3>Try it: the pointer filter</h3><div id="demo-filter"></div><h3>Try it: the pinch's two thresholds</h3><div id="demo-pinch"></div>`, demo:["filter","pinch"] },
+
+ { story:`<ol class="story"><li>A timer tied to the screen fires once per refresh. In that one place the app reads the hands, moves the demo one step and draws it, in that order.<div class="tech">Under the hood: <code>FrameClock</code> on a <code>CADisplayLink</code>; it replaced two loops that drifted apart and dropped or doubled frames ${M('P-1')}.</div></li><li>When the hand drives the whole Mac, the result becomes real system events: pointer moves, clicks, and trackpad-style scrolls with their phases and momentum, so every app treats them like a real trackpad's.<div class="tech">Under the hood: <code>CGEvent</code> in <code>DeskEvents.swift</code>.</div></li><li>macOS accepts such events only from an app the user has allowed in Privacy & Security › Accessibility. The app is signed with a fixed identity so that permission survives rebuilds.<div class="tech">Under the hood: <code>apps/AirControlLab/sign.sh</code> (the ad-hoc signature lost the permission, C-2).</div></li><li>Not timed yet: the Mac's own processing, the screen, and the whole "hand moves → you see it".<div class="tech">Under the hood: ${N}</div></li></ol>`, ico:"🖥️", nm:"The screen / macOS", wh:"pointer, click, scroll", side:"Mac",
+   what:"The result is drawn in the app's demos, or sent to all of macOS as if a real mouse and trackpad were used.",
+   left:`<ul>
+     <li><b>Drawing:</b> one clock tied to the screen refresh (<code>CADisplayLink</code>, a ${t('display link')}): read the newest hand, update, draw. One clock, so frames are never doubled or dropped.</li>
+     <li><b>System-wide:</b> ${t('CGEvent')} creates real mouse moves, clicks and trackpad-style scrolls (with momentum) for every app. Needs the ${t('Accessibility permission')}.</li>
+     <li>Shortcuts (Mission Control, switch desktop) are sent as the keys set on that Mac.</li>
+     <li>Not timed yet: the Mac's own processing, the screen, and the full "hand moves → you see it" time ${N}.</li>
+   </ul>`,
+   right:`<table><tr><th>Hand</th><th>Mac receives</th></tr>
+   <tr><td>open, moving</td><td>pointer moves</td></tr>
+   <tr><td>quick pinch</td><td>click</td></tr>
+   <tr><td>pinch + raise/lower</td><td>scroll</td></tr>
+   <tr><td>pinch, hold 0.7 s, move</td><td>drag</td></tr>
+   <tr><td>fist, pull, open</td><td>switch desktop / Mission Control</td></tr>
+   <tr><td>palm up</td><td>our menu</td></tr></table><div class="note">From ADR-0002.</div>` },
+],
+
+models: [
+ { ico:"📖", nm:"The story", wh:"in two minutes", side:"",
+   what:"The whole model part as a short story, without jargon. The next steps tell each part in detail.",
+   left:`<ol class="story">
+     <li><b>Google taught a program to see hands.</b> They showed it many photos where people had marked 21 places on each hand. Training turned that into about 3.85 million numbers (the ${t('weights')}): the "knowledge". We did not do this part; we use their result.<div class="tech">Under the hood: two networks. Palm detector, 1.13 M weights: in 192×192×3, out 2016 anchor boxes × 18 numbers + a score each. Landmarks, 2.72 M weights: in a 224×224×3 crop, out 21 × (x, y, z) + "is it a hand" + left/right + 21 points in metres.</div></li>
+     <li><b>They ship it in a box written in their language.</b> The box is <code>hand_landmarker.task</code>; inside, two programs (one finds palms, one marks the 21 places) written in Google's format, TFLite.<div class="tech">Under the hood: <code>.task</code> = zip (7.8 MB). Each <code>.tflite</code> is a ${t('FlatBuffer')}: a list of tensors (the weights, and the empty slots between operations) and a list of operators that read and write them. 139 operators in the detector, 63 in the landmark network, mostly depthwise convolutions.</div></li>
+     <li><b>The iPhone has a special engine for exactly this kind of maths</b>, the ${t('Neural Engine')}. But it only accepts programs written in Apple's format, Core ML. Google's box does not open there: it could only run on the other parts of the chip, which are slower for this.<div class="tech">Under the hood: an app reaches the Neural Engine only through Core ML: <code>MLModel</code> with <code>computeUnits = .cpuAndNeuralEngine</code>; Core ML decides per operation where it runs. Landmarks once per frame: Neural Engine 1.66 ms, CPU 3.94, GPU 4.82 ${M('E-0004')}.</div></li>
+     <li><b>So we translate it. Like translating a recipe:</b> the same ingredients in the same amounts (every one of the 3.85 million numbers is copied as is), the same steps in the same order. Only the way it is written changes. Nothing new is learnt: the translation is not smarter than the original, and not dumber.<div class="tech">Under the hood: no training step anywhere in the pipeline. The 3.85 M numbers are read out of the FlatBuffer as arrays and loaded as constants of the new model; the only change is FP32 → FP16.</div></li>
+     <li><b>How the translation is done.</b> A program of ours reads Google's file and lists every step ("multiply this patch of the picture by these 9 numbers, add them, keep the positive ones…"). It writes the same steps in PyTorch, a language Apple's translating tool understands. Apple's tool then writes the Core ML version. On the way, each number is kept with half the digits (${t('FP16')}), like writing 0.1234567 as 0.1235: half the size, faster, nearly the same.<div class="tech">Under the hood: <code>tflite_extract.extract_graph</code> parses the FlatBuffer into an operator list + weight arrays → <code>tflite_torch.TFLiteModule</code> executes each operator as the matching PyTorch call → <code>torch.jit.trace</code> records one run → <code>coremltools.convert(…, convert_to="mlprogram", FP16)</code> writes a <code>.mlpackage</code> → <code>coremlcompiler</code> (in <code>probe.sh</code>) compiles it to the <code>.mlmodelc</code> the phone loads. FP16 keeps about 3 significant digits.</div></li>
+     <li><b>The traps.</b> Like a date written 04/05, which can be April or May: Google writes a picture's numbers in one order and Apple in another. Get it wrong and nothing complains; the program just sees nonsense. Our translator knows each such difference.<div class="tech">Under the hood: layout NHWC → NCHW (axes remapped by <code>_NHWC_TO_NCHW_AXIS</code>, weights re-ordered with <code>permute</code>); TFLite's SAME padding puts the odd pixel at the end, PyTorch's does not, so it is padded by hand (<code>_same_pad</code>); the input size and the hands per call are fixed at conversion, hence one file per variant (<code>lm_fp16_b1</code>, <code>lm_fp16_b2</code>…).</div></li>
+     <li><b>The taste test.</b> The same picture is given to Google's original and to our translation, and every answer is compared: differences of about 0.0001 before the halving of digits, and less than one pixel apart after it. If it failed, the file would not be used.<div class="tech">Under the hood: check 1 runs Google's file in Google's own interpreter (<code>ai_edge_litert</code>) and our PyTorch copy on the same input: max difference about 1e-4. Check 2 runs the Core ML file against the PyTorch copy: landmarks within 0.18 px (Neural Engine) and 0.89 px (CPU) of the 224 crop. Both go into <code>models/coreml/manifest.json</code> with the SHA-256 of Google's original.</div></li>
+     <li><b>The end.</b> The phone loads the translated file and the Neural Engine runs it in about a millisecond, 240 times a second. Everything Google's own software did around the two programs (shrinking, cutting out the hand, following it) we wrote again in Swift and checked against a reference.<div class="tech">Under the hood: the phone loads <code>det_fp16_b1</code>, <code>lm_fp16_b1</code> and <code>lm_fp16_b2</code> (<code>StreamProbe.swift</code>); the AI costs 1.16 ms per frame, median ${M('L-1')}. The Swift steps (<code>ACTrackingCore</code>) are compared stage by stage with the Python reference in <code>ParityTests.swift</code>.</div></li>
+   </ol>`,
+   right:`<div class="fig"><svg viewBox="0 0 440 330" font-size="12">
+     <defs><marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#999"/></marker></defs>
+     ${[["🧠","Google trains it","3.85 million numbers","#fff"],["📦","Google's box: .task","2 programs in TFLite","#fff"],["📝","Our translator reads it","every step + every number","#eaf3ff"],["🔁","Written again","PyTorch → Apple's tool → Core ML","#eaf3ff"],["👅","Taste test","same answers? (< 1 pixel)","#eaf3ff"],["📱","iPhone, Neural Engine","≈1 ms, 240 times a second","#e6f4ea"]].map(([i,a,b,f],k)=>`<rect x="20" y="${8+k*54}" width="400" height="42" rx="8" fill="${f}" stroke="#999"/><text x="34" y="${35+k*54}" font-size="20">${i}</text><text x="70" y="${25+k*54}" font-weight="700">${a}</text><text x="70" y="${41+k*54}" fill="#6e6e73">${b}</text>${k<5?`<path d="M220 ${51+k*54} v10" stroke="#999" marker-end="url(#as)"/>`:''}`).join('')}
+     </svg></div>
+     <h3>One step, before and after translation</h3>
+     <table><tr><th>Google's file says</th><th>Our PyTorch says</th></tr>
+     <tr><td><code>CONV_2D</code>, weights #12, stride 2 (the 3×3 window jumps 2 pixels, so the result is half the size), padding SAME</td><td><code>conv2d</code> with the same weights #12, stride 2, and the padding written out pixel by pixel</td></tr>
+     <tr><td>picture as rows × columns × colour</td><td>colour × rows × columns (re-ordered)</td></tr></table>
+     <div class="note">The row above paraphrases what <code>tflite_torch.py</code> does for one operation; it is not a printout.</div>` },
+
+ { story:`<ol class="story"><li>From Google came one file with two networks (their weights and their list of operations) and, separately, open-source C++ code that runs the steps around the networks in Google's own software.<div class="tech">Under the hood: <code>hand_landmarker.task</code>; MediaPipe's C++ graph.</div></li><li>The networks were translated into Apple's format by a program: the weights copied as they are, the operations written again one by one.<div class="tech">Under the hood: <code>convert_mediapipe.py</code>.</div></li><li>The steps around the networks were rewritten by hand, in Swift, and checked against a Python reference; everything after the 21 points was written from nothing.<div class="tech">Under the hood: <code>ACTrackingCore</code>, <code>ParityTests.swift</code>.</div></li></ol>`, ico:"🧩", nm:"Received vs. rewritten", wh:"exactly what", side:"",
+   what:"Two different things were done with Google's work, and it is easy to mix them up: the networks were translated by a program, and the code around them was rewritten by hand.",
+   left:`<h3>What we received from Google</h3>
+   <ul>
+     <li><b>One file, <code>hand_landmarker.task</code></b> (a zip). Inside, two networks, each a <code>.tflite</code> file holding:
+       <ul><li>the <b>weights</b>: 3.85 million numbers, the "brain", learnt by Google;</li>
+       <li>the <b>graph</b>: the list of maths operations that use those numbers ("multiply by these 9, add, keep the positive ones…").</li></ul>
+       This is not PyTorch and not Python: it is Google's own file format, TFLite.</li>
+     <li><b>Google's open-source C++ code</b> (MediaPipe) that, in Google's own app, runs the steps <i>around</i> the two networks. We did not use it; we took its settings (the 2.6×, the 192 and 224, the 0.5 thresholds…) into <code>Constants.swift</code>.</li>
+   </ul>
+   <h3>1. Translated by a program: the networks</h3>
+   <ul>
+     <li>The weights are <b>not touched</b>: copied one by one, only stored with half the digits (${t('FP16')}).</li>
+     <li>The graph is <b>re-written in another format</b>, automatically: our converter reads each operation of the TFLite file and writes the same operation in ${t('PyTorch')}, then Apple's tool turns that into Core ML. Nobody types the network by hand.</li>
+     <li>PyTorch is only a stop on the way, because Apple's tool reads PyTorch and not TFLite. The phone never runs PyTorch.</li>
+     <li>Code: <code>convert_mediapipe.py</code>, with the reader and translator adapted from fasthands (MIT).</li>
+   </ul>
+   <h3>2. Rewritten by hand: what uses the brain</h3>
+   <ul>
+     <li>A network alone takes a square of pixels and returns numbers. Someone has to shrink the picture, read the 2016 boxes, cut and turn the crop, put the 21 points back on the full picture, follow the hand, decide when to search. In Google's app that is their C++.</li>
+     <li>The chain: Google's C++ → a faithful Python copy by fasthands (MIT) → our Python reference, which adds timings and the detector setting (<code>mp_pipeline.py</code>) → <b>our Swift</b>, which is what runs on the phone, tested step by step against the Python (<code>ACTrackingCore/</code>, <code>ParityTests.swift</code>).</li>
+   </ul>
+   <h3>3. Written from nothing</h3>
+   <ul><li>Everything after the 21 points: the packet and its clock sync, the filter, the pinch, the gestures, the events on the Mac, and all of Desk mode.</li></ul>`,
+   right:`<div class="fig"><svg viewBox="0 0 440 420" font-size="11">
+     <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#999"/></marker></defs>
+     <text x="10" y="16" font-weight="700">FROM GOOGLE</text><text x="300" y="16" font-weight="700">ON THE PHONE</text>
+     <rect x="10" y="26" width="190" height="96" rx="8" fill="#fff" stroke="#999"/><text x="20" y="44" font-weight="700">.tflite × 2 (in the .task zip)</text>
+     <rect x="20" y="54" width="80" height="58" rx="5" fill="#fde8c8" stroke="#b45309"/><text x="60" y="78" text-anchor="middle" font-weight="700">weights</text><text x="60" y="94" text-anchor="middle" fill="#6e6e73">the brain</text>
+     <rect x="108" y="54" width="84" height="58" rx="5" fill="#f2f2f7" stroke="#999"/><text x="150" y="78" text-anchor="middle" font-weight="700">graph</text><text x="150" y="94" text-anchor="middle" fill="#6e6e73">the operations</text>
+     <path d="M200 74 H290" stroke="#999" marker-end="url(#ar2)"/><text x="245" y="66" text-anchor="middle" fill="#2f7fd8">1. translated</text><text x="245" y="88" text-anchor="middle" fill="#6e6e73">by a program</text>
+     <rect x="294" y="26" width="136" height="96" rx="8" fill="#eaf3ff" stroke="#2f7fd8"/><text x="362" y="52" text-anchor="middle" font-weight="700">Core ML file</text><text x="362" y="70" text-anchor="middle">same weights</text><text x="362" y="86" text-anchor="middle">(16-bit)</text><text x="362" y="104" text-anchor="middle">same operations</text>
+     <rect x="10" y="150" width="190" height="80" rx="8" fill="#fff" stroke="#999"/><text x="20" y="170" font-weight="700">MediaPipe C++ (open source)</text><text x="20" y="188" fill="#6e6e73">the steps around the networks:</text><text x="20" y="204" fill="#6e6e73">shrink, read boxes, crop, turn,</text><text x="20" y="220" fill="#6e6e73">follow, when to search</text>
+     <path d="M200 190 H290" stroke="#999" marker-end="url(#ar2)"/><text x="245" y="182" text-anchor="middle" fill="#2f7fd8">2. rewritten</text><text x="245" y="204" text-anchor="middle" fill="#6e6e73">by hand</text>
+     <rect x="294" y="150" width="136" height="80" rx="8" fill="#eaf3ff" stroke="#2f7fd8"/><text x="362" y="176" text-anchor="middle" font-weight="700">our Swift</text><text x="362" y="194" text-anchor="middle">ACTrackingCore</text><text x="362" y="212" text-anchor="middle" fill="#6e6e73">via a Python copy</text>
+     <text x="245" y="250" text-anchor="middle" fill="#6e6e73">C++ → Python (fasthands) → our Python → our Swift</text>
+     <rect x="10" y="272" width="420" height="58" rx="8" fill="#e6f4ea" stroke="#1a7f37"/><text x="220" y="294" text-anchor="middle" font-weight="700">3. written from nothing</text><text x="220" y="314" text-anchor="middle">packet, filter, pinch, gestures, Mac events, Desk mode</text>
+     <text x="10" y="356" font-weight="700">Not done:</text><text x="10" y="374" fill="#6e6e73">no training, no change to a single weight, no new network.</text>
+     <text x="10" y="396" fill="#6e6e73">The brain is Google's; the translation and everything around it is ours</text><text x="10" y="412" fill="#6e6e73">(the translator and the Python copy adapted from fasthands, MIT).</text></svg></div>` },
+
+ { story:`<ol class="story"><li>Google publishes MediaPipe for free: ready-made camera AI for faces, hands and bodies. For hands it ships the Hand Landmarker.<div class="tech">Under the hood: Apache-2.0 licence.</div></li><li>The Hand Landmarker comes as one file with two networks inside, plus Google's runtime: the software that runs the networks and all the steps between them inside an app.<div class="tech">Under the hood: <code>hand_landmarker.task</code>; runtime <code>mp.tasks.vision.HandLandmarker</code>.</div></li><li>We use the two networks and not the runtime. The runtime is kept on the Mac only as a reference, to compare our results and timings against.<div class="tech">Under the hood: <code>mediapipe_tasks.py</code>.</div></li></ol>`, ico:"📚", nm:"What MediaPipe is", wh:"Google's hand AI", side:"Google",
+   what:"A free library from Google with ready-made camera AI. Its 'Hand Landmarker' is what finds hands and their 21 points.",
+   left:`<ul>
+     <li>${t('MediaPipe')} gives a file, <code>hand_landmarker.task</code>. It is just a zip with two ${t('TFLite')} networks inside (<code>read_task_models</code>: "a .task file is a zip of .tflite models").</li>
+     <li>The two networks alone do nothing useful: Google's runtime also runs a chain of steps around them (preparing the picture, merging boxes, rotating the crop, following the hand). Its settings come from Google's C++ files, copied as constants in <code>Constants.swift</code> (e.g. the crop is 2.6× the palm box).</li>
+     <li><b>The standard way</b>: call Google's runtime (<code>mp.tasks.vision.HandLandmarker</code>). We kept it as a reference to compare against (<code>mediapipe_tasks.py</code>), not in the product.</li>
+   </ul>`,
+   right:`<div class="fig"><svg viewBox="0 0 440 140" font-size="12">
+     <rect x="10" y="20" width="176" height="100" rx="10" fill="#fff" stroke="#999"/><text x="20" y="40" font-weight="700">hand_landmarker.task</text><text x="20" y="56" fill="#6e6e73">(a zip)</text>
+     <rect x="20" y="66" width="156" height="20" rx="4" fill="#eaf3ff" stroke="#2f7fd8"/><text x="26" y="80" font-size="10.5">hand_detector.tflite</text>
+     <rect x="20" y="92" width="156" height="20" rx="4" fill="#eaf3ff" stroke="#2f7fd8"/><text x="26" y="106" font-size="10.5">hand_landmarks_detector.tflite</text>
+     <text x="200" y="50">+ Google's runtime (C++):</text><text x="200" y="68" fill="#6e6e73">the steps between the networks,</text><text x="200" y="84" fill="#6e6e73">a black box from the outside</text>
+     <text x="200" y="112" fill="#d93025">→ we use only the two networks</text></svg></div>` },
+
+ { story:`<ol class="story"><li>Google ships a <code>.task</code> file. It is an ordinary zip with two files inside, one per network.<div class="tech">Under the hood: 7.8 MB: <code>hand_detector.tflite</code> 2.3 MB, <code>hand_landmarks_detector.tflite</code> 5.5 MB.</div></li><li>Each of those is a <code>.tflite</code> file: one network in Google's format, holding the weights and the list of operations that use them.<div class="tech">Under the hood: a FlatBuffer of tensors and operators.</div></li><li>Our converter turns each network into Apple's format, a <code>.mlpackage</code>; when the phone app is built, it is compiled into the <code>.mlmodelc</code> the iPhone actually loads.<div class="tech">Under the hood: <code>coremltools</code>, then <code>coremlcompiler</code> in <code>probe.sh</code>.</div></li></ol>`, ico:"🗂️", nm:"The file formats", wh:".task, .tflite, Core ML", side:"Google → Apple",
+   what:"Three file formats appear in this story. Each one is a box holding the same network, for a different engine.",
+   left:`<table><tr><th>Format</th><th>Whose</th><th>What it is</th></tr>
+   <tr><td><code>.task</code></td><td>Google</td><td>A plain <b>zip</b>. Ours (7.8 MB) holds two files: <code>hand_detector.tflite</code> (2.3 MB) and <code>hand_landmarks_detector.tflite</code> (5.5 MB). It only exists so Google's runtime can load both networks in one go.</td></tr>
+   <tr><td><code>.tflite</code></td><td>Google</td><td>One network for ${t('TFLite')}, stored as a ${t('FlatBuffer')}. Inside: the <b>graph</b> (the recipe: which operation runs, in which order, on which data) and the ${t('weights')} (the ingredients: the numbers learnt in training).</td></tr>
+   <tr><td><code>.mlpackage</code> → <code>.mlmodelc</code></td><td>Apple</td><td>The same network for ${t('Core ML')}; the second is the compiled form the iPhone loads. Only this one can reach the ${t('Neural Engine')}.</td></tr></table>
+   <h3>A tiny example of graph + weights</h3>
+   <ul><li>One operation in the graph: "3×3 convolution". It slides a 3×3 window over the picture; at each spot it multiplies the 9 pixels by 9 weights and adds them up. A network is a long chain of such steps: 139 in the detector, 63 in the landmark network.</li>
+   <li>Converting means writing the <b>same chain</b> in another format. The weights are copied, never changed: no training happens.</li>
+   <li>The catch: each format has its own conventions. TFLite stores a picture as <code>[rows, columns, colour]</code> (${t('NHWC')}), PyTorch and Core ML as <code>[colour, rows, columns]</code>. Every picture and every weight must be re-ordered, or the network computes nonsense without any error (<code>tflite_torch.py</code>).</li></ul>`,
+   right:`<div class="fig"><svg viewBox="0 0 440 210" font-size="12">
+     <rect x="10" y="10" width="190" height="190" rx="10" fill="#fff" stroke="#999"/><text x="20" y="30" font-weight="700">hand_detector.tflite</text>
+     <text x="20" y="54" fill="#6e6e73">GRAPH</text>
+     ${["conv 3×3","add","activation","conv 1×1","… 139 ops"].map((s,i)=>`<rect x="24" y="${62+i*20}" width="90" height="16" rx="3" fill="#eaf3ff" stroke="#2f7fd8"/><text x="30" y="${74+i*20}" font-size="10">${s}</text>`).join('')}
+     <text x="124" y="54" fill="#6e6e73">WEIGHTS</text>
+     <text x="124" y="76" font-size="10">0.12 −0.4 0.03</text><text x="124" y="90" font-size="10">0.88 0.01 −0.2</text><text x="124" y="104" font-size="10">…</text><text x="124" y="124" font-size="10" fill="#6e6e73">1.13 million</text>
+     <text x="220" y="40" font-weight="700">Same picture, two layouts</text>
+     <text x="220" y="64">TFLite (NHWC):</text><text x="220" y="80" fill="#6e6e73">pixel by pixel, colours together</text>
+     ${[0,1,2,3,4,5].map(i=>`<rect x="${220+i*24}" y="88" width="22" height="14" fill="${['#f4b4b4','#b4e0b4','#b4c8f4'][i%3]}"/>`).join('')}<text x="370" y="100" font-size="10">R G B R G B</text>
+     <text x="220" y="130">PyTorch / Core ML (NCHW):</text><text x="220" y="146" fill="#6e6e73">all red, then all green, then all blue</text>
+     ${[0,1,2,3,4,5].map(i=>`<rect x="${220+i*24}" y="154" width="22" height="14" fill="${['#f4b4b4','#b4e0b4','#b4c8f4'][Math.floor(i/2)]}"/>`).join('')}<text x="370" y="166" font-size="10">R R G G B B</text></svg></div><h3>Try it: same pixels, two orders</h3><div id="demo-layout"></div>`, demo:"layout" },
+
+ { story:`<ol class="story"><li>The easy road was to put Google's runtime in the phone app and call it. It was left for three reasons.<div class="tech">Under the hood: the runtime was measured on the Mac as a reference.</div></li><li>First, the Neural Engine. On Apple's chips an app reaches it only through Core ML, and Core ML cannot read Google's files.<div class="tech">Under the hood: Core ML loads its own model files; it has no reader for <code>.tflite</code>.</div></li><li>Second, Google's runtime is closed from the outside: you only see the total time per picture, not how long each step took or whether the detector ran. We needed to time each step.<div class="tech">Under the hood: "the pipeline is opaque" (comment in <code>mediapipe_tasks.py</code>).</div></li><li>Third, its rule for when to run the expensive detector is fixed. Ours is a setting, though the phone keeps Google's rule by default.<div class="tech">Under the hood: <code>DetectorPolicy</code>.</div></li><li>On the Mac, with the same pictures, Google's runtime took 22.7 ms per picture and dropped 27 % of them; the same networks converted, on the Neural Engine, took 2.5 ms.<div class="tech">Under the hood: ${M('E-0002')}</div></li></ol>`, ico:"🤔", nm:"Why not the standard", wh:"3 reasons", side:"decision",
+   what:"Using Google's runtime as it comes was the easy road. It was left for three reasons.",
+   left:`<ol>
+     <li><b>The ${t('Neural Engine')} only takes ${t('Core ML')}.</b> On Apple chips, the only door to the Neural Engine is Core ML, and Core ML cannot read Google's TFLite files. To use the fastest part of the chip, the networks must be converted.</li>
+     <li><b>A black box cannot be tuned.</b> In the reference adapter's own words: "the pipeline is opaque: only the total per-frame cost is observable and we cannot tell whether the palm detector ran" (<code>mediapipe_tasks.py</code>). We need to time each step and decide when the expensive detector runs.</li>
+     <li><b>Its schedule is fixed.</b> Google re-runs the detector on <i>every</i> frame while fewer hands than the maximum are seen (comment in <code>mp_pipeline.py</code>): with "up to 2 hands" and one hand in view, the expensive step runs 240 times a second. Ours makes that a setting (<code>DetectorPolicy</code>); the phone still uses Google's rule by default (<code>DetectorPolicy.mediaPipe</code> in <code>StreamProbe.swift</code>), and spacing it out is one parameter away.</li>
+   </ol>`,
+   right:`<table><tr><th>On the Mac, same frames</th><th>Per frame</th></tr>
+   <tr><td>Google's runtime (CPU)</td><td>22.7 ms, dropped 27 % of frames</td></tr>
+   <tr class="pick"><td>Same networks, converted, Neural Engine</td><td>2.5 ms</td></tr></table><div class="note">${M('E-0002')}</div>` },
+
+ { story:`<ol class="story"><li>The palm detector looks at the whole picture, shrunk to 192×192, and says where there are palms.<div class="tech">Under the hood: 1.13 M weights, 139 operations; out: 2016 candidate boxes × 18 numbers + a score each.</div></li><li>The landmark network looks at a 224×224 crop around one hand and places its 21 points.<div class="tech">Under the hood: 2.72 M weights, 63 operations; out: 21 × (x, y, z), presence, left/right, 21 points in metres.</div></li><li>Both are small, built for phones, from cheap operations.<div class="tech">Under the hood: mostly depthwise convolutions; a few megabytes each.</div></li></ol>`, ico:"🔬", nm:"The two networks", wh:"inside the file", side:"Google",
+   what:"What is actually inside each network, read from the file by our converter (it records it in models/coreml/manifest.json).",
+   left:`<table><tr><th></th><th>Palm detector</th><th>Landmarks</th></tr>
+   <tr><td>Input</td><td>192×192 colour picture</td><td>224×224 crop around one hand</td></tr>
+   <tr><td>Size</td><td>1.13 million ${t('weights')}</td><td>2.72 million weights</td></tr>
+   <tr><td>Operations</td><td>139 (mostly convolutions)</td><td>63</td></tr>
+   <tr><td>Output</td><td>2016 candidate boxes × 18 numbers, and a score each (${t('anchors')})</td><td>21 points (63 numbers), "is it a hand", left/right, and 21 points in metres</td></tr></table>
+   <ul><li>Both are tiny by today's standards: they fit in a few megabytes and are built from cheap operations (depthwise convolutions), made for phones.</li></ul>`,
+   right:`<div class="fig">${svgTwoModels}</div>` },
+
+ { story:`<ol class="story"><li>The sizes are fixed by the networks: each was trained on pictures of one size, 192 and 224, and that size is part of the file.<div class="tech">Under the hood: <code>detectSize</code>, <code>landmarkSize</code> in <code>Constants.swift</code>.</div></li><li>To find a hand, the whole picture is shrunk by the same amount both ways to fit in 192, and the empty bands are filled with black.<div class="tech">Under the hood: <code>letterbox_projection</code>; border value 0.</div></li><li>To read a hand, a square around it is cut from the full picture, so the hand fills the 224 input; next time the square is placed from the points just found.<div class="tech">Under the hood: <code>rectScale</code> 2.6, <code>rectShiftY</code> −0.5, <code>trackRectScale</code> 2.0.</div></li></ol>`, ico:"✂️", nm:"Why crop, why these sizes", wh:"192 and 224", side:"Google's rules",
+   what:"The camera gives 1920×1080, the networks take 192×192 and 224×224. The sizes are not ours to choose, and the crop is what keeps the hand big enough to see.",
+   left:`<ul>
+     <li><b>Fixed sizes.</b> Each network was trained on pictures of one size, and that size is built into its graph. 192 and 224 come from Google's code, copied into <code>Constants.swift</code> (<code>detectSize</code>, <code>landmarkSize</code>). Feed another size and it does not run.</li>
+     <li><b>Why not shrink the whole picture to 224?</b> 1920 → 224 is 8.6× smaller. A hand 300 pixels wide in the camera picture would become about 35 pixels: too few to tell the fingers apart. So it is done in two steps, each explained below.</li>
+   </ul>
+   <h3>Step 1, find: fit the whole picture into a 192×192 square</h3>
+   <ul>
+     <li><b>The problem:</b> the picture is a wide rectangle (1920 wide, 1080 tall); the detector wants a square. If you simply squeeze the rectangle into the square, everything gets narrower: a hand would look thin and tall, unlike any hand the network saw in training, and it would find it worse.</li>
+     <li><b>What is done instead:</b> shrink the picture by the <i>same amount</i> in both directions, 10 times, so shapes stay true: 1920×1080 becomes 192×108. That fills the square's width but not its height: 84 rows are left empty, 42 above and 42 below.</li>
+     <li><b>"Filled with black"</b> just means those 84 empty rows are given the value 0 (a black pixel), because every pixel of the input must hold some number, and black means "nothing here". Like a wide film shown on a square TV with black bands. This is called a ${t('letterbox')} (<code>letterbox_projection</code> in <code>mp_pipeline.py</code>, border value 0 in <code>CropTransform.swift</code>).</li>
+     <li>The detector answers in square coordinates; the same arithmetic run backwards puts its palm box back on the full picture.</li>
+   </ul>
+   <h3>Step 2, look closely: cut a square around the hand</h3>
+   <ul>
+     <li><b>Why bigger than the palm (2.6×):</b> the detector finds the <i>palm</i>; the fingers stick out beyond it, and the network wants a little margin around the whole hand. So the square is 2.6 times the palm box (<code>rectScale</code>).</li>
+     <li><b>Why shifted:</b> the fingers are on one side of the palm, not all around it. So the square is moved half a palm towards the fingers (<code>rectShiftY</code> = −0.5); otherwise half the square would be wrist and arm.</li>
+     <li><b>Why rotated:</b> the network was trained on hands pointing up. The detector also gives two points, the wrist and the base of the middle finger; the line between them says how tilted the hand is, and the square is turned by that angle so the hand comes out upright.</li>
+     <li>The cut-out square, whatever its size in the camera picture, is then resized to 224×224. Now the hand fills the input: <b>big and upright</b>, as in training.</li>
+   </ul>
+   <h3>Step 3, follow: skip the detector</h3>
+   <ul>
+     <li>Once the 21 points are known, next frame's square is placed from them: a box around the points, made 2× bigger (<code>trackRectScale</code>) so the hand is still inside even if it moved a bit in the 4 ms between frames. That hand needs no detector any more; the detector only runs to look for another hand while there is room for one (tab Air, step "Per picture").</li>
+   </ul>
+   <ul><li>All these numbers are Google's, copied so the results match. Our part is doing it fast on the phone: the camera gives colour in its own format (${t('NV12')}), and turning it into normal red-green-blue costs time per pixel. <code>FrameCropper.swift</code> does that only for the pixels it keeps (224×224 = 50 thousand), not for all 2 million of the full picture.</li></ul>`,
+   right:`<h3>Try it: fit, cut, turn</h3><div id="demo-crop"></div>`, demo:"crop" },
+
+ { story:`<ol class="story"><li>Our script opens Google's zip and takes out each network.<div class="tech">Under the hood: <code>read_task_models</code>.</div></li><li>It reads the network file: every operation in order, and every weight.<div class="tech">Under the hood: <code>tflite_extract.extract_graph</code>.</div></li><li>It builds the same network out of PyTorch operations, one for each of Google's, with the same weights.<div class="tech">Under the hood: <code>tflite_torch.TFLiteModule</code>; layout and padding handled there.</div></li><li>Apple's tool turns that into a Core ML file in half precision, with the input size and the number of hands per call fixed.<div class="tech">Under the hood: <code>torch.jit.trace</code> → <code>coremltools.convert(…, "mlprogram", FP16)</code>.</div></li></ol>`, ico:"🔁", nm:"Converting", wh:"TFLite → Core ML", side:"our tool",
+   what:"Turning Google's file into one Apple's chip can run, without changing what the network computes.",
+   left:`<ol>
+     <li>Open the <code>.task</code> zip, take out a <code>.tflite</code> file.</li>
+     <li>Read it: the list of operations in order, and all the weights (<code>tflite_extract.py</code>).</li>
+     <li>Rebuild the <b>same</b> network as ${t('PyTorch')} code, operation by operation (<code>tflite_torch.py</code>). Two traps handled there: Google stores pictures as rows×columns×colour, PyTorch as colour×rows×columns, so shapes are remapped; and Google's "same" padding puts the extra pixel at the end, so it is reproduced exactly (<code>_same_pad</code>).</li>
+     <li>Record it running once, then hand it to ${t('coremltools')}: Core ML "ML Program" format, ${t('FP16')}, a fixed input size and a fixed number of hands per call (<code>ct.convert</code>).</li>
+     <li>On the phone build, compile it for iOS (<code>coremlcompiler</code> in <code>probe.sh</code>).</li>
+   </ol>
+   <div class="note">Steps 2–3 are adapted from fasthands (MIT); the script, the variants and the checks are ours.</div>`,
+   right:`<div class="fig"><svg viewBox="0 0 440 220" font-size="12">
+   ${[["hand_landmarker.task","Google, zip",""],[".tflite","Google's format",""],["graph + weights","read out","tflite_extract.py"],["PyTorch module","same network, rebuilt","tflite_torch.py"],[".mlpackage","Core ML, FP16","coremltools"],[".mlmodelc","compiled for iPhone","probe.sh"]].map(([a,b,c],i)=>`<rect x="10" y="${6+i*35}" width="170" height="28" rx="6" fill="${i>2?'#eaf3ff':'#fff'}" stroke="${i>2?'#2f7fd8':'#999'}"/><text x="18" y="${24+i*35}" font-weight="700">${a}</text><text x="190" y="${18+i*35}">${b}</text><text x="190" y="${31+i*35}" fill="#6e6e73" font-size="11">${c}</text>${i<5?`<path d="M95 ${34+i*35} v6" stroke="#999"/>`:''}`).join('')}
+   </svg></div>` },
+
+ { story:`<ol class="story"><li>Every converted file is checked twice before it is used, automatically.<div class="tech">Under the hood: inside <code>convert_mediapipe.py</code>.</div></li><li>First, our PyTorch copy against Google's original running in Google's own engine, on the same input: the answers differ by about 0.0001.<div class="tech">Under the hood: <code>ai_edge_litert</code> interpreter.</div></li><li>Second, the Core ML file against the PyTorch copy, on the CPU and on the Neural Engine: less than one pixel apart in the 224 crop.<div class="tech">Under the hood: landmarks: 0.18 px (Neural Engine), 0.89 px (CPU).</div></li><li>The results, the options used and a fingerprint of Google's original are written next to the files, so anyone can redo the conversion and get the same thing.<div class="tech">Under the hood: <code>models/coreml/manifest.json</code> with SHA-256.</div></li></ol>`, ico:"✅", nm:"Checking it", wh:"same answers?", side:"our tool",
+   what:"A conversion can be quietly wrong. Every converted file is checked twice, automatically, and the result is written down.",
+   left:`<ul>
+     <li><b>Check 1:</b> our PyTorch copy against Google's original running in Google's own engine, on the same input. Largest difference: <span class="num">0.0001</span>, i.e. the rebuild is exact.</li>
+     <li><b>Check 2:</b> the Core ML file against the PyTorch copy, on the CPU and on the Neural Engine. For the landmarks: largest difference <span class="num">0.18</span> on the Neural Engine and 0.89 on the CPU, in pixels of the 224-pixel crop: under one pixel. That is the price of half precision.</li>
+     <li>Each file is written in <code>models/coreml/manifest.json</code> with its exact options, tool versions and a fingerprint (SHA-256) of Google's original, so anyone can redo it.</li>
+     <li>Whole tracker on real takes: the Swift tracker on the phone path and the Python reference disagree by less than two runtimes of Google's own model disagree with each other ${M('S-1')}.</li>
+   </ul>`,
+   right:`<h3>The variants we made</h3><table><tr><th>File</th><th>What</th></tr>
+   <tr class="pick"><td><code>det_fp16_b1</code></td><td>palm detector</td></tr>
+   <tr class="pick"><td><code>lm_fp16_b1</code></td><td>landmarks, one hand per call</td></tr>
+   <tr class="pick"><td><code>lm_fp16_b2</code></td><td>landmarks, <b>two hands per call</b></td></tr>
+   <tr><td><code>lm_fp16_b1_img</code></td><td>takes a picture instead of numbers (tried; not faster ${M('E-0006')})</td></tr>
+   <tr><td><code>lm_fp32_b1</code></td><td>full precision, for comparison</td></tr>
+   <tr><td><code>lm_fp16_b2_xy</code></td><td>two hands, fewer outputs</td></tr></table>
+   <div class="note">Green: what the phone loads (<code>SurfaceProbe.swift</code>, <code>StreamProbe.swift</code>).</div>` },
+
+ { story:`<ol class="story"><li>Without Google's runtime, everything it did around the two networks had to exist again on the phone: shrinking the picture, reading the detector's boxes, cutting and turning the crop, putting the points back on the full picture, following the hand, dropping duplicates.<div class="tech">Under the hood: <code>DetectionDecoder.swift</code>, <code>Geometry.swift</code>, <code>Landmarks.swift</code>, <code>HandTrackingCore.swift</code>.</div></li><li>These steps were written in Swift following a Python reference, itself a faithful copy of Google's C++ by fasthands (MIT), extended by us.<div class="tech">Under the hood: <code>mp_pipeline.py</code>.</div></li><li>Tests compare every stage of the Swift with the Python on real footage, down to reproducing a quirk in Google's settings.<div class="tech">Under the hood: <code>ParityTests.swift</code>; the angle given in the wrong unit, <code>rotationTargetAngle</code>.</div></li></ol>`, ico:"🧱", nm:"The steps between", wh:"re-created", side:"our code",
+   what:"Without Google's runtime, everything it does around the two networks had to exist again, on the phone, in Swift.",
+   left:`<ol>
+     <li>Shrink the picture into a 192×192 square without squeezing it: same shrink in both directions, black bands fill the rest (explained in "Why crop, why these sizes").</li>
+     <li>Run the detector; turn its 2016 raw guesses into boxes (<code>decode</code>), keep the confident ones, merge overlaps (${t('NMS')}).</li>
+     <li>Turn a palm box into a crop: 2.6× bigger, shifted towards the fingers, <b>rotated</b> so the hand points up (wrist → middle finger).</li>
+     <li>Run the landmark network on the crop; map the 21 points back to the full picture.</li>
+     <li>From those points, place next frame's crop: that hand needs no detector any more (the detector only runs while there is room for another hand).</li>
+     <li>Drop duplicates (the same hand found twice).</li>
+   </ol>
+   <ul><li>Code: <code>DetectionDecoder.swift</code>, <code>Geometry.swift</code>, <code>Landmarks.swift</code>, <code>HandTrackingCore.swift</code>. It even reproduces a quirk of Google's settings (an angle given in the wrong unit) so the results match (<code>Constants.swift</code>).</li>
+   <li>Proven equal to the Python reference by tests that compare every stage on real footage: the 2016 candidate boxes are identical down to the last digit, then the detector's boxes, the 21 points, and a whole run of the logic that decides, frame by frame, whether to search for a hand or follow the one it has (<code>ParityTests.swift</code>).</li></ul>`,
+   right:`<div class="fig"><svg viewBox="0 0 440 190" font-size="11">
+   <rect x="10" y="10" width="210" height="130" fill="#fff" stroke="#999"/><text x="16" y="24" fill="#6e6e73">full picture</text>
+   <rect x="96" y="74" width="30" height="30" fill="none" stroke="#d93025" stroke-width="2"/>
+   <rect x="72" y="22" width="78" height="78" fill="none" stroke="#2f7fd8" stroke-width="2" transform="rotate(-20 111 61)"/>
+   <path d="M228 75 h36" stroke="#999"/><path d="M258 70 l6 5 l-6 5" stroke="#999" fill="none"/>
+   <rect x="272" y="30" width="90" height="90" fill="#eaf3ff" stroke="#2f7fd8"/><text x="317" y="72" text-anchor="middle">224×224</text><text x="317" y="88" text-anchor="middle">upright</text>
+   <rect x="10" y="152" width="12" height="10" fill="none" stroke="#d93025" stroke-width="2"/><text x="28" y="161" fill="#d93025">palm box from the detector</text>
+   <rect x="10" y="170" width="12" height="10" fill="none" stroke="#2f7fd8" stroke-width="2"/><text x="28" y="179" fill="#2f7fd8">crop: 2.6× the palm, pushed towards the fingers, turned</text></svg></div>` },
+
+ { story:`<ol class="story"><li>Making it right was one job; making it fast on a real iPhone, 240 times a second, was another, with no recipe to follow.<div class="tech">Under the hood: measured on the phone (E-0006, E-0011, L-1).</div></li><li>Crops are cut straight from the camera's format, converting colour only for the pixels kept.<div class="tech">Under the hood: <code>FrameCropper.swift</code>.</div></li><li>Two hands go to the network in one call instead of two.<div class="tech">Under the hood: 3.12 → 2.15 ms ${M('E-0006')}.</div></li><li>The Neural Engine's answers are read with the gaps it leaves at the end of each row; reading them without the gaps gave wrong numbers.<div class="tech">Under the hood: <code>HandModels.swift</code> honours the row strides.</div></li><li>A deadline borrowed from audio apps keeps the chip from slowing down between pictures.<div class="tech">Under the hood: 2.2 → 1.1 ms ${M('E-0011')}.</div></li></ol>`, ico:"📱", nm:"Running on the phone", wh:"our runtime", side:"our code",
+   what:"The part with no existing recipe: making it fast and right on a real iPhone at 240 frames a second.",
+   left:`<ul>
+     <li><b>Crops from the camera's own format</b> (${t('NV12')}), converting colour only for the pixels it keeps; at most one step of brightness out of 255 away from the Python reference (<code>FrameCropper.swift</code>).</li>
+     <li><b>Two hands, one call</b> to the two-hand network when exactly two hands are followed (<code>HandTracker.swift</code>).</li>
+     <li><b>Reading the Neural Engine's answers right</b>: they come with padding between rows; code that ignores those gaps reads wrong numbers, "it gave garbage" (comment in <code>HandModels.swift</code>, which now asks for the real row length and skips the gaps).</li>
+     <li><b>Keeping the chip awake</b>: a real-time thread plus a per-frame deadline taken from Apple's <b>audio</b> API (<code>AudioWorkIntervalCreate</code> in <code>WorkInterval.c</code>), so iOS treats hand tracking like live sound and does not let the chip doze between frames.</li>
+     <li><b>Newest frame wins</b>: if the AI is busy, an older picture is dropped instead of queued (<code>StreamProbe.swift</code>, the "mailbox").</li>
+   </ul>`,
+   right:`<table><tr><th>Effect, on the iPhone</th><th>Before</th><th>After</th></tr>
+   <tr><td>Two hands: 2 calls → 1 call</td><td>3.12 ms</td><td>2.15 ms</td></tr>
+   <tr><td>Deadline (work interval)</td><td>2.2 ms</td><td>1.1 ms</td></tr></table><div class="note">${M('E-0006, E-0011')}</div>` },
+
+ { story:`<ol class="story"><li>The knowledge, the weights, is Google's and was not changed. We did not train a model.<div class="tech">Under the hood: MediaPipe Hand Landmarker, Apache-2.0.</div></li><li>What we built: the conversion and its checks, the steps around the networks in Swift, and the work that makes it run on an iPhone at 240 pictures a second with every step timed.<div class="tech">Under the hood: translator and Python copy adapted from fasthands (MIT).</div></li><li>And everything after the 21 points: the packet, the filter, the gestures, the Mac events, and all of Desk mode.<div class="tech">Under the hood: <code>ACWire</code>, <code>ACInteraction</code>, <code>ACSurface</code>, the two apps.</div></li></ol>`, ico:"🧾", nm:"Honest summary", wh:"ours vs taken", side:"",
+   what:"What to say when someone asks 'did you just plug in a model?'",
+   left:`<ul>
+     <li><b>No</b>, and also <b>not</b> "we trained our own AI": the knowledge (weights) is Google's, unchanged.</li>
+     <li>What we did is make that AI run <b>outside Google's software</b>, on <b>Apple's Neural Engine</b>, on a <b>phone at 240 frames a second</b>, with every step under our control and timed: converting and verifying the networks, re-creating and testing Google's steps in Swift, adding the two-hand call, the camera-format crops, the deadline trick and the correct reading of the chip's outputs.</li>
+     <li>Then everything after the points is ours: the wire, the filter, the gestures, the Mac events, and all of Desk mode.</li>
+     <li>Built on open source and credited: Google's MediaPipe (Apache-2.0), fasthands (MIT).</li>
+   </ul>`,
+   right:`` },
+],
+desk: [
+ { story:`<ol class="story"><li>The phone is propped up, for example on top of the laptop's screen, looking down at the desk. You do not tell it the angle.<div class="tech">Under the hood: first session: it worked out it was about 32 cm above the desk, looking 52–56° down ${M('S-2')}.</div></li><li>From its depth sensor it finds the desk, and from that its own height and tilt, by itself, every picture.<div class="tech">Under the hood: steps "ARKit" and "Find the desk".</div></li><li>The desk then becomes a surface you can program: the bare desk works as a trackpad, and regions you draw on a map of the desk each do something (a button, a volume slider, a canvas, a spot to knock).<div class="tech">Under the hood: workspaces edited on the Desk screen (<code>Editor/</code>).</div></li><li>What has been tried with a real hand: the phone, finding the desk, and telling a touch from a lifted finger. Moving the pointer, clicking, knocking and drawing are built and not yet tried that way.<div class="tech">Under the hood: ${M('S-2')}</div></li></ol>`, ico:"📱", nm:"Phone on a stand", wh:"looks at the desk", side:"you",
+   what:"The phone is propped up (on top of the laptop works) and looks down at the desk. You touch the desk itself.",
+   left:`<ul>
+     <li>No exact angle needed: on the first real try it worked out by itself that it was <span class="num">32 cm</span> above the desk looking <span class="num">52–56°</span> down ${M('S-2')}.</li>
+     <li>The bare desk is a trackpad. Draw regions on a map of the desk and say what each does: a button, a volume slider, a canvas to draw on, a spot to knock.</li>
+     <li>Status: phone, desk finding and touch detection work on a real desk; moving the pointer, clicking, knocking and drawing with a real hand are built but <b>not yet tried</b> that way.</li>
+   </ul>`,
+   right:`<div class="fig">${svgDesk}</div>` },
+
+ { story:`<ol class="story"><li>Instead of the plain camera, the phone runs an ARKit session, Apple's augmented-reality system.<div class="tech">Under the hood: <code>ARSession</code> with <code>ARWorldTrackingConfiguration</code>, plane detection and <code>sceneDepth</code>; frames arrive in <code>SurfaceRunner</code>.</div></li><li>Every frame brings three things together: the colour picture, a depth picture from the LiDAR sensor (the distance to each point, with how sure it is), and where the camera is and which way it points.<div class="tech">Under the hood: <code>ARFrame.capturedImage</code>, <code>sceneDepth.depthMap</code> + <code>confidenceMap</code>, <code>camera.transform</code> and <code>intrinsics</code>.</div></li><li>ARKit delivers 60 frames a second, a quarter of Air mode's 240. That is the price of having depth.<div class="tech">Under the hood: ${M('S-2')}</div></li><li>Depth is the reason for all of this: from a single picture, a finger resting on the desk and one a centimetre above it look the same.<div class="tech">Under the hood: the alternatives are in the table on the right.</div></li></ol>`, ico:"🗺️", nm:"ARKit", wh:"picture + depth + pose", side:"iPhone",
+   what:"Here the camera is driven by ARKit instead of the plain camera pipeline, because we need depth and to know where the phone is.",
+   left:`<ul>
+     <li><b>Code:</b> <code>ARSession</code> with <code>ARWorldTrackingConfiguration</code>, plane detection and <code>sceneDepth</code> (${t('LiDAR')}). Our <code>SurfaceRunner</code> gets every frame in <code>session(_:didUpdate:)</code>.</li>
+     <li>Each frame brings: the colour picture, a depth picture (distance of every point), and where the camera is and which way it points.</li>
+     <li><span class="num">60 pictures/s</span> ${M('S-2')}: ${t('ARKit')} does not go faster. That is the price for depth.</li>
+     <li>Phone stays cool so far: ${t('thermal state')} "fair" during the session ${M('S-2')}.</li>
+   </ul>`,
+   right:`<table><tr><th>Option</th><th>Why (not)</th></tr>
+   <tr class="pick"><td>ARKit + LiDAR</td><td>depth tells touching from hovering; knows the phone's position</td></tr>
+   <tr><td>Plain camera at 240 fps</td><td>no depth: a finger 1 cm up looks the same as one on the desk</td></tr>
+   <tr><td>Doing it on the Mac</td><td>the Mac would need the depth pictures too: far too much data</td></tr></table>` },
+
+ { story:`<ol class="story"><li>Every point of the depth picture is turned into a point in the room, using the lens numbers and the camera's position, and from that its height.<div class="tech">Under the hood: <code>SurfaceProbe.level(depth:confidence:intrinsics:imageSize:camera:)</code>.</div></li><li>Heights are counted. Many points at the same height mean a level surface; the lowest large one is the desk (the top of a keyboard is a level surface too, a little higher).<div class="tech">Under the hood: a histogram of heights from the confident depth points.</div></li><li>It finds the desk in 98–100 % of frames, from the first second.<div class="tech">Under the hood: ${M('S-2')}</div></li><li>ARKit's own plane finder is kept as a backup. A first version that read the depth at the centre of the picture measured the person's chest when the phone was nearly level, and was replaced during the first session.<div class="tech">Under the hood: ARKit found this dark desk in 82 % of frames once tilted towards it ${M('S-2')}.</div></li></ol>`, ico:"🟫", nm:"Find the desk", wh:"from depth", side:"iPhone",
+   what:"The desk is the flat, level surface the depth sensor sees most of.",
+   left:`<ul>
+     <li>Every depth point is turned into a height. Lots of points at the same height = a level surface. The lowest big one is the desk (a keyboard top is a level too, slightly higher).</li>
+     <li>Found in <span class="num">98–100 %</span> of frames ${M('S-2')}, from the first second.</li>
+     <li>ARKit's own plane finder is the backup: it found this dark desk too, once the phone was tilted towards it (82 % of frames) ${M('S-2')}.</li>
+     <li>The first version guessed from the depth at the centre of the picture: with the phone almost level that was the person's chest. Replaced during the first session.</li>
+   </ul>`,
+   right:`` },
+
+ { story:`<ol class="story"><li>The colour picture goes through the same hand tracker as in Air mode: same networks, same Swift code.<div class="tech">Under the hood: <code>HandTracker</code>; 3–6 ms per frame ${M('S-2')}.</div></li><li>Seen from above, the hand was found in 70 %, 95 % and 88 % of the pictures of three sessions, although the tracker was tuned on palms seen from below.<div class="tech">Under the hood: ${M('S-2')}</div></li><li>Each of the 21 points then gets a distance from the depth picture. For fingertips it is read a little way back along the finger, because right at the tip the sensor mixes finger and desk.<div class="tech">Under the hood: depth sampled at the point's pixel in <code>SurfaceProbe.swift</code>.</div></li></ol>`, ico:"🧠", nm:"Same AI", wh:"+ depth per point", side:"iPhone",
+   what:"The same two hand models as in Air mode, on the Neural Engine, plus the depth at each of the 21 points.",
+   left:`<ul>
+     <li>Same models, same code (<code>HandTracker</code>). The tracker was tuned on palms seen from below; seen from above it still found the hand in 70 %, 95 % and 88 % of the pictures of the three long sessions ${M('S-2')}.</li>
+     <li>AI time: <span class="num">3–6 ms</span> per frame ${M('S-2')}.</li>
+     <li>Depth is read a little way back along the finger, not at the very tip: right at the tip the sensor mixes finger and desk.</li>
+   </ul>`,
+   right:`<div class="fig" id="demo-hand"></div><div class="cap">The same 21 points as in Air mode. Hover or tap a point.</div>`, demo:"hand" },
+
+ { story:`<ol class="story"><li>For each frame the phone writes one packet: the 21 points and their depths, the camera's lens numbers, where the camera is and which way it points, and the desk's plane.<div class="tech">Under the hood: <code>SurfacePacket</code>, magic "ACS1", at most 720 bytes.</div></li><li>Four small pictures a second (480 px wide) also go out, to see paper and objects put on the desk.<div class="tech">Under the hood: preview packets.</div></li><li>A packet leaves the phone 40–55 ms after its picture was taken: ARKit itself is slower than the plain camera.<div class="tech">Under the hood: ${M('S-2')}; the rest of the way to the pointer ${N}.</div></li><li>The phone sends the raw geometry, not finished desk coordinates, so that better maths on the Mac can be run again on old recordings.<div class="tech">Under the hood: recorded and replayed with <code>acsurface-dump</code>.</div></li></ol>`, ico:"📦", nm:"Packet", wh:"≤720 bytes, 60/s", side:"iPhone → Mac",
+   what:"One message per picture: the hands, their depths, where the camera is, and the desk.",
+   left:`<ul>
+     <li><code>SurfacePacket</code> ("ACS1"): the 21 points + a depth for each, the camera's lens numbers, its position and direction, the desk's plane. At most 720 bytes.</li>
+     <li>4 small pictures a second (480 px wide), to see paper and objects put on the desk.</li>
+     <li>Same UDP link as Air mode. Leaves the phone about <span class="num">40–55 ms</span> after the picture was taken ${M('S-2')} (ARKit itself is slower than the plain camera). The rest of the way to the pointer ${N}.</li>
+     <li>Why send the geometry and not finished desk coordinates: sessions are recorded, and better maths on the Mac can be replayed on old recordings.</li>
+   </ul>`,
+   right:`` },
+
+ { story:`<ol class="story"><li>For a fingertip, the Mac draws a straight line from the camera through the fingertip's pixel, using the lens numbers and the camera's position from the packet.<div class="tech">Under the hood: <code>SurfaceGeometry</code> (package <code>ACSurface</code>).</div></li><li>Where that line meets the desk's plane is where the finger is on the desk, in metres. The finger's height above the desk comes from the depth.<div class="tech">Under the hood: ray–plane intersection; 3 tests on a synthetic camera.</div></li><li>Those positions are put on a map of the desk with (0, 0) straight under the phone, turned to the side you sit on, which is guessed from the direction your hand points.<div class="tech">Under the hood: <code>DeskFrame</code>; seat from the hand's direction (<code>findSeat</code> in <code>SurfaceHub</code>).</div></li><li>If the phone is moved, touching two marks on the desk puts the map back in place.<div class="tech">Under the hood: <code>DeskFrame</code>.</div></li></ol>`, ico:"📐", nm:"Where on the desk", wh:"geometry", side:"Mac",
+   what:"From a pixel in a tilted picture to centimetres on the desk.",
+   left:`<ul>
+     <li>Draw a ${t('ray')} from the camera through the fingertip's pixel. Where it meets the desk is where the finger is, in cm.</li>
+     <li>The height above the desk comes from the depth.</li>
+     <li>The desk's map is laid out from the phone: (0, 0) straight below it. Where you sit is guessed from the way your hand points.</li>
+     <li>Phone moved? Touch two marks on the desk and the map snaps back.</li>
+     <li><b>Code:</b> <code>SurfaceGeometry</code>, <code>DeskFrame</code> (package <code>ACSurface</code>), called from <code>SurfaceHub</code>.</li>
+   </ul>`,
+   right:`<div class="fig">${svgDesk}</div>` },
+
+ { story:`<ol class="story"><li>Every frame, the Mac knows each fingertip's height above the desk, from the depth.<div class="tech">Under the hood: <code>ContactEstimator</code> (package <code>ACSurface</code>).</div></li><li>A finger resting on the desk is assumed to read about 7 mm. It counts as touching at 13 mm or less, and as lifted again at 20 mm or more. In between it keeps what it was, so a trembling finger does not flicker between the two.<div class="tech">Under the hood: <code>restHeight</code> 0.007, <code>downMargin</code> 0.006 (<code>SurfaceHub.swift</code>), <code>upMargin</code> 0.013 (<code>Contact.swift</code>).</div></li><li>On a real desk, a touching finger read 4–8 mm and a lifted one 40–70 mm, comfortably on either side.<div class="tech">Under the hood: ${M('S-2')}</div></li><li>Optionally the Mac's microphone listens for a tap or a knock, which confirms a touch sooner than the picture can.<div class="tech">Under the hood: <code>KnockDetector</code>.</div></li><li>Not yet tested: a finger hovering 5–10 mm above the desk, which would read as a touch.<div class="tech">Under the hood: ${N}</div></li></ol>`, ico:"👆", nm:"Touch or not", wh:"height + sound", side:"Mac",
+   what:"The hardest question: is the finger ON the desk or just above it?",
+   left:`<ul>
+     <li>Measured on a real desk: touching reads <span class="num">4–8 mm</span>, lifted <span class="num">40–70 mm</span> ${M('S-2')}.</li>
+     <li>Rule: touching below 13 mm, lifted above 20 mm; in between it keeps its state (${t('hysteresis')}).</li>
+     <li>Optional: the Mac's microphone hears a tap or a knock, which confirms a touch sooner than the picture can.</li>
+     <li>Not yet tested: a finger <b>hovering</b> 5–10 mm above the desk ${N}. That decides if light hovering clicks by mistake.</li>
+     <li><b>Code:</b> <code>ContactEstimator</code>, <code>KnockDetector</code>.</li>
+   </ul>`,
+   right:`<h3>Try it: touching or lifted?</h3><div id="demo-touch"></div>`, demo:"touch" },
+
+ { story:`<ol class="story"><li>Touches become events: a tap, a double knock, a slide, one or two fingers moving. Each event knows where it happened: in a region you drew, on a thing on the desk, or on the bare desk.<div class="tech">Under the hood: <code>TrackpadRecognizer</code>, regions and things as events (package <code>ACSurface</code>).</div></li><li>A rule says what an event does: a trigger, a place, an optional condition (for example only while Safari is in front) and an action. Rules are saved in a workspace file.<div class="tech">Under the hood: <code>MappingEngine</code>, <code>Mapping</code>.</div></li><li>The bare desk works as a trackpad: one finger moves the pointer, a tap clicks, two fingers scroll.<div class="tech">Under the hood: the whole-desk region at the lowest priority.</div></li><li>Anything that would run code (a script, a shell command, a Shortcut) needs your explicit OK for that one rule; a workspace file cannot give itself that OK. Words read off paper are shown, never run.<div class="tech">Under the hood: <code>SurfaceTrust</code>.</div></li></ol>`, ico:"🧩", nm:"Regions & rules", wh:"what it means", side:"Mac",
+   what:"A touch lands on something: a region you drew, a sheet of paper, or the bare desk. A rule says what that does.",
+   left:`<ul>
+     <li>A rule = <b>trigger</b> (tap, double knock, slide…) + <b>where</b> (a region or a thing) + <b>when</b> (e.g. only in Safari) → <b>action</b>.</li>
+     <li>Bare desk = trackpad: one finger moves, tap clicks, two fingers scroll (<code>TrackpadRecognizer</code>).</li>
+     <li>Sheets of paper and objects are found by comparing each small picture with the empty desk (<code>ACSurfaceVision</code>). Tried only on synthetic pictures so far ${N}.</li>
+     <li>Layouts are saved as files ("workspaces") and edited on the Desk screen.</li>
+   </ul>`,
+   right:`<table><tr><th>Trigger</th><th>Where</th><th>Action</th></tr>
+   <tr><td>tap</td><td>Knock button</td><td>play / pause</td></tr>
+   <tr><td>double knock</td><td>Knock button</td><td>Mission Control</td></tr>
+   <tr><td>slide</td><td>Volume slider</td><td>volume</td></tr>
+   <tr><td>slide</td><td>Canvas</td><td>draw a stroke</td></tr></table><div class="note">The starter desk.</div>` },
+
+ { story:`<ol class="story"><li>The action of a rule is carried out on the Mac: pointer moves, clicks and scrolls as real events, media keys, volume, opening an app or a web page, typing text, keyboard shortcuts.<div class="tech">Under the hood: <code>ActionDispatcher</code>; pointer and scroll through <code>CGEvent</code>.</div></li><li>A single switch, "Desk is ON", at the top of the Desk screen turns all of it on or off.<div class="tech">Under the hood: <code>SurfaceModel.isArmed</code>.</div></li><li>Automated runs (the self-test, snapshots) never move the real pointer or post keys.<div class="tech">Under the hood: gated by <code>Dictation.isAutomatedRun</code>.</div></li></ol>`, ico:"🖥️", nm:"macOS", wh:"events & actions", side:"Mac",
+   what:"The same way out as Air mode: real pointer and keyboard events, plus media keys, opening apps and links.",
+   left:`<ul>
+     <li>${t('CGEvent')} for pointer, clicks, scroll; needs the ${t('Accessibility permission')}.</li>
+     <li>Media keys, volume, open an app or web page, type text, shortcuts (<code>ActionDispatcher</code>).</li>
+     <li>Safety: anything that runs code (a script, a shell command, a Shortcut) needs your explicit OK for that one rule; a layout file from elsewhere cannot give itself that OK. Words written on paper are shown, never run.</li>
+     <li>"Desk is ON" at the top of the screen switches all of it on or off.</li>
+   </ul>`,
+   right:`` },
+]};
+
+// ---------------------------------------------------------------------------------------------------------
+// ---------------------------------------------------------------------------------------------------------
+// Interactive figures. A step with `demo:"name"` gets DEMOS[name](element) after it is drawn; a demo that
+// animates returns a stop function, called when the step changes.
+let stopDemo = null;
+const DEMOS = {};
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function canvas(el, w, h) {   // a crisp canvas of w×h CSS pixels
+  const c = document.createElement("canvas"), r = devicePixelRatio || 1;
+  c.width = w * r; c.height = h * r; c.style.width = "100%"; c.style.maxWidth = w + "px"; c.style.display = "block";
+  el.appendChild(c); const x = c.getContext("2d"); x.scale(r, r); return [c, x];
+}
+
+// --- 1. Picture layouts: the same 6 pixels as numbers, in Google's order and in Apple's / PyTorch's -----
+DEMOS.layout = el => {
+  const px = [[230,80,70],[250,200,60],[70,170,90],[60,120,220],[150,80,200],[240,240,240]];  // 2 rows × 3 columns
+  const ch = ["R","G","B"], col = ["#f4b4b4","#b4e0b4","#b4c8f4"];
+  const nhwc = px.flatMap((p, i) => p.map((v, c) => ({ i, c, v })));          // pixel by pixel
+  const nchw = [0,1,2].flatMap(c => px.map((p, i) => ({ i, c, v: p[c] })));     // colour by colour
+  let sel = 0, wrong = false;
+  el.innerHTML = `<div class="demo">
+    <div class="row"><div><div class="lbl">The picture (2 rows × 3 pixels)</div><div id="lpic" class="pic"></div></div>
+    <div><div class="lbl">Read Apple's numbers in Google's order</div><div id="lbad" class="pic"></div></div></div>
+    <div class="lbl">TFLite (NHWC): pixel by pixel</div><div id="lrow1" class="cells"></div>
+    <div class="lbl">PyTorch / Core ML (NCHW): all red, then green, then blue</div><div id="lrow2" class="cells"></div>
+    <p class="note">Tap a pixel: its three numbers light up in both rows. Same 18 numbers, different places. Right: what a
+    program sees if it takes the second row but reads it in the first row's order. No error, just a wrong picture: that is
+    why the converter must re-order every picture and every weight.</p></div>`;
+  const rgb = p => `rgb(${p.join(",")})`;
+  const draw = () => {
+    $("lpic").innerHTML = px.map((p, i) => `<b style="background:${rgb(p)};outline:${i === sel ? "3px solid #1d1d1f" : "none"}" data-i="${i}">${i + 1}</b>`).join("");
+    const bad = [0,1,2,3,4,5].map(i => [0,1,2].map(c => nchw[i * 3 + c].v));   // the NCHW buffer read as NHWC
+    $("lbad").innerHTML = bad.map((p, i) => `<b style="background:${rgb(p)}">${i + 1}</b>`).join("");
+    const cell = d => `<span style="background:${col[d.c]};${d.i === sel ? "outline:2px solid #1d1d1f;font-weight:700" : "opacity:.55"}">${ch[d.c]}${d.i + 1}</span>`;
+    $("lrow1").innerHTML = nhwc.map(cell).join(""); $("lrow2").innerHTML = nchw.map(cell).join("");
+    $("lpic").querySelectorAll("b").forEach(b => b.onclick = b.onmouseenter = () => { sel = +b.dataset.i; draw(); });
+  };
+  draw();
+};
+
+// --- 2. The crop: squeeze vs letterbox, and the 2.6× / shift / rotation of the hand crop ------------------
+// An illustration: a drawn hand in a 320×180 "camera picture" (16:9 like 1920×1080), not real footage.
+DEMOS.crop = el => {
+  const W = 320, H = 180, hand = { x: 205, y: 100, w: 16, tilt: 0.45 };   // palm centre, palm width, tilt (rad)
+  el.innerHTML = `<div class="demo">
+    <div class="ctl"><span>Step 1, fit into the square:</span><button data-f="squeeze">Squeeze</button><button data-f="box" class="on">Same shrink + black bands</button></div>
+    <div class="ctl"><label>Crop size <input id="cs" type="range" min="1" max="3.4" step="0.1" value="2.6"> <b id="csv"></b>× the palm</label></div>
+    <div class="ctl"><label>Push towards the fingers <input id="sh" type="range" min="0" max="1" step="0.05" value="0.5"> <b id="shv"></b> palm</label></div>
+    <div class="ctl"><label><input id="rt" type="checkbox" checked> Turn the crop so the hand points up</label> <button id="rs">Google's values</button></div>
+    <div class="row3"><div><div class="lbl">Camera picture</div><div id="c1"></div></div>
+      <div><div class="lbl">Detector input (192)</div><div id="c2"></div></div>
+      <div><div class="lbl">Landmark input (224)</div><div id="c3"></div></div></div>
+    <p class="note" id="cmsg"></p></div>`;
+  const [, a] = canvas($("c1"), W, H), [, b] = canvas($("c2"), 96, 96), [, c] = canvas($("c3"), 112, 112);
+  let fit = "box";
+  function scene(x) {   // the "camera picture", in its own pixels
+    x.fillStyle = "#e9e4dc"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#c9b8a3"; x.fillRect(0, 130, W, 50);                       // desk
+    x.fillStyle = "#8aa"; x.fillRect(30, 40, 60, 40); x.fillStyle = "#b77"; x.beginPath(); x.arc(270, 45, 16, 0, 7); x.fill();
+    x.save(); x.translate(hand.x, hand.y); x.rotate(hand.tilt); const w = hand.w;
+    x.fillStyle = "#c98f6c"; x.fillRect(-0.4 * w, 0.4 * w, 0.8 * w, 3 * w);    // forearm
+    x.fillStyle = "#e7b58f"; x.beginPath(); x.roundRect(-0.5 * w, -0.5 * w, w, w, 0.2 * w); x.fill();
+    [[-0.375, 0.7], [-0.125, 0.85], [0.125, 0.8], [0.375, 0.6]].forEach(([fx, l]) => { x.beginPath(); x.roundRect((fx - 0.1) * w, -0.5 * w - l * w, 0.2 * w, l * w + 0.1 * w, 0.1 * w); x.fill(); });
+    x.save(); x.translate(0.45 * w, 0.15 * w); x.rotate(-0.9); x.beginPath(); x.roundRect(-0.1 * w, -0.65 * w, 0.22 * w, 0.65 * w, 0.1 * w); x.fill(); x.restore();
+    x.restore();
+  }
+  function crop() {
+    const s = +$("cs").value * hand.w, sh = +$("sh").value * hand.w, ang = $("rt").checked ? hand.tilt : 0;
+    return { cx: hand.x + Math.sin(ang) * sh, cy: hand.y - Math.cos(ang) * sh, s, ang };   // shift along "up" of the crop
+  }
+  function draw() {
+    $("csv").textContent = (+$("cs").value).toFixed(1); $("shv").textContent = (+$("sh").value).toFixed(2);
+    const k = crop();
+    a.setTransform(devicePixelRatio || 1, 0, 0, devicePixelRatio || 1, 0, 0); scene(a);
+    a.strokeStyle = "#d93025"; a.lineWidth = 1.5; a.strokeRect(hand.x - hand.w / 2, hand.y - hand.w / 2, hand.w, hand.w);
+    a.save(); a.translate(k.cx, k.cy); a.rotate(k.ang); a.strokeStyle = "#2f7fd8"; a.lineWidth = 2; a.strokeRect(-k.s / 2, -k.s / 2, k.s, k.s);
+    a.beginPath(); a.moveTo(0, -k.s / 2); a.lineTo(-5, -k.s / 2 + 7); a.lineTo(5, -k.s / 2 + 7); a.fillStyle = "#2f7fd8"; a.fill(); a.restore();
+    const r = devicePixelRatio || 1;
+    b.setTransform(r, 0, 0, r, 0, 0); b.fillStyle = "#000"; b.fillRect(0, 0, 96, 96);
+    if (fit === "box") { b.setTransform(r * 96 / W, 0, 0, r * 96 / W, 0, r * (96 - H * 96 / W) / 2); } else { b.setTransform(r * 96 / W, 0, 0, r * 96 / H, 0, 0); }
+    scene(b);
+    c.setTransform(r, 0, 0, r, 0, 0); c.fillStyle = "#e9e4dc"; c.fillRect(0, 0, 112, 112);
+    c.translate(56, 56); c.scale(112 / k.s, 112 / k.s); c.rotate(-k.ang); c.translate(-k.cx, -k.cy); scene(c);
+    const cs = +$("cs").value, sh = +$("sh").value, msg = [];
+    msg.push(fit === "box" ? "Left square: same shrink in both directions, so the hand keeps its shape; the empty rows are black." :
+      "Squeezed: the picture is shrunk more across than down, so the hand comes out thin and tall, unlike the hands the detector learnt on.");
+    if (cs < 2) msg.push("Crop too small: fingertips fall outside, the network cannot place them.");
+    else if (cs > 3) msg.push("Crop too big: the hand gets small again and the details are lost.");
+    if (sh < 0.3) msg.push("Not pushed enough: much of the square is wrist and arm, the fingers are near the edge.");
+    if (!$("rt").checked) msg.push("Not turned: the hand arrives tilted; the network learnt on upright hands.");
+    if (cs >= 2 && cs <= 3 && sh >= 0.3 && $("rt").checked) msg.push("Right side: the hand fills the square, upright, with all five fingers: what the landmark network expects.");
+    $("cmsg").textContent = msg.join(" ");
+  }
+  el.querySelectorAll("[data-f]").forEach(btn => btn.onclick = () => { fit = btn.dataset.f; el.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("on", x === btn)); draw(); });
+  ["cs", "sh", "rt"].forEach(id => $(id).oninput = draw);
+  $("rs").onclick = () => { $("cs").value = 2.6; $("sh").value = 0.5; $("rt").checked = true; draw(); };
+  draw();
+};
+
+// --- 3. Two thresholds (hysteresis), used by the pinch and by the touch on the desk -----------------------
+function hysteresis(el, o) {
+  el.innerHTML = `<div class="demo">
+    <div class="ctl"><label>${o.label} <input id="hv" type="range" min="${o.min}" max="${o.max}" step="${o.step}" value="${o.start}"> <b id="hvv"></b></label>
+    <button id="hplay">▶ Play the example</button></div>
+    <div class="row"><div id="hpic"></div><div><div id="hstate" class="state"></div><div class="note" id="hwhy"></div></div></div>
+    <div id="hchart"></div><p class="note">${o.note}</p></div>`;
+  const [, x] = canvas($("hchart"), 420, 120);
+  let on = false, hist = [], timer = null;
+  const v2y = v => 10 + 100 * (1 - (v - o.min) / (o.max - o.min));
+  const u = o.unit ? " " + o.unit : "";
+  function update(v) {
+
+    if (!on && v <= o.enter) on = true; else if (on && v >= o.leave) on = false;
+    hist.push([v, on]); if (hist.length > 140) hist.shift();
+    $("hvv").textContent = v.toFixed(o.dec) + u;
+    $("hstate").textContent = on ? o.onName : o.offName; $("hstate").className = "state " + (on ? "yes" : "");
+    $("hwhy").textContent = v <= o.enter ? `At or below ${o.enter}${u}: ${o.onName}.` : v >= o.leave ? `At or above ${o.leave}${u}: ${o.offName}.` :
+      `Between ${o.enter} and ${o.leave}${u}: no change, it stays ${on ? o.onName : o.offName}: it keeps what it was.`;
+    $("hpic").innerHTML = o.pic(v, on);
+    const r = devicePixelRatio || 1; x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, 420, 120);
+    x.fillStyle = "#f2f2f7"; x.fillRect(0, v2y(o.leave), 420, v2y(o.enter) - v2y(o.leave));
+    x.font = "11px -apple-system, Helvetica, sans-serif"; x.fillStyle = "#6e6e73";
+    [[o.enter, "ON at or below", 12], [o.leave, "OFF at or above", -4]].forEach(([t, s, dy]) => { x.strokeStyle = "#999"; x.setLineDash([4, 3]); x.beginPath(); x.moveTo(0, v2y(t)); x.lineTo(420, v2y(t)); x.stroke(); x.fillText(`${s} ${t}${o.unit ? " " + o.unit : ""}`, 4, v2y(t) + dy); });
+    x.setLineDash([]); x.lineWidth = 2.5;
+    hist.forEach(([hv, hs], i) => { if (!i) return; x.strokeStyle = hs ? "#1a7f37" : "#2f7fd8"; x.beginPath(); x.moveTo((i - 1) * 3, v2y(hist[i - 1][0])); x.lineTo(i * 3, v2y(hv)); x.stroke(); });
+  }
+  $("hv").oninput = () => { clearInterval(timer); update(+$("hv").value); };
+  $("hplay").onclick = () => {   // glide through the example's way-points, 30 updates a second
+    clearInterval(timer); hist = []; on = false; let k = 0, v = o.script[0][0], target = 1;
+    timer = setInterval(() => {
+      const [goal] = o.script[target]; v += Math.sign(goal - v) * Math.min(Math.abs(goal - v), o.speed);
+      $("hv").value = v; update(v);
+      if (v === goal) { if (++k > 12) { k = 0; target++; } if (target >= o.script.length) clearInterval(timer); }
+    }, 33);
+  };
+  update(o.start);
+  return () => clearInterval(timer);
+}
+DEMOS.pinch = el => hysteresis(el, {
+  label: "Thumb–index gap ÷ hand size", min: 0, max: 0.7, step: 0.01, start: 0.5, dec: 2, unit: "",
+  enter: 0.25, leave: 0.32, onName: "PINCHED", offName: "open", speed: 0.01,
+  script: [[0.5], [0.27], [0.18], [0.29], [0.2], [0.5]],
+  pic: v => `<svg viewBox="0 0 160 90" width="160"><circle cx="${80 - v * 90}" cy="45" r="10" fill="#d93025"/><circle cx="${80 + v * 90}" cy="45" r="10" fill="#d93025"/>
+    <text x="80" y="84" text-anchor="middle" font-size="11" fill="#6e6e73">thumb tip · index tip</text></svg>`,
+  note: "The example closes to 0.27 (not yet a pinch), then to 0.18 (pinch), opens to 0.29 (still pinched: no flicker), and only lets go above 0.32. Thresholds from PinchTrigger.swift; the real rule adds timing checks on top (how long, how deep)."
+});
+DEMOS.touch = el => hysteresis(el, {
+  label: "Fingertip height above the desk", min: 0, max: 60, step: 1, start: 45, dec: 0, unit: "mm",
+  enter: 13, leave: 20, onName: "TOUCHING", offName: "lifted", speed: 1.2,
+  script: [[45], [16], [6], [17], [8], [45]],
+  pic: (v, on) => `<svg viewBox="0 0 160 90" width="160"><rect x="0" y="72" width="160" height="18" fill="#c9b8a3"/>
+    <rect x="70" y="-12" width="20" height="${84 - v * 0.7}" rx="10" fill="${on ? "#1a7f37" : "#e7b58f"}"/>
+    <text x="100" y="${72 - v * 0.7 - 8}" font-size="11">${v.toFixed(0)} mm</text></svg>`,
+  note: "The example comes down to 16 mm (still lifted), touches at 6, rises to 17 (still touching: the tremble of a resting finger does not end a drag) and lets go only above 20. Starting values from SurfaceHub.swift and Contact.swift (rest 7 mm, +6 to touch, +13 to lift); on the real desk a touch read 4–8 mm, a lifted finger 40–70 mm (S-2)."
+});
+
+// --- 4. The pointer filter: raw vs One Euro vs Kalman with look-ahead -------------------------------------
+// An illustration with made-up noise and delay, built like the real filters but not their tuning.
+DEMOS.filter = el => {
+  el.innerHTML = `<div class="demo">
+    <div class="ctl"><label>Tremble <input id="fn" type="range" min="0" max="8" step="0.5" value="3"></label>
+    <label>Delay <input id="fd" type="range" min="0" max="100" step="10" value="50"> <b id="fdv"></b></label>
+    <label><input id="fm" type="checkbox"> Follow my mouse</label></div>
+    <div id="fc"></div>
+    <div class="ctl legend"><span style="color:#1d1d1f">● the real hand</span><span style="color:#999">● raw points</span>
+    <span style="color:#d93025">● One Euro</span><span style="color:#1a7f37">● Kalman + look-ahead</span></div>
+    <div class="note" id="ferr"></div>
+    <p class="note">Illustration: invented tremble and delay, filters built the way the app's are but not its tuning. The raw points
+    arrive late (the delay) and shaky (the tremble). One Euro smooths, so it trails further behind. The Kalman filter also
+    estimates speed, so it can put the pointer where the hand is <i>now</i>; it overshoots a little when the hand turns.</p></div>`;
+  const W = 420, H = 230, [cv, x] = canvas($("fc"), W, H);
+  function KF(q, r) { let p = null, v = 0, P = [[1e4, 0], [0, 1e4]];
+    return { step(z, dt) { if (p === null) { p = z; return; }
+      p += v * dt; const a = P[0][0] + dt * (P[1][0] + P[0][1]) + dt * dt * P[1][1], b = P[0][1] + dt * P[1][1], c = P[1][0] + dt * P[1][1], d = P[1][1];
+      P = [[a + q * dt ** 4 / 4, b + q * dt ** 3 / 2], [c + q * dt ** 3 / 2, d + q * dt * dt]];
+      const S = P[0][0] + r, k0 = P[0][0] / S, k1 = P[1][0] / S, y = z - p; p += k0 * y; v += k1 * y;
+      P = [[(1 - k0) * P[0][0], (1 - k0) * P[0][1]], [P[1][0] - k1 * P[0][0], P[1][1] - k1 * P[0][1]]]; },
+      ahead: s => p + v * s }; }
+  function OE() { let p = null, dx = 0; const al = (c, dt) => 1 / (1 + 1 / (2 * Math.PI * c * dt));
+    return { step(z, dt) { if (p === null) { p = z; return p; } dx += al(1, dt) * ((z - p) / dt - dx); p += al(1 + 0.02 * Math.abs(dx), dt) * (z - p); return p; } }; }
+  const g = () => Math.sqrt(-2 * Math.log(Math.random() || 1e-9)) * Math.cos(2 * Math.PI * Math.random());
+  let mouse = null, past = [], trail = [], kx, ky, ox, oy, err = [0, 0, 0], n = 0, raf, t0 = performance.now(), last = t0;
+  const reset = () => { kx = KF(1e5, 9); ky = KF(1e5, 9); ox = OE(); oy = OE(); err = [0, 0, 0]; n = 0; trail = []; };
+  reset();
+  cv.onmousemove = e => { const r = cv.getBoundingClientRect(); mouse = [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  ["fn", "fd", "fm"].forEach(id => $(id).oninput = reset);
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
+    const truth = $("fm").checked && mouse ? mouse : [W / 2 + 160 * Math.sin(0.9 * t) * Math.cos(0.3 * t), H / 2 + 80 * Math.sin(1.3 * t)];
+    past.push([now, truth]); const delay = +$("fd").value; $("fdv").textContent = delay + " ms";
+    while (past.length > 2 && past[1][0] <= now - delay) past.shift();
+    const late = past[0][1], s = +$("fn").value, raw = [late[0] + s * g(), late[1] + s * g()];
+    kx.step(raw[0], dt); ky.step(raw[1], dt);
+    const kal = [kx.ahead(delay / 1000), ky.ahead(delay / 1000)], one = [ox.step(raw[0], dt), oy.step(raw[1], dt)];
+    trail.push([truth, raw, one, kal]); if (trail.length > 90) trail.shift();
+    [raw, one, kal].forEach((p, i) => err[i] += Math.hypot(p[0] - truth[0], p[1] - truth[1])); n++;
+    const r = devicePixelRatio || 1; x.setTransform(r, 0, 0, r, 0, 0); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+    ["#1d1d1f", "#bbb", "#d93025", "#1a7f37"].forEach((col, i) => { x.strokeStyle = col; x.lineWidth = i === 1 ? 1 : 2; x.beginPath(); trail.forEach((tr, j) => j ? x.lineTo(...tr[i]) : x.moveTo(...tr[i])); x.stroke();
+      const p = trail[trail.length - 1][i]; x.fillStyle = col; x.beginPath(); x.arc(p[0], p[1], i ? 5 : 7, 0, 7); x.fill(); });
+    if (n % 15 === 0) $("ferr").textContent = `Average distance from the real hand (this illustration): raw ${(err[0] / n).toFixed(1)} px · One Euro ${(err[1] / n).toFixed(1)} px · Kalman + look-ahead ${(err[2] / n).toFixed(1)} px`;
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  return () => cancelAnimationFrame(raf);
+};
+
+
+// --- The 21 points: the order of Landmark in HandInteraction.swift: 0 wrist, then 4 per finger from base to tip --------
+DEMOS.hand = el => {
+  const P = [[110,185],[70,150],[52,118],[40,92],[30,70],[88,110],[86,78],[85,55],[84,34],[110,105],[112,70],[113,45],[114,22],[132,110],[138,80],[141,58],[143,40],[152,122],[162,100],[169,84],[175,68]];
+  const fingers = ["thumb", "index", "middle", "ring", "little"], parts = [["base", "knuckle", "middle joint", "tip"], ["knuckle", "middle joint", "end joint", "tip"]];
+  const name = i => i === 0 ? "wrist" : `${fingers[(i - 1) >> 2]} ${(i <= 4 ? parts[0] : parts[1])[(i - 1) % 4]}`;
+  const palm = [0, 5, 9, 13, 17], pinch = [4, 8];
+  const c = palm.reduce((a, i) => [a[0] + P[i][0] / 5, a[1] + P[i][1] / 5], [0, 0]);
+  const bones = [[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20],[5,9,13,17]];
+  el.innerHTML = `<svg viewBox="0 0 380 200" font-size="11">
+    <g stroke="#b9b9c0" stroke-width="3" fill="none">${bones.map(b => `<path d="M${b.map(i => P[i].join(" ")).join(" L")}"/>`).join("")}</g>
+    <path d="M${c[0] - 7} ${c[1]} h14 M${c[0]} ${c[1] - 7} v14" stroke="#2f7fd8" stroke-width="2.5"/>
+    ${P.map(([x, y], i) => `<circle class="lm" data-i="${i}" cx="${x}" cy="${y}" r="${pinch.includes(i) ? 7 : 5.5}" fill="${pinch.includes(i) ? "#d93025" : palm.includes(i) ? "#2f7fd8" : "#1d1d1f"}" style="cursor:pointer"/>`).join("")}
+    <text x="200" y="30" font-weight="700" id="hn">Point —</text><text x="200" y="48" fill="#6e6e73" id="hu"> </text>
+    <text x="200" y="110" fill="#2f7fd8">+ palm centre = average of</text><text x="200" y="124" fill="#2f7fd8">the 5 blue points → pointer</text>
+    <text x="200" y="150" fill="#d93025">red: 4 and 8 → pinch gap</text>
+    <text x="200" y="176" fill="#6e6e73">each point: x, y and a rough</text><text x="200" y="190" fill="#6e6e73">depth (z)</text></svg>`;
+  const show = i => { $("hn").textContent = `Point ${i}: ${name(i)}`;
+    $("hu").textContent = pinch.includes(i) ? "used for the pinch" : palm.includes(i) ? "used for the palm centre (pointer)" : "drawn, not used for a gesture";
+    el.querySelectorAll(".lm").forEach(e => e.setAttribute("stroke", +e.dataset.i === i ? "#ffb000" : "none")); el.querySelectorAll(".lm").forEach(e => e.setAttribute("stroke-width", 3)); };
+  el.querySelectorAll(".lm").forEach(e => e.onmouseenter = e.onclick = () => show(+e.dataset.i));
+  show(8);
+};
+
+// --- The camera as an assembly line: a picture every 4.2 ms, each 8.6 ms in the camera ---------------------
+DEMOS.line = el => {
+  const T = 42, W = 420, X = t => 40 + (t / T) * (W - 50), every = 1000 / 240, cam = 8.6, ours = 3.7, net = 4.3;   // ms; L-1 medians
+  const rows = Array.from({ length: 8 }, (_, k) => k * every - 6);
+  el.innerHTML = `<div class="demo"><svg viewBox="0 0 ${W} 210" font-size="10" id="lsvg">
+    ${rows.map((s, k) => { const y = 10 + k * 20; const seg = (a, b, f) => { const x0 = X(Math.max(0, a)), x1 = X(Math.min(T, b)); return x1 > x0 ? `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="14" fill="${f}"/>` : ""; };
+      return `<text x="2" y="${y + 11}" fill="#6e6e73">pic ${k + 1}</text>` + seg(s, s + cam, "#7c8db5") + seg(s + cam, s + cam + ours, "#2f7fd8") + seg(s + cam + ours, s + cam + ours + net, "#b8d4f0"); }).join("")}
+    ${[0, 10, 20, 30, 40].map(t => `<text x="${X(t)}" y="178" text-anchor="middle" fill="#6e6e73">${t} ms</text>`).join("")}
+    <line id="lnow" x1="40" x2="40" y1="4" y2="168" stroke="#d93025" stroke-width="2"/>
+    <text x="40" y="200" id="lcount" font-size="11"> </text></svg>
+    <div class="ctl legend"><span style="color:#7c8db5">■ inside the camera 8.6 ms</span><span style="color:#2f7fd8">■ our code 3.7 ms</span><span style="color:#8bb4dd">■ Wi-Fi ≈4.3 ms</span></div>
+    <p class="note">Each row is one picture, a new one every 4.2 ms. The red line is "now", slowed down 100 times. Count the
+    dark bars it crosses: about two pictures are inside the camera at once. Delay per picture: long. Pace: one every 4.2 ms, kept.
+    Medians of the phone run ${M('L-1')}; the bars are those medians, not one recorded picture.</p></div>`;
+  let raf, t0 = performance.now();
+  function frame(now) {
+    const t = ((now - t0) / 100) % T; $("lnow").setAttribute("x1", X(t)); $("lnow").setAttribute("x2", X(t));
+    const inCam = rows.filter(s => t >= s && t < s + cam).length, inOurs = rows.filter(s => t >= s + cam && t < s + cam + ours).length;
+    $("lcount").textContent = `now ${t.toFixed(1)} ms: ${inCam} picture${inCam === 1 ? "" : "s"} inside the camera, ${inOurs} in our code`;
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  return () => cancelAnimationFrame(raf);
+};
+
+// --- What happens to one picture, depending on what the previous one found ---------------------------------
+DEMOS.flow = el => {
+  const B = { cam: [120, 8, 200, 40, "Picture in", "the newest, from the mailbox"],
+    known: [10, 72, 200, 46, "Hands in the previous picture?", "for each one:"], follow: [10, 140, 200, 46, "Crop from its 21 points", "no search needed"],
+    due: [230, 72, 200, 46, "Room for another hand?", "fewer than 2 followed"], shrink: [230, 136, 200, 40, "Whole picture → 192×192", "same shrink + black bands"],
+    det: [230, 192, 200, 40, "Palm detector", "Neural Engine"], boxcrop: [230, 248, 200, 46, "Each palm → a crop", "2.6×, turned; drop if on a known hand"],
+    lm: [60, 318, 320, 44, "Points network on every crop", "up to 2 crops in one call, Neural Engine"],
+    check: [60, 378, 320, 36, "Really a hand? (score above 0.5)", ""],
+    out: [10, 432, 200, 34, "Yes: 21 points → packet → Mac", ""], forget: [230, 432, 200, 34, "No: forget it, search again", ""] };
+  const A = [["cam", "known"], ["cam", "due"], ["known", "follow"], ["due", "shrink"], ["shrink", "det"], ["det", "boxcrop"], ["follow", "lm"], ["boxcrop", "lm"], ["lm", "check"], ["check", "out"], ["check", "forget"]];
+  const mid = (k, side) => { const [x, y, w, h] = B[k]; return side === "top" ? [x + w / 2, y] : [x + w / 2, y + h]; };
+  const S = {
+    nohand: { b: "No hand yet", on: ["cam", "due", "shrink", "det"], t: "Nothing is known, so there is nothing to cut. The detector looks at the whole picture, shrunk; it finds no palm, so no crop and no points. The next picture does the same." },
+    first: { b: "A hand appears", on: ["cam", "due", "shrink", "det", "boxcrop", "lm", "check", "out"], t: "Still nothing known, so the detector looks at the whole picture first, and this time finds a palm. Only now is there something to cut: a square around the palm, sent to the points network. The 21 points are kept for the next picture." },
+    one: { b: "Next picture, 1 hand", on: ["cam", "known", "follow", "due", "shrink", "det", "boxcrop", "lm", "check", "out"], t: "The hand is known: its crop is placed from the last picture's 21 points, without searching. There is room for a second hand, so the detector still looks at the whole picture (Google's rule, kept on the phone); its palm on the known hand is thrown away." },
+    two: { b: "Both hands followed", on: ["cam", "known", "follow", "due", "lm", "check", "out"], t: "Two hands known, two allowed: no room left, so the detector does not run at all. Both crops come from the last points and go to the points network in one call. This is the cheapest picture." },
+    lost: { b: "The hand leaves", on: ["cam", "known", "follow", "lm", "check", "forget"], bad: ["check"], t: "The crop is placed where the hand was, but the hand has gone (or moved too far in 4.2 ms). The points network says \"not a hand\" (score under 0.5): the hand is forgotten, and the next picture is back to searching." } };
+  el.innerHTML = `<div class="demo"><div class="ctl">${Object.entries(S).map(([k, v]) => `<button data-s="${k}">${v.b}</button>`).join("")}<button id="fplay">▶ Play</button></div>
+    <svg viewBox="-24 0 464 472" font-size="11" class="fl">
+    <defs><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#999"/></marker></defs>
+    ${A.map(([a, b]) => { const [x1, y1] = mid(a, "bottom"), [x2, y2] = mid(b, "top"); return `<path d="M${x1} ${y1} C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2 - 2}" stroke="#999" fill="none" marker-end="url(#af)"/>`; }).join("")}
+    <path d="M10 449 C-20 449 -20 95 8 95" stroke="#2f7fd8" stroke-dasharray="4 3" fill="none" marker-end="url(#af)"/>
+    ${Object.entries(B).map(([k, [x, y, w, h, a, b]]) => `<g class="bx" id="fb-${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/>
+      <text x="${x + w / 2}" y="${y + (b ? h / 2 - 2 : h / 2 + 4)}" text-anchor="middle" font-weight="700">${a}</text>${b ? `<text x="${x + w / 2}" y="${y + h / 2 + 13}" text-anchor="middle" fill="#6e6e73">${b}</text>` : ""}</g>`).join("")}
+    </svg><p class="note" id="ftxt"></p><p class="note">Dashed blue: the points of this picture place the crop of the next one.</p></div>`;
+  let timer = null;
+  const pick = k => { const v = S[k];
+    Object.keys(B).forEach(b => $("fb-" + b).setAttribute("class", "bx " + ((v.bad || []).includes(b) ? "bad" : v.on.includes(b) ? "on" : "off")));
+    el.querySelectorAll("[data-s]").forEach(x => x.classList.toggle("on", x.dataset.s === k)); $("ftxt").textContent = v.t; };
+  el.querySelectorAll("[data-s]").forEach(x => x.onclick = () => { clearInterval(timer); pick(x.dataset.s); });
+  $("fplay").onclick = () => { clearInterval(timer); const ks = Object.keys(S); let i = 0; pick(ks[0]); timer = setInterval(() => { if (++i >= ks.length) return clearInterval(timer); pick(ks[i]); }, 4000); };
+  pick("nohand");
+  return () => clearInterval(timer);
+};
+
+let mode = "air", step = 0;
+const $ = id => document.getElementById(id);
+
+function render() {
+  const S = STEPS[mode];
+  $("flow").innerHTML = S.map((s, i) =>
+    (i ? `<div class="arrow">→</div>` : "") +
+    `<div class="node ${i === step ? "on" : ""}" data-i="${i}"><div class="ico">${s.ico}</div><div class="nm">${s.nm}</div><div class="wh">${s.wh}</div></div>`
+  ).join("");
+  // which device does each part
+  const groups = []; S.forEach((s, i) => { const g = groups[groups.length - 1]; if (g && g.side === s.side) g.n++; else groups.push({ side: s.side, n: 1 }); });
+  $("side").innerHTML = groups.map(g => `<span style="flex:${g.n}">${g.side}</span>`).join("");
+  if (stopDemo) { stopDemo(); stopDemo = null; }
+  const s = S[step];
+  $("panel").innerHTML = `<h2>${step + 1}. ${s.ico} ${s.nm}</h2><p class="what">${s.what}</p>${s.story ? `<div class="storybox"><b>The story</b>${s.story}<div class="storyfoot">The details follow below.</div></div>` : ""}
+    <div class="cols"><div>${s.left}</div><div>${s.right}</div></div>
+    <div class="nav"><button id="prev" ${step === 0 ? "disabled" : ""}>← ${step ? S[step - 1].nm : ""}</button>
+    <button id="next" ${step === S.length - 1 ? "disabled" : ""}>${step < S.length - 1 ? S[step + 1].nm : ""} →</button></div>`;
+  document.querySelectorAll(".node").forEach(n => n.onclick = () => { step = +n.dataset.i; render(); });
+  $("prev").onclick = () => go(-1); $("next").onclick = () => go(1);
+  if (s.demo) { const stops = [].concat(s.demo).map(n => DEMOS[n]($("demo-" + n))).filter(Boolean); stopDemo = () => stops.forEach(f => f()); }
+}
+function go(d) { step = Math.max(0, Math.min(STEPS[mode].length - 1, step + d)); render(); }
+document.addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input, button")) return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
+document.querySelectorAll("#modes button").forEach(b => b.onclick = () => {
+  mode = b.dataset.m; step = 0;
+  document.querySelectorAll("#modes button").forEach(x => x.classList.toggle("on", x === b));
+  render();
+});
+// jump from one step to another tab's step by its name (used by links inside the text)
+function jump(m, nm) {
+  mode = m; step = Math.max(0, STEPS[m].findIndex(s => s.nm === nm));
+  document.querySelectorAll("#modes button").forEach(x => x.classList.toggle("on", x.dataset.m === m));
+  render(); scrollTo(0, 0); return false;
+}
+// (a link can open a tab: how-it-works.html#models, #desk)
+const want = location.hash.slice(1);
+if (STEPS[want]) { mode = want; document.querySelectorAll("#modes button").forEach(x => x.classList.toggle("on", x.dataset.m === want)); }
+$("big").innerHTML = svgBig;
+$("glossary").innerHTML = Object.entries(G).map(([k, v]) => `<p><b>${k}</b> — ${v}</p>`).join("");
+render();
+</script>
+</body>
+</html>

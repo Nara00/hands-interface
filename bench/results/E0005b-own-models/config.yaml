@@ -1,0 +1,19 @@
+# E-0005 (part c): do our own converted models, and the batched two-hand call, reproduce the baseline?
+# One variable per tracker relative to the previous one.
+run_id: E0005b-own-models
+recordings:
+  root: ../../data/public
+  include: ["finger-counting-dutch", "typing-hunt-and-peck", "knitting-closeup", "rubik-two-hands", "nigerian-sign-anthem"]
+  max_side: 1280
+modes: [every_frame]
+reference_tracker: fasthands-models
+trackers:
+  # The converted models shipped in the fasthands wheel (what E-0002 used)
+  - {name: fasthands-models, type: coreml_mp, compute_units: CPU_AND_NE, num_hands: 2}
+  # Same pipeline, our own conversion of the official .task file
+  - {name: own-models, type: coreml_mp, compute_units: CPU_AND_NE, num_hands: 2,
+     detector_path: ../../models/coreml/det_fp16_b1.mlpackage, landmark_path: ../../models/coreml/lm_fp16_b1.mlpackage}
+  # Our models, two hands in one batched landmark call
+  - {name: own-models-batch2, type: coreml_mp, compute_units: CPU_AND_NE, num_hands: 2,
+     detector_path: ../../models/coreml/det_fp16_b1.mlpackage, landmark_path: ../../models/coreml/lm_fp16_b1.mlpackage,
+     landmark_b2_path: ../../models/coreml/lm_fp16_b2.mlpackage}

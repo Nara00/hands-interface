@@ -1,0 +1,34 @@
+{
+  "tracker": {
+    "name": "mediapipe-tasks-cpu",
+    "family": "mediapipe-hand-landmarker-full",
+    "runtime": "mediapipe-tasks-1.3.0",
+    "compute": "CPU",
+    "precision": "fp16-weights/fp32-compute",
+    "provides": [
+      "z_rel",
+      "world",
+      "handedness"
+    ],
+    "max_hands": 2,
+    "license": "Apache-2.0",
+    "models": {
+      "task": "hand_landmarker.task"
+    },
+    "notes": ""
+  },
+  "recording": "selftest",
+  "mode": "every_frame",
+  "frame_w": 1920,
+  "frame_h": 1080,
+  "fps": 239.8848418881555,
+  "n_source_frames": 6703,
+  "extra": {
+    "timestamps_synthetic": false,
+    "max_side": null,
+    "start": 0,
+    "stop": null,
+    "last_arrival_s": 0.0,
+    "arrival_source": "recorded timestamps"
+  }
+}

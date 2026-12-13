@@ -1,0 +1,1954 @@
+{
+ "take": "demo3d-a",
+ "stream": "track-swift-ane.acrec",
+ "scoring": {
+  "rule": "a pinch belongs to the segment in which it starts, from the start of the spoken prompt",
+  "version": 4,
+  "asked_per_expected_count": {
+   "pinch_slow": 1,
+   "pinch_fast": 1,
+   "pinch_drag": 1,
+   "two_pinch": 2,
+   "pinch_curled": 1,
+   "pinch_hold_still": 1,
+   "pinch_drag_slow": 1,
+   "release_small": 1,
+   "fist_open_pinch": 1,
+   "flip_pinch": 1,
+   "pinch_lift": 1,
+   "throw_forward": 1,
+   "throw_left": 1,
+   "throw_right": 1,
+   "throw_up": 1,
+   "throw_down": 1,
+   "throw_back": 1
+  },
+  "script_sha256": "0d010d5d0a2da0300014caac19511ce45642cb1ea63cd3d73ba554ecffce2b16",
+  "annotations_sha256": "2e64a2adb5ef07d7179f61ad56b6e4a9b67543564439e34ad6089958933adbf6"
+ },
+ "provenance": {
+  "commit": "d7f72df7abf7e0804b622fc0fa850b8c7e6407f3",
+  "uncommitted_changes": true,
+  "uncommitted_changes_in_engine_or_scorer": false,
+  "stream_sha256": "117f9ce7d9b1f3b571a53678d060427cce0fc48c61d48bf607f4d812339adffb",
+  "acrec_stats_sha256": "fb504f8f51e2c318a6332d46731ed723cc67c6c685c5ec116c5ec3ea5361d12e",
+  "acrec_stats_args": [],
+  "written_utc": "2026-12-08T18:52:32Z"
+ },
+ "config": {
+  "arm": 0.5,
+  "cancel_index": 1.149999976158142,
+  "cancel_window_s": 0.15,
+  "deep": 0.20000000298023224,
+  "duplicate_radius": 0.5,
+  "dwell_s": 0.02,
+  "enter": 0.25,
+  "fist_index": 1.2999999523162842,
+  "gate": true,
+  "gate_clear": 0.3799999952316284,
+  "gate_jump": 25,
+  "gate_merged": 0.30000001192092896,
+  "gate_timeout_s": 1,
+  "hold_s": 0.02,
+  "in_view": true,
+  "index_curl": 1.0800000429153442,
+  "leave": 0.3199999928474426,
+  "max_blind_s": 0.3,
+  "max_missed_s": 0.1,
+  "max_size_rate": 3,
+  "ownership_margin": 0.2,
+  "refractory_s": 0.1,
+  "rule": "v2",
+  "stopped_penalty": 0.5,
+  "thumb_still": 0.25,
+  "tilt_free_size": false
+ },
+ "segments": [
+  {
+   "segment": "hover_still",
+   "pinches": 0,
+   "asked": 0,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 0.0,
+   "per_identity": {},
+   "between_cues": null,
+   "ended": {},
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "pinch_hold_still",
+   "pinches": 2,
+   "asked": 1,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 20.8,
+   "per_identity": {
+    "0": 2
+   },
+   "between_cues": 1,
+   "ended": {
+    "opened": 2
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 1117.2,
+   "longest_ms": 8971.0
+  },
+  {
+   "segment": "pinch_drag_slow",
+   "pinches": 1,
+   "asked": 1,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 20.8,
+   "per_identity": {
+    "0": 1
+   },
+   "between_cues": 1,
+   "ended": {
+    "opened": 1
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 12777.0,
+   "longest_ms": 12777.0
+  },
+  {
+   "segment": "release_small",
+   "pinches": 6,
+   "asked": 6,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 20.8,
+   "per_identity": {
+    "0": 6
+   },
+   "between_cues": 6,
+   "ended": {
+    "opened": 6
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 195.9,
+   "longest_ms": 258.5
+  },
+  {
+   "segment": "fist_hold",
+   "pinches": 0,
+   "asked": 0,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 0.0,
+   "per_identity": {},
+   "between_cues": null,
+   "ended": {},
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "fist_open_pinch",
+   "pinches": 4,
+   "asked": 4,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 20.8,
+   "per_identity": {
+    "0": 4
+   },
+   "between_cues": 4,
+   "ended": {
+    "opened": 4
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 150.1,
+   "longest_ms": 337.7
+  },
+  {
+   "segment": "flip",
+   "pinches": 0,
+   "asked": 0,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 0.0,
+   "per_identity": {},
+   "between_cues": 0,
+   "ended": {},
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "flip_browse",
+   "pinches": 0,
+   "asked": 0,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 0.0,
+   "per_identity": {},
+   "between_cues": null,
+   "ended": {},
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "flip_pinch",
+   "pinches": 1,
+   "asked": 4,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 20.8,
+   "per_identity": {
+    "0": 1
+   },
+   "between_cues": 1,
+   "ended": {
+    "opened": 1
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 12.5,
+   "longest_ms": 12.5
+  },
+  {
+   "segment": "height_steps",
+   "pinches": 0,
+   "asked": 0,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 0.0,
+   "per_identity": {},
+   "between_cues": 0,
+   "ended": {},
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "reach_steps",
+   "pinches": 0,
+   "asked": 0,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 0.0,
+   "per_identity": {},
+   "between_cues": 0,
+   "ended": {},
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 0.0,
+   "longest_ms": 0.0
+  },
+  {
+   "segment": "pinch_lift",
+   "pinches": 3,
+   "asked": 3,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 20.8,
+   "per_identity": {
+    "12": 3
+   },
+   "between_cues": 3,
+   "ended": {
+    "opened": 3
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 1746.7,
+   "longest_ms": 2134.4
+  },
+  {
+   "segment": "throw_forward",
+   "pinches": 5,
+   "asked": 4,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 20.8,
+   "per_identity": {
+    "12": 5
+   },
+   "between_cues": 4,
+   "ended": {
+    "opened": 5
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 366.8,
+   "longest_ms": 975.5
+  },
+  {
+   "segment": "throw_left",
+   "pinches": 3,
+   "asked": 3,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 20.8,
+   "per_identity": {
+    "12": 3
+   },
+   "between_cues": 3,
+   "ended": {
+    "opened": 3
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 312.6,
+   "longest_ms": 421.0
+  },
+  {
+   "segment": "throw_right",
+   "pinches": 3,
+   "asked": 3,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 20.8,
+   "per_identity": {
+    "12": 3
+   },
+   "between_cues": 3,
+   "ended": {
+    "opened": 3
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 329.3,
+   "longest_ms": 562.8
+  },
+  {
+   "segment": "throw_up",
+   "pinches": 3,
+   "asked": 3,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 29.2,
+   "per_identity": {
+    "12": 3
+   },
+   "between_cues": 3,
+   "ended": {
+    "opened": 3
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 346.0,
+   "longest_ms": 412.7
+  },
+  {
+   "segment": "throw_down",
+   "pinches": 3,
+   "asked": 3,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 20.8,
+   "per_identity": {
+    "12": 3
+   },
+   "between_cues": 3,
+   "ended": {
+    "opened": 3
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 516.9,
+   "longest_ms": 642.0
+  },
+  {
+   "segment": "throw_back",
+   "pinches": 3,
+   "asked": 3,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 83.4,
+   "per_identity": {
+    "12": 1,
+    "22": 1,
+    "23": 1
+   },
+   "between_cues": 3,
+   "ended": {
+    "lost": 1,
+    "opened": 2
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 400.2,
+   "longest_ms": 546.1
+  },
+  {
+   "segment": "wrist_roll",
+   "pinches": 2,
+   "asked": 0,
+   "cancelled_as_fist": 0,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 95.9,
+   "per_identity": {
+    "23": 2
+   },
+   "between_cues": null,
+   "ended": {
+    "opened": 2
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 1354.8,
+   "longest_ms": 2705.5
+  },
+  {
+   "segment": "natural",
+   "pinches": 12,
+   "asked": null,
+   "cancelled_as_fist": 1,
+   "repinched_within_150ms": 0,
+   "release_seen_late_ms_max": 45.9,
+   "per_identity": {
+    "23": 12
+   },
+   "between_cues": null,
+   "ended": {
+    "opened": 12
+   },
+   "unknown_label": false,
+   "prompt_finished": true,
+   "shortest_ms": 116.7,
+   "longest_ms": 1471.5
+  }
+ ],
+ "engine_output": {
+  "config": {
+   "arm": 0.5,
+   "cancel_index": 1.149999976158142,
+   "cancel_window_s": 0.15,
+   "deep": 0.20000000298023224,
+   "duplicate_radius": 0.5,
+   "dwell_s": 0.02,
+   "enter": 0.25,
+   "fist_index": 1.2999999523162842,
+   "gate": true,
+   "gate_clear": 0.3799999952316284,
+   "gate_jump": 25,
+   "gate_merged": 0.30000001192092896,
+   "gate_timeout_s": 1,
+   "hold_s": 0.02,
+   "in_view": true,
+   "index_curl": 1.0800000429153442,
+   "leave": 0.3199999928474426,
+   "max_blind_s": 0.3,
+   "max_missed_s": 0.1,
+   "max_size_rate": 3,
+   "ownership_margin": 0.2,
+   "refractory_s": 0.1,
+   "rule": "v2",
+   "stopped_penalty": 0.5,
+   "thumb_still": 0.25,
+   "tilt_free_size": false
+  },
+  "cursor_path_filtered_over_raw": 0.5215820149352391,
+  "identities": [
+   {
+    "frames": 41067,
+    "handedness_turns": 1,
+    "id": 0,
+    "right_fraction": 0.9976623566367157,
+    "t0": 3.3933087090000003,
+    "t1": 174.82145100000002
+   },
+   {
+    "frames": 5,
+    "handedness_turns": 0,
+    "id": 1,
+    "right_fraction": 1,
+    "t0": 38.568586084,
+    "t1": 38.585260584000004
+   },
+   {
+    "frames": 1,
+    "handedness_turns": 0,
+    "id": 2,
+    "right_fraction": 0,
+    "t0": 113.05851566700001,
+    "t1": 113.05851566700001
+   },
+   {
+    "frames": 3,
+    "handedness_turns": 0,
+    "id": 3,
+    "right_fraction": 0,
+    "t0": 115.701449667,
+    "t1": 115.709787
+   },
+   {
+    "frames": 3,
+    "handedness_turns": 0,
+    "id": 4,
+    "right_fraction": 0,
+    "t0": 118.431925542,
+    "t1": 118.444431542
+   },
+   {
+    "frames": 3,
+    "handedness_turns": 0,
+    "id": 5,
+    "right_fraction": 0,
+    "t0": 119.561634084,
+    "t1": 119.56997150000001
+   },
+   {
+    "frames": 2,
+    "handedness_turns": 0,
+    "id": 6,
+    "right_fraction": 1,
+    "t0": 120.95813720900001,
+    "t1": 120.96230591700001
+   },
+   {
+    "frames": 3,
+    "handedness_turns": 0,
+    "id": 7,
+    "right_fraction": 0,
+    "t0": 123.47184370900001,
+    "t1": 123.484349792
+   },
+   {
+    "frames": 451,
+    "handedness_turns": 1,
+    "id": 8,
+    "right_fraction": 0.9977827050997783,
+    "t0": 175.12576337500002,
+    "t1": 177.005830959
+   },
+   {
+    "frames": 7,
+    "handedness_turns": 2,
+    "id": 9,
+    "right_fraction": 0.14285714285714285,
+    "t0": 177.160071584,
+    "t1": 177.222601542
+   },
+   {
+    "frames": 9,
+    "handedness_turns": 0,
+    "id": 10,
+    "right_fraction": 0,
+    "t0": 177.33515554200002,
+    "t1": 177.389348084
+   },
+   {
+    "frames": 2978,
+    "handedness_turns": 1,
+    "id": 11,
+    "right_fraction": 0.9916051040967092,
+    "t0": 177.49356475000002,
+    "t1": 190.02039775
+   },
+   {
+    "frames": 30122,
+    "handedness_turns": 0,
+    "id": 12,
+    "right_fraction": 1,
+    "t0": 190.27051737500003,
+    "t1": 315.97227704200003
+   },
+   {
+    "frames": 1,
+    "handedness_turns": 0,
+    "id": 13,
+    "right_fraction": 1,
+    "t0": 236.113307834,
+    "t1": 236.113307834
+   },
+   {
+    "frames": 4,
+    "handedness_turns": 0,
+    "id": 14,
+    "right_fraction": 0,
+    "t0": 237.188822667,
+    "t1": 237.24301537500003
+   },
+   {
+    "frames": 1,
+    "handedness_turns": 0,
+    "id": 15,
+    "right_fraction": 0,
+    "t0": 237.59735166700003,
+    "t1": 237.59735166700003
+   },
+   {
+    "frames": 2,
+    "handedness_turns": 0,
+    "id": 16,
+    "right_fraction": 1,
+    "t0": 237.75576079200002,
+    "t1": 237.759929459
+   },
+   {
+    "frames": 29,
+    "handedness_turns": 2,
+    "id": 17,
+    "right_fraction": 0.034482758620689655,
+    "t0": 239.756719,
+    "t1": 240.08604325000002
+   },
+   {
+    "frames": 25,
+    "handedness_turns": 0,
+    "id": 18,
+    "right_fraction": 1,
+    "t0": 240.50707825,
+    "t1": 240.66131875000002
+   },
+   {
+    "frames": 22,
+    "handedness_turns": 0,
+    "id": 19,
+    "right_fraction": 0,
+    "t0": 240.92394458400003,
+    "t1": 241.15738966700002
+   },
+   {
+    "frames": 3,
+    "handedness_turns": 0,
+    "id": 20,
+    "right_fraction": 0,
+    "t0": 283.727745459,
+    "t1": 283.73608275000004
+   },
+   {
+    "frames": 5,
+    "handedness_turns": 1,
+    "id": 21,
+    "right_fraction": 0.2,
+    "t0": 284.26133350000003,
+    "t1": 284.311357417
+   },
+   {
+    "frames": 428,
+    "handedness_turns": 0,
+    "id": 22,
+    "right_fraction": 1,
+    "t0": 316.18487820900003,
+    "t1": 317.969060709
+   },
+   {
+    "frames": 9390,
+    "handedness_turns": 3,
+    "id": 23,
+    "right_fraction": 0.9995740149094782,
+    "t0": 318.31922741700004,
+    "t1": 357.637965209
+   },
+   {
+    "frames": 7,
+    "handedness_turns": 0,
+    "id": 24,
+    "right_fraction": 0,
+    "t0": 336.14438529200004,
+    "t1": 336.198577709
+   },
+   {
+    "frames": 1,
+    "handedness_turns": 0,
+    "id": 25,
+    "right_fraction": 0,
+    "t0": 336.857224917,
+    "t1": 336.857224917
+   },
+   {
+    "frames": 1,
+    "handedness_turns": 0,
+    "id": 26,
+    "right_fraction": 1,
+    "t0": 349.46323091700003,
+    "t1": 349.46323091700003
+   },
+   {
+    "frames": 1,
+    "handedness_turns": 0,
+    "id": 27,
+    "right_fraction": 1,
+    "t0": 350.359491709,
+    "t1": 350.359491709
+   },
+   {
+    "frames": 13,
+    "handedness_turns": 1,
+    "id": 28,
+    "right_fraction": 0.6153846153846154,
+    "t0": 352.48550583400004,
+    "t1": 352.53552975
+   },
+   {
+    "frames": 23,
+    "handedness_turns": 0,
+    "id": 29,
+    "right_fraction": 1,
+    "t0": 355.76623816700004,
+    "t1": 355.857948625
+   }
+  ],
+  "packets": 85747,
+  "packets_not_accepted": 0,
+  "pinches": [
+   {
+    "committed_seen": 18.596475875,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.00043563734302310607,
+     0.0018111920615675459,
+     0.0011219698902340154
+    ],
+    "serial": 1,
+    "space_at_release_m": [
+     -0.0680775847217946,
+     0.044704753434571746,
+     0.25854227080060094
+    ],
+    "t0": 18.446403500000002,
+    "t0_seen": 18.467246917,
+    "t1": 19.563609334000002,
+    "t1_seen": 19.584452584,
+    "x0": 0.5190529923868175,
+    "x1": 0.5184012826113862,
+    "y0": 0.5096474107829818,
+    "y1": 0.5110276946818396
+   },
+   {
+    "committed_seen": 20.885078500000002,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.006350591726428797,
+     -0.007162921332619425,
+     0.0033560026759075746
+    ],
+    "serial": 2,
+    "space_at_release_m": [
+     -0.06270346096677544,
+     0.0431046673307897,
+     0.26895311062474553
+    ],
+    "t0": 20.735006375,
+    "t0_seen": 20.755849625,
+    "t1": 29.705990000000003,
+    "t1_seen": 29.726833250000002,
+    "x0": 0.525232651254564,
+    "x1": 0.5223518661201019,
+    "y0": 0.5092063559575254,
+    "y1": 0.5154876093270734
+   },
+   {
+    "committed_seen": 38.197574334,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.006715423998844263,
+     -8.832659170316206e-05,
+     -0.028546725978406084
+    ],
+    "serial": 3,
+    "space_at_release_m": [
+     0.007600198814830542,
+     0.033919158116104756,
+     0.240755285161636
+    ],
+    "t0": 38.047502084,
+    "t0_seen": 38.055839500000005,
+    "t1": 50.824477334,
+    "t1_seen": 50.845320709000006,
+    "x0": 0.5288859400711596,
+    "x1": 0.6543175192591962,
+    "y0": 0.49340180742654655,
+    "y1": 0.5116179018117165
+   },
+   {
+    "committed_seen": 57.848685584,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.011394453333291654,
+     0.007705309144352618,
+     -0.0027601430605553798
+    ],
+    "serial": 4,
+    "space_at_release_m": [
+     -0.058479667007335596,
+     0.0323572670645912,
+     0.2549153139307469
+    ],
+    "t0": 57.698613417000004,
+    "t0_seen": 57.702782125000006,
+    "t1": 57.936227625,
+    "t1_seen": 57.95707083400001,
+    "x0": 0.5410946918802857,
+    "x1": 0.5329321994301731,
+    "y0": 0.45853464756944234,
+    "y1": 0.4747143045210922
+   },
+   {
+    "committed_seen": 58.96171995900001,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.006356738592932586,
+     0.004525105673121672,
+     0.0741360898149863
+    ],
+    "serial": 5,
+    "space_at_release_m": [
+     -0.05821415205409953,
+     0.031969984462196864,
+     0.25929611849957934
+    ],
+    "t0": 58.811647917,
+    "t0_seen": 58.81998525,
+    "t1": 59.02425,
+    "t1_seen": 59.045093334,
+    "x0": 0.5264040678461214,
+    "x1": 0.5240227236496705,
+    "y0": 0.4758729080061833,
+    "y1": 0.48383894686536294
+   },
+   {
+    "committed_seen": 60.31653716700001,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.006415170728604171,
+     0.0036442173163533133,
+     0.04173538423788681
+    ],
+    "serial": 6,
+    "space_at_release_m": [
+     -0.05904868007863602,
+     0.03252519300309074,
+     0.26348105354494705
+    ],
+    "t0": 60.166465209,
+    "t0_seen": 60.178971250000004,
+    "t1": 60.391573209,
+    "t1_seen": 60.412416625000006,
+    "x0": 0.5240872447865558,
+    "x1": 0.5239311375959551,
+    "y0": 0.4837331829347396,
+    "y1": 0.4838707620556542
+   },
+   {
+    "committed_seen": 61.500439500000006,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.00926588761956094,
+     0.004108002519313854,
+     -0.007639109695051827
+    ],
+    "serial": 7,
+    "space_at_release_m": [
+     -0.058512327689208964,
+     0.03278570285066436,
+     0.26169304529752724
+    ],
+    "t0": 61.350367334000005,
+    "t0_seen": 61.358704584,
+    "t1": 61.546294792000005,
+    "t1_seen": 61.56713820900001,
+    "x0": 0.5244496920872099,
+    "x1": 0.5249653631959509,
+    "y0": 0.48360739825692406,
+    "y1": 0.4844510063209626
+   },
+   {
+    "committed_seen": 62.592630709000005,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.011068431616842744,
+     -0.0025924662150213344,
+     0.015742133964852897
+    ],
+    "serial": 8,
+    "space_at_release_m": [
+     -0.05625990768918306,
+     0.03476904892803866,
+     0.2615933114170963
+    ],
+    "t0": 62.442558500000004,
+    "t0_seen": 62.446727167000006,
+    "t1": 62.701015959,
+    "t1_seen": 62.721859334,
+    "x0": 0.5258255226848482,
+    "x1": 0.5274074108000634,
+    "y0": 0.4861224432400102,
+    "y1": 0.48974686415854674
+   },
+   {
+    "committed_seen": 64.060001834,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.006463286253375006,
+     -0.01077752076166636,
+     -0.011009070021693249
+    ],
+    "serial": 9,
+    "space_at_release_m": [
+     -0.05649582385017082,
+     0.03534086050821051,
+     0.26417961302839155
+    ],
+    "t0": 63.909929834,
+    "t0_seen": 63.91826712500001,
+    "t1": 64.122532,
+    "t1_seen": 64.143375209,
+    "x0": 0.527719676625104,
+    "x1": 0.5280192963450184,
+    "y0": 0.4890068783738269,
+    "y1": 0.4882742475288418
+   },
+   {
+    "committed_seen": 90.59774025,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.026841345886010753,
+     0.012167232413276325,
+     -0.01496065553148326
+    ],
+    "serial": 10,
+    "space_at_release_m": [
+     -0.017544662563227856,
+     -0.008273413143611425,
+     0.2633151812465411
+    ],
+    "t0": 90.447668125,
+    "t0_seen": 90.451836834,
+    "t1": 90.78533025,
+    "t1_seen": 90.806173584,
+    "x0": 0.6096650832019018,
+    "x1": 0.6083104745501718,
+    "y0": 0.3802948204153519,
+    "y1": 0.40930452304521114
+   },
+   {
+    "committed_seen": 93.58667375,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.0016178741189690957,
+     -0.001968522394602387,
+     0.04692363386764607
+    ],
+    "serial": 11,
+    "space_at_release_m": [
+     -0.0115784702968255,
+     0.006065294080680168,
+     0.26423355881226945
+    ],
+    "t0": 93.436601834,
+    "t0_seen": 93.444939167,
+    "t1": 93.67421575,
+    "t1_seen": 93.69505916700001,
+    "x0": 0.6228922198869239,
+    "x1": 0.6177588898614564,
+    "y0": 0.4281330358929282,
+    "y1": 0.43816394834453143
+   },
+   {
+    "committed_seen": 96.29213850000001,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.001446468288173267,
+     -0.00035974841528044026,
+     0.06445525533047516
+    ],
+    "serial": 12,
+    "space_at_release_m": [
+     -0.011091497355115087,
+     0.005095816803649504,
+     0.2575488920417714
+    ],
+    "t0": 96.14206654200001,
+    "t0_seen": 96.146235167,
+    "t1": 96.329656584,
+    "t1_seen": 96.35049991700001,
+    "x0": 0.6235349181942976,
+    "x1": 0.6168493726074294,
+    "y0": 0.42722876891632305,
+    "y1": 0.4493637016863172
+   },
+   {
+    "committed_seen": 98.9475795,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.003907503107098462,
+     0.011369685078750108,
+     0.04669289515707284
+    ],
+    "serial": 13,
+    "space_at_release_m": [
+     -0.01206317705998129,
+     0.017341233467625325,
+     0.24777114773222506
+    ],
+    "t0": 98.797507334,
+    "t0_seen": 98.810013334,
+    "t1": 98.9475795,
+    "t1_seen": 98.96842266700001,
+    "x0": 0.6171401115059045,
+    "x1": 0.612627913920165,
+    "y0": 0.45260112927933344,
+    "y1": 0.4560971229985042
+   },
+   {
+    "committed_seen": 149.80529816700002,
+    "id": 0,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.02506684508424012,
+     -0.009147992751959672,
+     -0.002418282173337595
+    ],
+    "serial": 14,
+    "space_at_release_m": [
+     0.04618512987429571,
+     0.035427371310983266,
+     0.22092316150380603
+    ],
+    "t0": 149.77194875,
+    "t0_seen": 149.77611741700002,
+    "t1": 149.78445479200002,
+    "t1_seen": 149.80529816700002,
+    "x0": 0.5162272690569358,
+    "x1": 0.5694271651508014,
+    "y0": 0.39726913171212774,
+    "y1": 0.43254567359006857
+   },
+   {
+    "committed_seen": 210.021644917,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.0035316719001337927,
+     0.004298193528764432,
+     0.026447536307645715
+    ],
+    "serial": 15,
+    "space_at_release_m": [
+     -0.0027958302488233304,
+     0.045432522724558354,
+     0.24042250691850023
+    ],
+    "t0": 209.871572917,
+    "t0_seen": 209.879910292,
+    "t1": 211.61824262500002,
+    "t1_seen": 211.639085959,
+    "x0": 0.6095751009161595,
+    "x1": 0.6137442868105005,
+    "y0": 0.4553792797625832,
+    "y1": 0.4911492797516934
+   },
+   {
+    "committed_seen": 212.847998084,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.0056974256393474325,
+     -0.003595119064304377,
+     -0.006697837991500692
+    ],
+    "serial": 16,
+    "space_at_release_m": [
+     -0.016238675903613296,
+     0.04019066360604901,
+     0.2559477892513317
+    ],
+    "t0": 212.69792633400002,
+    "t0_seen": 212.702094917,
+    "t1": 214.644691875,
+    "t1_seen": 214.665535167,
+    "x0": 0.5769635101999616,
+    "x1": 0.5828871117717795,
+    "y0": 0.4655566691773182,
+    "y1": 0.4529151766582982
+   },
+   {
+    "committed_seen": 215.628496417,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.023610271090740348,
+     -0.01658030767378744,
+     0.02721747597861368
+    ],
+    "serial": 17,
+    "space_at_release_m": [
+     -0.01584555899955927,
+     0.049106596164440686,
+     0.24725785309384948
+    ],
+    "t0": 215.47842454200003,
+    "t0_seen": 215.490930542,
+    "t1": 217.612780334,
+    "t1_seen": 217.633623625,
+    "x0": 0.6082414390508544,
+    "x1": 0.5883272246004836,
+    "y0": 0.4808998731738651,
+    "y1": 0.4626544054246421
+   },
+   {
+    "committed_seen": 231.35269570900002,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.01163417243846529,
+     0.0036845643952198664,
+     -0.021268463956926283
+    ],
+    "serial": 18,
+    "space_at_release_m": [
+     -0.02273266111893691,
+     0.07809049362500788,
+     0.24381219246442556
+    ],
+    "t0": 231.20262395900002,
+    "t0_seen": 231.223467292,
+    "t1": 232.17809091700002,
+    "t1_seen": 232.19893429200002,
+    "x0": 0.5929511441584815,
+    "x1": 0.5748772185530252,
+    "y0": 0.5470973422757244,
+    "y1": 0.537741062171309
+   },
+   {
+    "committed_seen": 232.83257112500002,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.15430193012269092,
+     -0.7488056277743824,
+     0.6864324947541526
+    ],
+    "serial": 19,
+    "space_at_release_m": [
+     0.005529905513074637,
+     -0.049150882300989955,
+     0.32068674946589265
+    ],
+    "t0": 232.68249937500002,
+    "t0_seen": 232.699173875,
+    "t1": 233.29529270900002,
+    "t1_seen": 233.31613587500001,
+    "x0": 0.5630849002558942,
+    "x1": 0.5860243682131315,
+    "y0": 0.6103868198286628,
+    "y1": 0.24227149569350873
+   },
+   {
+    "committed_seen": 234.37080737500003,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.07958633539292646,
+     -0.5715871863994987,
+     0.422379900552421
+    ],
+    "serial": 20,
+    "space_at_release_m": [
+     -0.007261287549486593,
+     -0.00407861394032153,
+     0.2745706541277304
+    ],
+    "t0": 234.22073550000002,
+    "t0_seen": 234.24157875,
+    "t1": 234.65427637500002,
+    "t1_seen": 234.67511958400002,
+    "x0": 0.5628676844596794,
+    "x1": 0.5799015871514294,
+    "y0": 0.7239643327493347,
+    "y1": 0.29824150180880804
+   },
+   {
+    "committed_seen": 236.071621292,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.07411519286414324,
+     -0.6326200148315417,
+     0.5900245041291285
+    ],
+    "serial": 21,
+    "space_at_release_m": [
+     -0.016188793486863168,
+     -0.020939888073247773,
+     0.2956821097232813
+    ],
+    "t0": 235.921549375,
+    "t0_seen": 235.925718084,
+    "t1": 236.35509029200003,
+    "t1_seen": 236.375933542,
+    "x0": 0.5567672680834377,
+    "x1": 0.5627938246864522,
+    "y0": 0.7293668400578401,
+    "y1": 0.26489052014369335
+   },
+   {
+    "committed_seen": 237.714074167,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.04603483896607686,
+     -0.7423500787976139,
+     0.33596052616570776
+    ],
+    "serial": 22,
+    "space_at_release_m": [
+     -0.026019750305101303,
+     -0.0159932450501841,
+     0.26130397286570733
+    ],
+    "t0": 237.56400229200003,
+    "t0_seen": 237.56817104200002,
+    "t1": 237.93084462500002,
+    "t1_seen": 237.95168795900003,
+    "x0": 0.5326121428801492,
+    "x1": 0.5383332641672242,
+    "y0": 0.8148652318628008,
+    "y1": 0.2443436350469745
+   },
+   {
+    "committed_seen": 252.079287292,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.572196623941063,
+     -0.05727698591235884,
+     0.05650526705728592
+    ],
+    "serial": 23,
+    "space_at_release_m": [
+     0.05212673209800156,
+     0.0439668256393173,
+     0.23590335206622093
+    ],
+    "t0": 251.92921533400002,
+    "t0_seen": 251.937552667,
+    "t1": 252.32523829200002,
+    "t1_seen": 252.34608158400002,
+    "x0": 0.5324483263211512,
+    "x1": 0.7222949748877263,
+    "y0": 0.48862497994814097,
+    "y1": 0.4778281969206176
+   },
+   {
+    "committed_seen": 253.44660816700002,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.5130285956386954,
+     -0.019408864286792983,
+     0.14102587384136836
+    ],
+    "serial": 24,
+    "space_at_release_m": [
+     0.05322798078133612,
+     0.054734847936690686,
+     0.2426622940606767
+    ],
+    "t0": 253.29653641700003,
+    "t0_seen": 253.30904241700003,
+    "t1": 253.717571292,
+    "t1_seen": 253.7384145,
+    "x0": 0.5182740334606853,
+    "x1": 0.7342146937257007,
+    "y0": 0.5335351310835493,
+    "y1": 0.5304279637868723
+   },
+   {
+    "committed_seen": 254.913977125,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.49053365576690605,
+     -0.04898928498694703,
+     0.1945954047272393
+    ],
+    "serial": 25,
+    "space_at_release_m": [
+     0.02607373174395863,
+     0.06736038820823231,
+     0.23553314647782753
+    ],
+    "t0": 254.76390541700002,
+    "t0_seen": 254.768074,
+    "t1": 255.076554917,
+    "t1_seen": 255.097398292,
+    "x0": 0.5041961238189391,
+    "x1": 0.680399172798283,
+    "y0": 0.5985430183103181,
+    "y1": 0.5473100915966465
+   },
+   {
+    "committed_seen": 268.141136042,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -1.002931274725787,
+     0.16866052003622534,
+     0.18980972325330042
+    ],
+    "serial": 26,
+    "space_at_release_m": [
+     -0.18487568354415695,
+     0.07367284060028258,
+     0.283106961503169
+    ],
+    "t0": 267.99106445900003,
+    "t0_seen": 268.00773908400004,
+    "t1": 268.553833209,
+    "t1_seen": 268.574676459,
+    "x0": 0.6004794778970154,
+    "x1": 0.2721086306654365,
+    "y0": 0.5312636793766096,
+    "y1": 0.4713843056557921
+   },
+   {
+    "committed_seen": 269.59182887500003,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.790732399402631,
+     0.0037362415522213784,
+     -0.22643192428635459
+    ],
+    "serial": 27,
+    "space_at_release_m": [
+     -0.12004006844392404,
+     0.06080897888892602,
+     0.23415026764010496
+    ],
+    "t0": 269.44175725,
+    "t0_seen": 269.450094625,
+    "t1": 269.77108116700003,
+    "t1_seen": 269.79192445900003,
+    "x0": 0.648373235089217,
+    "x1": 0.30678913768337956,
+    "y0": 0.5289921391951593,
+    "y1": 0.4942213918887262
+   },
+   {
+    "committed_seen": 270.829920167,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.8964394019394027,
+     0.044649644617032094,
+     -0.12372176974749052
+    ],
+    "serial": 28,
+    "space_at_release_m": [
+     -0.12029114229819501,
+     0.05713830853309897,
+     0.23959219131864207
+    ],
+    "t0": 270.679848584,
+    "t0_seen": 270.69235458400004,
+    "t1": 271.063365084,
+    "t1_seen": 271.084208417,
+    "x0": 0.675265204424876,
+    "x1": 0.308036883571327,
+    "y0": 0.5297057106418999,
+    "y1": 0.4954103291599943
+   },
+   {
+    "committed_seen": 283.790275375,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.09823174167357372,
+     0.10664223872142183,
+     1.3379005916549405
+    ],
+    "serial": 29,
+    "space_at_release_m": [
+     -0.048574173492108,
+     0.07195308048956676,
+     0.42804450784076703
+    ],
+    "t0": 283.64020375,
+    "t0_seen": 283.652709667,
+    "t1": 284.05290075,
+    "t1_seen": 284.08208137500003,
+    "x0": 0.5727133944716966,
+    "x1": 0.5004995713753227,
+    "y0": 0.5720261187192442,
+    "y1": 0.5240496935743846
+   },
+   {
+    "committed_seen": 285.24930533400004,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.01665249836774837,
+     -0.0010725402474191694,
+     0.6747933636608227
+    ],
+    "serial": 30,
+    "space_at_release_m": [
+     -0.03497196726289392,
+     0.05845088824412576,
+     0.3236799593327972
+    ],
+    "t0": 285.099233625,
+    "t0_seen": 285.107571,
+    "t1": 285.44523200000003,
+    "t1_seen": 285.466075417,
+    "x0": 0.5746517324662882,
+    "x1": 0.5248264510038393,
+    "y0": 0.5052679223088058,
+    "y1": 0.48843479690117536
+   },
+   {
+    "committed_seen": 286.574937959,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.22909232983199726,
+     0.19902980985671773,
+     1.3547765650153594
+    ],
+    "serial": 31,
+    "space_at_release_m": [
+     -0.059284354692471654,
+     0.07498638097817817,
+     0.43293522820987335
+    ],
+    "t0": 286.42486641700003,
+    "t0_seen": 286.441540917,
+    "t1": 286.770864709,
+    "t1_seen": 286.79170804200004,
+    "x0": 0.5993853948755504,
+    "x1": 0.5087173142444716,
+    "y0": 0.5443759557164021,
+    "y1": 0.5241621681718015
+   },
+   {
+    "committed_seen": 300.318985084,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.028159558843492718,
+     0.17478100835561164,
+     -0.6341300697382792
+    ],
+    "serial": 32,
+    "space_at_release_m": [
+     -0.029321816255449582,
+     0.08534516041970201,
+     0.2159495432719702
+    ],
+    "t0": 300.168913625,
+    "t0_seen": 300.17308225,
+    "t1": 300.68582658400004,
+    "t1_seen": 300.706669834,
+    "x0": 0.5469338243912749,
+    "x1": 0.6039433254860112,
+    "y0": 0.4412258212231416,
+    "y1": 0.5925217039187075
+   },
+   {
+    "committed_seen": 301.94892837500004,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.02952647970262002,
+     0.043252097098426596,
+     -0.7554839993553761
+    ],
+    "serial": 33,
+    "space_at_release_m": [
+     -0.045532717207238116,
+     0.07908109752198254,
+     0.25240894130751246
+    ],
+    "t0": 301.79885695900003,
+    "t0_seen": 301.803025584,
+    "t1": 302.34911904200004,
+    "t1_seen": 302.36996233400004,
+    "x0": 0.5475517203063676,
+    "x1": 0.554581618789797,
+    "y0": 0.4748285051647874,
+    "y1": 0.6089604667094078
+   },
+   {
+    "committed_seen": 303.945712709,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.007729782486777869,
+     0.10256092589996257,
+     -0.4340209028288949
+    ],
+    "serial": 34,
+    "space_at_release_m": [
+     -0.024521346717125157,
+     0.06832585060640217,
+     0.21805794891532293
+    ],
+    "t0": 303.79564133400004,
+    "t0_seen": 303.808147292,
+    "t1": 304.4376135,
+    "t1_seen": 304.458456709,
+    "x0": 0.5509740376050839,
+    "x1": 0.614061140450959,
+    "y0": 0.47087051506392197,
+    "y1": 0.5186133918658274
+   },
+   {
+    "cancelled": "lost",
+    "committed_seen": 315.676302709,
+    "id": 12,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.17574319731127516,
+     0.5504931247929047,
+     0.5087498647076893
+    ],
+    "serial": 35,
+    "space_at_release_m": [
+     -0.006424733497863059,
+     0.11428214017515428,
+     0.33481170375354274
+    ],
+    "t0": 315.526231209,
+    "t0_seen": 315.53456854200004,
+    "t1": 316.072324625,
+    "t1_seen": 316.072324625,
+    "x0": 0.5743937455088655,
+    "x1": 0.5666319588689857,
+    "y0": 0.4856152852442035,
+    "y1": 0.8459745061474219
+   },
+   {
+    "committed_seen": 317.66891787500003,
+    "id": 22,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.09655801617737825,
+     0.429597707674675,
+     0.09237320348887977
+    ],
+    "serial": 36,
+    "space_at_release_m": [
+     -0.023387970196995855,
+     0.09008047108324592,
+     0.32561435605279304
+    ],
+    "t0": 317.518846375,
+    "t0_seen": 317.523015042,
+    "t1": 317.91903679200004,
+    "t1_seen": 317.939880167,
+    "x0": 0.5528054008960778,
+    "x1": 0.5844780770002114,
+    "y0": 0.35030887486247986,
+    "y1": 0.7738622094479362
+   },
+   {
+    "committed_seen": 319.23216191700004,
+    "id": 23,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.10734630020602584,
+     0.6517051110341925,
+     0.521291034857645
+    ],
+    "serial": 37,
+    "space_at_release_m": [
+     0.004744731163464504,
+     0.15527541819817445,
+     0.47466964440196946
+    ],
+    "t0": 319.082090375,
+    "t0_seen": 319.102933667,
+    "t1": 319.611509125,
+    "t1_seen": 319.694882167,
+    "x0": 0.5697747483165916,
+    "x1": 0.4811229185151011,
+    "y0": 0.3533917218281447,
+    "y1": 0.7545129864460045
+   },
+   {
+    "committed_seen": 334.585309542,
+    "id": 23,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.0076108572719050865,
+     0.004691916653429287,
+     -0.023460661874791348
+    ],
+    "serial": 38,
+    "space_at_release_m": [
+     -0.05137444715369603,
+     0.05933943507890453,
+     0.25631448508793114
+    ],
+    "t0": 334.435237959,
+    "t0_seen": 334.45608120900005,
+    "t1": 335.790049834,
+    "t1_seen": 335.88592887500005,
+    "x0": 0.579321782407859,
+    "x1": 0.5042370505233423,
+    "y0": 0.4530706574127734,
+    "y1": 0.40443627117704434
+   },
+   {
+    "committed_seen": 337.01563370900004,
+    "id": 23,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.014281229759443891,
+     -0.011084905871124602,
+     -0.01571170587852715
+    ],
+    "serial": 39,
+    "space_at_release_m": [
+     -0.009984779360269744,
+     0.059116009823895574,
+     0.2724405601214133
+    ],
+    "t0": 336.865562292,
+    "t0_seen": 336.869730917,
+    "t1": 339.571018417,
+    "t1_seen": 339.591861584,
+    "x0": 0.5364157187709937,
+    "x1": 0.5868446344611734,
+    "y0": 0.4428272853400755,
+    "y1": 0.5410719500321384
+   },
+   {
+    "committed_seen": 345.528021834,
+    "id": 23,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.012537063982873232,
+     -0.7208420770972377,
+     0.36586901333485966
+    ],
+    "serial": 40,
+    "space_at_release_m": [
+     -0.02537569441587914,
+     -0.04606473577686411,
+     0.2727088218078069
+    ],
+    "t0": 345.377950417,
+    "t0_seen": 345.38628770900004,
+    "t1": 345.72811725,
+    "t1_seen": 345.7489605,
+    "x0": 0.5739614779035196,
+    "x1": 0.5701279641683755,
+    "y0": 0.6454215992824016,
+    "y1": 0.21890379577799624
+   },
+   {
+    "committed_seen": 346.23252425000004,
+    "id": 23,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.4375004480205002,
+     -0.17143856737105842,
+     0.3405724092536833
+    ],
+    "serial": 41,
+    "space_at_release_m": [
+     -0.09385588359974059,
+     0.002322948528457706,
+     0.2547457528716647
+    ],
+    "t0": 346.08245275,
+    "t0_seen": 346.086621417,
+    "t1": 346.315897375,
+    "t1_seen": 346.336740667,
+    "x0": 0.6303087855308306,
+    "x1": 0.4214066560754889,
+    "y0": 0.5710470007720276,
+    "y1": 0.28865996248740294
+   },
+   {
+    "committed_seen": 346.912014917,
+    "id": 23,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.6754615633536241,
+     -0.27575116874138755,
+     0.46102804180874
+    ],
+    "serial": 42,
+    "space_at_release_m": [
+     0.07813408459024723,
+     0.009606493221788203,
+     0.25088761986328556
+    ],
+    "t0": 346.761943292,
+    "t0_seen": 346.770280625,
+    "t1": 346.995387959,
+    "t1_seen": 347.01623129200004,
+    "x0": 0.5413985772839559,
+    "x1": 0.722437081335875,
+    "y0": 0.47976140876063705,
+    "y1": 0.34116573283597545
+   },
+   {
+    "committed_seen": 347.591505292,
+    "id": 23,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.13752325300908338,
+     -0.3445554024113507,
+     0.1910200192854835
+    ],
+    "serial": 43,
+    "space_at_release_m": [
+     -0.017334660008734577,
+     0.013770447417269127,
+     0.21895924457031185
+    ],
+    "t0": 347.44143387500003,
+    "t0_seen": 347.45393983400004,
+    "t1": 348.91296850000003,
+    "t1_seen": 348.93381183400004,
+    "x0": 0.5849449413402221,
+    "x1": 0.5775994545779121,
+    "y0": 0.5409450496925594,
+    "y1": 0.2934327809253187
+   },
+   {
+    "committed_seen": 349.705012834,
+    "id": 23,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.1145188457207351,
+     -0.5192369550722316,
+     0.007436438983732815
+    ],
+    "serial": 44,
+    "space_at_release_m": [
+     -0.054250181894236665,
+     0.024160791595310285,
+     0.23336367251810589
+    ],
+    "t0": 349.55494133400003,
+    "t0_seen": 349.559109959,
+    "t1": 349.79672325,
+    "t1_seen": 349.8425785,
+    "x0": 0.5320780502815401,
+    "x1": 0.4811586008691208,
+    "y0": 0.6986724749715431,
+    "y1": 0.35042504509922184
+   },
+   {
+    "committed_seen": 350.46370812500004,
+    "id": 23,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.033646009577313174,
+     -0.41697761194209726,
+     0.4614717147240613
+    ],
+    "serial": 45,
+    "space_at_release_m": [
+     -0.022441766499999224,
+     0.00035406233527073277,
+     0.24459713832381355
+    ],
+    "t0": 350.31363650000003,
+    "t0_seen": 350.321973875,
+    "t1": 350.609610959,
+    "t1_seen": 350.63045425,
+    "x0": 0.5753903179815111,
+    "x1": 0.5809490232770123,
+    "y0": 0.6871547694315174,
+    "y1": 0.33105948165365406
+   },
+   {
+    "committed_seen": 351.334956959,
+    "id": 23,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.5554654575599002,
+     -0.44217046037520913,
+     0.04308365897279892
+    ],
+    "serial": 46,
+    "space_at_release_m": [
+     0.01836395249547219,
+     0.03616266689695545,
+     0.23405333968574538
+    ],
+    "t0": 351.184885375,
+    "t0_seen": 351.189054042,
+    "t1": 351.426667334,
+    "t1_seen": 351.447510667,
+    "x0": 0.5159285234154912,
+    "x1": 0.6625374379453931,
+    "y0": 0.6943816268377084,
+    "y1": 0.4510932799829097
+   },
+   {
+    "committed_seen": 352.056134375,
+    "id": 23,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     0.2214546183313344,
+     -0.10102068723940556,
+     0.19914803941201517
+    ],
+    "serial": 47,
+    "space_at_release_m": [
+     0.00029377347850162937,
+     0.04971594635476818,
+     0.23760277020707632
+    ],
+    "t0": 351.91856879200003,
+    "t0_seen": 351.91856879200003,
+    "t1": 352.035291084,
+    "t1_seen": 352.056134375,
+    "x0": 0.5628395788700103,
+    "x1": 0.6168103813759775,
+    "y0": 0.6460037177562941,
+    "y1": 0.4637072179390635
+   },
+   {
+    "committed_seen": 352.773143084,
+    "id": 23,
+    "outer_fingers_at_start": 3,
+    "release_velocity_camera_m_s": [
+     -0.1053297382712638,
+     -0.006000785741529761,
+     -0.01100120534681932
+    ],
+    "serial": 48,
+    "space_at_release_m": [
+     -0.06970153104673661,
+     0.04640456386866851,
+     0.23395782771686813
+    ],
+    "t0": 352.623071584,
+    "t0_seen": 352.623071584,
+    "t1": 352.84817887500003,
+    "t1_seen": 352.869022167,
+    "x0": 0.5826408174713992,
+    "x1": 0.4812167742902048,
+    "y0": 0.5884050493161632,
+    "y1": 0.4210355176678056
+   },
+   {
+    "committed_seen": 353.506826542,
+    "id": 23,
+    "outer_fingers_at_start": 0,
+    "release_velocity_camera_m_s": [
+     -0.44552605206740575,
+     -0.32776553681078024,
+     0.1750317960826
+    ],
+    "serial": 49,
+    "space_at_release_m": [
+     -0.09547203616062201,
+     0.02935537137723052,
+     0.25632681788193384
+    ],
+    "t0": 353.35675491700005,
+    "t0_seen": 353.373429584,
+    "t1": 353.502657875,
+    "t1_seen": 353.523501209,
+    "x0": 0.6029261906057309,
+    "x1": 0.4308604208389808,
+    "y0": 0.5743393078702276,
+    "y1": 0.3270818254288835
+   },
+   {
+    "cancelled": "fist",
+    "id": 23,
+    "outer_fingers_at_start": 0,
+    "serial": 50,
+    "space_at_release_m": [
+     -0.06674443557524858,
+     0.05352308445256074,
+     0.22619795602411708
+    ],
+    "t0": 353.99039062500003,
+    "t0_seen": 353.99039062500003,
+    "t1": 354.06125779200005,
+    "t1_seen": 354.06125779200005,
+    "x0": 0.5675393002746121,
+    "x1": 0.4569738542339507,
+    "y0": 0.6368033375485533,
+    "y1": 0.46881111760427135
+   },
+   {
+    "committed_seen": 354.928338209,
+    "id": 23,
+    "outer_fingers_at_start": 0,
+    "release_velocity_camera_m_s": [
+     0.11701109342415247,
+     -0.2412525277248914,
+     0.8992050593956336
+    ],
+    "serial": 51,
+    "space_at_release_m": [
+     -0.011748650414152725,
+     -0.015100108228019568,
+     0.30028944035882016
+    ],
+    "t0": 354.77826658400005,
+    "t0_seen": 354.77826658400005,
+    "t1": 354.9241695,
+    "t1_seen": 354.945012834,
+    "x0": 0.5818004991687169,
+    "x1": 0.5427247535116816,
+    "y0": 0.43660863440407455,
+    "y1": 0.2841185620066215
+   },
+   {
+    "committed_seen": 356.128911292,
+    "id": 23,
+    "outer_fingers_at_start": 0,
+    "release_velocity_camera_m_s": [
+     0.2796532426437463,
+     0.16863323685026,
+     -0.000856320388630563
+    ],
+    "serial": 52,
+    "space_at_release_m": [
+     0.009760441469761887,
+     0.06044822042380071,
+     0.20354882728361404
+    ],
+    "t0": 355.978839542,
+    "t0_seen": 355.978839542,
+    "t1": 356.108068,
+    "t1_seen": 356.128911292,
+    "x0": 0.6139717943722756,
+    "x1": 0.7183362435252532,
+    "y0": 0.5490775908698384,
+    "y1": 0.8172750942797837
+   }
+  ],
+  "seconds": 357.637965209,
+  "suspect_frames": 109,
+  "two_hand": {
+   "episodes": 0,
+   "frames": 0
+  }
+ }
+}

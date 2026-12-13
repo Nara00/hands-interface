@@ -1,0 +1,299 @@
+{
+ "take": "demo3d-a",
+ "stream": "track.acrec",
+ "config": {
+  "arm": 0.5,
+  "cancel_index": 1.149999976158142,
+  "cancel_window_s": 0.15,
+  "deep": 0.20000000298023224,
+  "duplicate_radius": 0.5,
+  "dwell_s": 0.02,
+  "enter": 0.25,
+  "fist_index": 1.2999999523162842,
+  "gate": true,
+  "gate_clear": 0.3799999952316284,
+  "gate_jump": 25,
+  "gate_merged": 0.30000001192092896,
+  "gate_timeout_s": 1,
+  "hold_s": 0.02,
+  "in_view": true,
+  "index_curl": 1.0800000429153442,
+  "leave": 0.3199999928474426,
+  "max_missed_s": 0.1,
+  "max_size_rate": 3,
+  "refractory_s": 0.1,
+  "rule": "v2",
+  "thumb_still": 0.25
+ },
+ "throws": [
+  {
+   "segment": "throw_forward",
+   "t0": 232.682,
+   "held_s": 0.613,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    -0.154,
+    0.683,
+    -0.748
+   ],
+   "speed_m_s": 1.025,
+   "angle_from_asked_deg": 43.1,
+   "height_at_release_m": 0.321
+  },
+  {
+   "segment": "throw_forward",
+   "t0": 234.212,
+   "held_s": 0.442,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    -0.08,
+    0.426,
+    -0.571
+   ],
+   "speed_m_s": 0.717,
+   "angle_from_asked_deg": 37.2,
+   "height_at_release_m": 0.274
+  },
+  {
+   "segment": "throw_forward",
+   "t0": 235.922,
+   "held_s": 0.434,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    -0.073,
+    0.595,
+    -0.631
+   ],
+   "speed_m_s": 0.87,
+   "angle_from_asked_deg": 43.5,
+   "height_at_release_m": 0.296
+  },
+  {
+   "segment": "throw_forward",
+   "t0": 237.56,
+   "held_s": 0.371,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    -0.049,
+    0.325,
+    -0.747
+   ],
+   "speed_m_s": 0.816,
+   "angle_from_asked_deg": 23.8,
+   "height_at_release_m": 0.261
+  },
+  {
+   "segment": "throw_left",
+   "t0": 251.929,
+   "held_s": 0.396,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    -0.572,
+    0.055,
+    -0.058
+   ],
+   "speed_m_s": 0.577,
+   "angle_from_asked_deg": 7.9,
+   "height_at_release_m": 0.236
+  },
+  {
+   "segment": "throw_left",
+   "t0": 253.297,
+   "held_s": 0.417,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    -0.522,
+    0.155,
+    -0.013
+   ],
+   "speed_m_s": 0.545,
+   "angle_from_asked_deg": 16.6,
+   "height_at_release_m": 0.242
+  },
+  {
+   "segment": "throw_left",
+   "t0": 254.76,
+   "held_s": 0.321,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    -0.48,
+    0.177,
+    -0.053
+   ],
+   "speed_m_s": 0.514,
+   "angle_from_asked_deg": 21.0,
+   "height_at_release_m": 0.237
+  },
+  {
+   "segment": "throw_right",
+   "t0": 267.991,
+   "held_s": 0.563,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    1.003,
+    0.189,
+    0.169
+   ],
+   "speed_m_s": 1.034,
+   "angle_from_asked_deg": 14.2,
+   "height_at_release_m": 0.283
+  },
+  {
+   "segment": "throw_right",
+   "t0": 269.442,
+   "held_s": 0.329,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    0.79,
+    -0.224,
+    0.004
+   ],
+   "speed_m_s": 0.822,
+   "angle_from_asked_deg": 15.8,
+   "height_at_release_m": 0.234
+  },
+  {
+   "segment": "throw_right",
+   "t0": 270.684,
+   "held_s": 0.384,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    0.891,
+    -0.13,
+    0.056
+   ],
+   "speed_m_s": 0.903,
+   "angle_from_asked_deg": 9.0,
+   "height_at_release_m": 0.24
+  },
+  {
+   "segment": "throw_up",
+   "t0": 283.64,
+   "held_s": 0.413,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    0.097,
+    1.333,
+    0.105
+   ],
+   "speed_m_s": 1.341,
+   "angle_from_asked_deg": 6.1,
+   "height_at_release_m": 0.426
+  },
+  {
+   "segment": "throw_up",
+   "t0": 285.099,
+   "held_s": 0.346,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    -0.015,
+    0.682,
+    0.003
+   ],
+   "speed_m_s": 0.682,
+   "angle_from_asked_deg": 1.3,
+   "height_at_release_m": 0.324
+  },
+  {
+   "segment": "throw_up",
+   "t0": 286.425,
+   "held_s": 0.346,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    0.229,
+    1.354,
+    0.199
+   ],
+   "speed_m_s": 1.387,
+   "angle_from_asked_deg": 12.6,
+   "height_at_release_m": 0.433
+  },
+  {
+   "segment": "throw_down",
+   "t0": 300.169,
+   "held_s": 0.513,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    0.03,
+    -0.642,
+    0.172
+   ],
+   "speed_m_s": 0.666,
+   "angle_from_asked_deg": 15.2,
+   "height_at_release_m": 0.217
+  },
+  {
+   "segment": "throw_down",
+   "t0": 301.799,
+   "held_s": 0.55,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    0.029,
+    -0.755,
+    0.043
+   ],
+   "speed_m_s": 0.757,
+   "angle_from_asked_deg": 4.0,
+   "height_at_release_m": 0.252
+  },
+  {
+   "segment": "throw_down",
+   "t0": 303.796,
+   "held_s": 0.642,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    0.008,
+    -0.435,
+    0.102
+   ],
+   "speed_m_s": 0.447,
+   "angle_from_asked_deg": 13.3,
+   "height_at_release_m": 0.218
+  },
+  {
+   "segment": "throw_back",
+   "t0": 315.526,
+   "held_s": 0.546,
+   "lost_while_pinching": true,
+   "velocity_right_up_towards_m_s": [
+    -0.173,
+    0.481,
+    0.541
+   ],
+   "speed_m_s": 0.744,
+   "angle_from_asked_deg": 43.4,
+   "height_at_release_m": 0.332
+  },
+  {
+   "segment": "throw_back",
+   "t0": 317.519,
+   "held_s": 0.4,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    -0.096,
+    0.093,
+    0.43
+   ],
+   "speed_m_s": 0.45,
+   "angle_from_asked_deg": 17.2,
+   "height_at_release_m": 0.325
+  },
+  {
+   "segment": "throw_back",
+   "t0": 319.078,
+   "held_s": 0.538,
+   "lost_while_pinching": false,
+   "velocity_right_up_towards_m_s": [
+    -0.102,
+    0.861,
+    0.801
+   ],
+   "speed_m_s": 1.181,
+   "angle_from_asked_deg": 47.3,
+   "height_at_release_m": 0.474
+  }
+ ],
+ "mean_angle_deg": 20.7,
+ "worst_angle_deg": 47.3,
+ "on_the_asked_side": 19
+}

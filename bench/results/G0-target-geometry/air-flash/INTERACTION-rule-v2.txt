@@ -1,0 +1,38 @@
+
+air-flash:track-swift-ane.acrec: identities 13 (7 lasting 1 s or more), left/right turns 14, two-hand episodes 5, filtered/raw cursor path 0.62  {'arm': 0.5, 'cancel_index': 1.149999976158142, 'cancel_window_s': 0.15, 'deep': 0.20000000298023224, 'duplicate_radius': 0.5, 'dwell_s': 0.02, 'enter': 0.25, 'fist_index': 1.2999999523162842, 'gate': True, 'gate_clear': 0.3799999952316284, 'gate_jump': 25, 'gate_merged': 0.30000001192092896, 'gate_timeout_s': 1, 'hold_s': 0.02, 'in_view': True, 'index_curl': 1.0800000429153442, 'leave': 0.3199999928474426, 'max_missed_s': 0.1, 'max_size_rate': 3, 'refractory_s': 0.1, 'rule': 'v2', 'thumb_still': 0.25}
+  hover_still        0 /  0   shortest    0.0 ms  longest     0.0 ms
+  hover_braced       0 /  0   shortest    0.0 ms  longest     0.0 ms
+  slow_move          0 /  0   shortest    0.0 ms  longest     0.0 ms
+  fast_move          0 /  0   shortest    0.0 ms  longest     0.0 ms
+  height             0 /  0   shortest    0.0 ms  longest     0.0 ms
+  pinch_slow         8 /  8   shortest  404.4 ms  longest   558.6 ms
+  pinch_fast        10 / 10   shortest  162.6 ms  longest   195.9 ms
+  pinch_drag         5 /  4   shortest  333.5 ms  longest  1392.3 ms   <--
+  fist               0 /  0   shortest    0.0 ms  longest     0.0 ms  fists taken back 3
+  rotate_palm        0 /  0   shortest    0.0 ms  longest     0.0 ms
+  exit_reenter       0 /  0   shortest    0.0 ms  longest     0.0 ms
+  two_hands          0 /  0   shortest    0.0 ms  longest     0.0 ms
+  two_pinch         10 / 10   shortest  312.6 ms  longest   525.2 ms  per hand 5+5
+  cross              0 /  0   shortest    0.0 ms  longest     0.0 ms
+  natural           10 /  ?   shortest   45.9 ms  longest  1546.6 ms  release seen 125 ms late
+  total: segments that differ 1 of 14, excess 1, missing 0, re-pinched within 150 ms 0, fists taken back 3
+  saved bench/results/G0-target-geometry/air-flash/interaction/track-swift-ane.rule-v2.json
+
+air-flash:track.acrec: identities 13 (7 lasting 1 s or more), left/right turns 13, two-hand episodes 5, filtered/raw cursor path 0.617  {'arm': 0.5, 'cancel_index': 1.149999976158142, 'cancel_window_s': 0.15, 'deep': 0.20000000298023224, 'duplicate_radius': 0.5, 'dwell_s': 0.02, 'enter': 0.25, 'fist_index': 1.2999999523162842, 'gate': True, 'gate_clear': 0.3799999952316284, 'gate_jump': 25, 'gate_merged': 0.30000001192092896, 'gate_timeout_s': 1, 'hold_s': 0.02, 'in_view': True, 'index_curl': 1.0800000429153442, 'leave': 0.3199999928474426, 'max_missed_s': 0.1, 'max_size_rate': 3, 'refractory_s': 0.1, 'rule': 'v2', 'thumb_still': 0.25}
+  hover_still        0 /  0   shortest    0.0 ms  longest     0.0 ms
+  hover_braced       0 /  0   shortest    0.0 ms  longest     0.0 ms
+  slow_move          0 /  0   shortest    0.0 ms  longest     0.0 ms
+  fast_move          0 /  0   shortest    0.0 ms  longest     0.0 ms
+  height             0 /  0   shortest    0.0 ms  longest     0.0 ms
+  pinch_slow         8 /  8   shortest  404.4 ms  longest   554.4 ms
+  pinch_fast        10 / 10   shortest  162.6 ms  longest   195.9 ms
+  pinch_drag         4 /  4   shortest 1200.6 ms  longest  1434.0 ms
+  fist               0 /  0   shortest    0.0 ms  longest     0.0 ms  fists taken back 3
+  rotate_palm        0 /  0   shortest    0.0 ms  longest     0.0 ms
+  exit_reenter       0 /  0   shortest    0.0 ms  longest     0.0 ms
+  two_hands          0 /  0   shortest    0.0 ms  longest     0.0 ms
+  two_pinch         10 / 10   shortest  312.6 ms  longest   529.4 ms  per hand 5+5
+  cross              0 /  0   shortest    0.0 ms  longest     0.0 ms
+  natural           10 /  ?   shortest   45.9 ms  longest  1542.4 ms
+  total: segments that differ 0 of 14, excess 0, missing 0, re-pinched within 150 ms 0, fists taken back 3
+  saved bench/results/G0-target-geometry/air-flash/interaction/track.rule-v2.json

@@ -1,0 +1,106 @@
+{
+  "tracker": "mediapipe-tasks-cpu",
+  "recording": "hand-colored-lights-dark",
+  "mode": "every_frame",
+  "frame": [
+    1280,
+    720
+  ],
+  "fps": 23.976023976023978,
+  "latency_ms": {
+    "stages": {
+      "pipeline": {
+        "n": 265,
+        "mean": 13.91535374393054,
+        "p50": 13.063332997262478,
+        "p95": 23.72473300783895,
+        "p99": 24.835968244588006,
+        "max": 25.96950001316145
+      },
+      "post": {
+        "n": 265,
+        "mean": 0.0024308528496339073,
+        "p50": 0.0022500171326100826,
+        "p95": 0.004083797102794051,
+        "p99": 0.0048330111894756556,
+        "max": 0.021666986867785454
+      },
+      "preprocess": {
+        "n": 265,
+        "mean": 0.12366513223035859,
+        "p50": 0.11979200644418597,
+        "p95": 0.16670799814164636,
+        "p99": 0.20108123309910297,
+        "max": 0.22149999858811498
+      },
+      "total": {
+        "n": 265,
+        "mean": 14.041449729010534,
+        "p50": 13.198708998970687,
+        "p95": 23.849049804266542,
+        "p99": 24.960955237038437,
+        "max": 26.09337499598041
+      },
+      "wall": {
+        "n": 265,
+        "mean": 14.047634150977862,
+        "p50": 13.202041998738423,
+        "p95": 23.854866990586743,
+        "p99": 24.967375246342275,
+        "max": 26.100415998371318
+      }
+    },
+    "total_by_n_hands": {
+      "0": {
+        "n": 265,
+        "mean": 14.041449729010534,
+        "p50": 13.198708998970687,
+        "p95": 23.849049804266542,
+        "p99": 24.960955237038437,
+        "max": 26.09337499598041
+      }
+    }
+  },
+  "live": {},
+  "tracking": {
+    "frames": 265,
+    "frames_with_hand_fraction": 0.0,
+    "hands_per_frame_hist": {
+      "0": 265
+    },
+    "n_tracks": 0,
+    "track_len_frames": {
+      "n": 0
+    },
+    "interior_gaps": 0,
+    "short_gaps": 0,
+    "short_gap_frames": 0,
+    "short_gaps_per_min": 0.0,
+    "handedness_flips": 0,
+    "handedness_flips_per_min": 0.0,
+    "note": "gaps are intervals with zero hands between detections; without visibility ground truth a gap can be a real dropout or the hand genuinely leaving the frame"
+  },
+  "jitter": {
+    "n_tracks": 0
+  },
+  "pinch": {
+    "thresholds": {
+      "enter": 0.22,
+      "leave": 0.32,
+      "frames": 1,
+      "status": "uncalibrated initial values"
+    },
+    "tracks": [],
+    "total_events_2d": 0,
+    "total_events_3d": 0
+  },
+  "bones": {
+    "available": false
+  },
+  "resources": {
+    "wall_s": 4.507821125007467,
+    "process_cpu_s": 9.424406528000024,
+    "rss_mb": 741.015625,
+    "note": "process CPU includes video decode; ANE/GPU work is not visible to the process and needs powermetrics (root) to be measured"
+  }
+}
