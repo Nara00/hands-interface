@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HI · Hands Interface (Hands)</title>
-<meta name="claude:search" content="A short full-screen title animation that introduces the name HI, for Hands Interface. The words User Interface become Hands Interface, the extra letters fall away and the initials H and I close up into HI, ending on a waving hand. White letters on black; click or Space replays.">
+<meta name="claude:search" content="A short full-screen title animation that introduces the name HI, for Hands Interface. The words Hands Interface appear, the extra letters fold away and the initials H and I close up into HI, ending on a waving hand. White letters on black; click or Space replays.">
 <!--
-  Variant C of the name intro, built around the word "Hands": "User Interface" is the hero, "User" gives way
-  to "Hands", then every letter but the initials folds away and H and I close up and grow into "HI".
+  Variant C of the name intro, built around the word "Hands": "Hands Interface" appears, every letter but the
+  initials folds away, and H and I close up and grow into "HI", which waves hello.
+  (No "User Interface" here: the slide around it makes that contrast.)
   Click or Space: replay. F: full screen. ?t=<ms> freezes the frame at that time (for rendering video).
 -->
 <style>
-  :root { --ink: #f5f5f7; --muted: #86868b; --dim: #48484a; --line: min(10vw, 16vh); }
+  :root { --ink: #f5f5f7; --line: min(10vw, 16vh); }
   html, body {
     margin: 0; height: 100%; background: #000; color: var(--ink); overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -22,29 +23,26 @@
   .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-weight: 400; }
   /* One line of letters; font-size is animated so "HI" ends large and sharp (a scale transform would blur it). */
   #line { display: flex; align-items: flex-start; font-size: var(--line); font-weight: 600; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
-  /* Clipped letters lose their text baseline, so every letter is top-aligned at line-height 1 instead. */
+  /* Clipped letters lose their text baseline, so every letter is top-aligned in a box of the same height instead. */
   #line .ch { display: inline-block; overflow: hidden; height: 1.2em; line-height: 1.2; }
-  #word { display: inline-flex; position: relative; }
-  #user, #hands { display: inline-flex; align-items: flex-start; }
-  #user { position: absolute; left: 0; top: 0; }
-  #hands .ch { opacity: 0; }
   #line .sp { width: 0.25em; }
+  /* The waving hand is centred on the capitals' height (set from a measurement in build()). */
   #waveSlot { display: inline-block; width: 0; height: 1.2em; position: relative; }
-  #wave { position: absolute; left: 0.16em; bottom: 0.2em; font-size: 0.6em; line-height: 1; transform-origin: 72% 82%; opacity: 0; }
+  #wave { position: absolute; left: 0.14em; top: 0; font-size: 0.66em; line-height: 1; transform-origin: 72% 82%; opacity: 0; }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div id="line" aria-label="HI, Hands Interface"><span id="word"><span id="user"></span><span id="hands"></span></span><span class="ch sp"></span><span id="iface"></span><span id="waveSlot"><span id="wave" class="emoji">👋</span></span></div>
+  <div id="line" aria-label="HI, Hands Interface"><span id="hands"></span><span class="ch sp"></span><span id="iface"></span><span id="waveSlot"><span id="wave" class="emoji">👋</span></span></div>
 </div>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
   const split = (el, text) => { el.textContent = ''; return [...text].map((c) => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; el.appendChild(s); return s; }); };
-  const userCh = split($('user'), 'User');
   const handsCh = split($('hands'), 'Hands');
   const ifaceCh = split($('iface'), 'Interface');
   const space = document.querySelector('#line .sp');
+  $('hands').style.display = $('iface').style.display = 'contents';
 
   const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)', INOUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
   const SOFT = 'cubic-bezier(0.25, 0.1, 0.25, 1)';
@@ -52,51 +50,58 @@
   const anim = (el, frames, delay, duration, easing, first = false) => el.animate(frames, { delay, duration, easing, fill: first ? 'both' : 'forwards' });
   let all = []; const add = (...a) => all.push(...a);
 
+  // Where the capitals sit inside a letter box, in em: measured once by drawing an H on a canvas.
+  function capBand() {
+    const fs = 200, c = document.createElement('canvas'), x = c.getContext('2d');
+    x.font = `600 ${fs}px ${getComputedStyle($('line')).fontFamily}`;
+    const m = x.measureText('H');
+    // The box is 1.2em tall with the font's ascent+descent centred in it.
+    const asc = m.fontBoundingBoxAscent / fs, desc = m.fontBoundingBoxDescent / fs;
+    const baseline = (1.2 - (asc + desc)) / 2 + asc;
+    const cap = m.actualBoundingBoxAscent / fs;
+    return { top: baseline - cap, mid: baseline - cap / 2 };
+  }
+
   function build() {
     all.forEach((a) => a.cancel()); all = [];
+    // Centre the waving hand on the capitals (its box is 0.66em of the line's font, 1em of its own).
+    const band = capBand();
+    $('wave').style.top = (band.mid - 0.66 * 0.5) / 0.66 + 'em';
+
     // Widths in em, so they stay right while the font size grows.
     const em = parseFloat(getComputedStyle($('line')).fontSize);
     const w = (el) => el.getBoundingClientRect().width / em;
-    const wUser = w($('user')), wHands = w($('hands'));
-    const wH = w(handsCh[0]);
-    const ws = new Map([...handsCh, ...ifaceCh, space].map((c) => [c, w(c)]));
-
-    // 1. "User Interface" rises out of a blur, "User" a beat before "Interface".
-    add(anim($('word'), [{ width: wUser + 'em' }, { width: wUser + 'em' }], 0, 1, 'linear', true));
-    userCh.forEach((c, i) => add(anim(c, [{ opacity: 0, filter: 'blur(10px)', transform: 'translateY(0.2em)' }, { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' }], 500 + i * 70, 1200, OUT, true)));
-    ifaceCh.forEach((c, i) => add(anim(c, [{ opacity: 0, filter: 'blur(10px)', transform: 'translateY(0.2em)' }, { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' }], 800 + i * 45, 1200, OUT, true)));
-
-    // 2. "User" dims and sinks away; "Hands" rises into its place, and "Interface" steps back.
-    userCh.forEach((c, i) => add(anim(c, [{ opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' }, { opacity: 0, filter: 'blur(8px)', transform: 'translateY(0.5em)' }], 2700 + i * 60, 600, SOFT)));
-    add(anim($('word'), [{ width: wUser + 'em' }, { width: wHands + 'em' }], 3000, 700, INOUT));
-    handsCh.forEach((c, i) => add(anim(c, [{ opacity: 0, filter: 'blur(8px)', transform: 'translateY(-0.5em)' }, { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' }], 3200 + i * 90, 900, OUT, true)));
-    ifaceCh.forEach((c) => add(anim(c, [{ color: '#f5f5f7' }, { color: '#86868b' }], 3200, 900, SOFT)));
-
-    // 3. Hold on "Hands Interface", then light the initials and fade the rest.
-    const initials = [handsCh[0], ifaceCh[0]];
     const rest = [...handsCh.slice(1), space, ...ifaceCh.slice(1)];
-    add(anim(ifaceCh[0], [{ color: '#86868b' }, { color: '#f5f5f7' }], 5100, 700, SOFT));
-    rest.forEach((c) => add(anim(c, [{ color: c.parentElement.id === 'hands' ? '#f5f5f7' : '#86868b' }, { color: '#48484a' }], 5100, 700, SOFT)));
+    const ws = new Map(rest.map((c) => [c, w(c)]));
 
-    // 4. The faded letters fold away and H and I close up.
-    rest.forEach((c, i) => add(anim(c, [
+    // 1. "Hands Interface" rises out of a blur, letter by letter.
+    [...handsCh, ...ifaceCh].forEach((c, i) => add(anim(c, [
+      { opacity: 0, filter: 'blur(10px)', transform: 'translateY(0.25em)' },
+      { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' },
+    ], 250 + i * 40, 1000, OUT, true)));
+
+    // 2. The initials stay bright; every other letter dims.
+    rest.forEach((c) => add(anim(c, [{ color: '#f5f5f7' }, { color: '#48484a' }], 1900, 600, SOFT)));
+
+    // 3. The dimmed letters fade, then fold away, so H and I close up; the line grows as they do.
+    rest.forEach((c) => add(anim(c, [
       { width: ws.get(c) + 'em', opacity: 1, filter: 'blur(0px)' },
-      { width: (ws.get(c) * 0.7) + 'em', opacity: 0, filter: 'blur(6px)', offset: 0.45 },
+      { width: (ws.get(c) * 0.75) + 'em', opacity: 0, filter: 'blur(6px)', offset: 0.4 },
       { width: '0em', opacity: 0, filter: 'blur(6px)' },
-    ], 6100 + (c.parentElement.id === 'hands' ? 0 : 60), 1100, INOUT)));
-    add(anim($('word'), [{ width: wHands + 'em' }, { width: wH + 'em' }], 6100, 1100, INOUT));
+    ], 2500, 1000, INOUT)));
+    add(anim($('line'), [{ fontSize: 'min(10vw, 16vh)' }, { fontSize: 'min(30vw, 44vh)' }], 3000, 1300, INOUT, true));
 
-    // 5. "HI" grows to full size.
-    add(anim($('line'), [{ fontSize: 'min(10vw, 16vh)', letterSpacing: '-0.02em' }, { fontSize: 'min(30vw, 44vh)', letterSpacing: '-0.02em' }], 7400, 1400, INOUT, true));
-
-    // 6. The hand waves hello.
-    add(anim($('waveSlot'), [{ width: '0em' }, { width: '0.8em' }], 9100, 1200, INOUT, true));
-    add(anim($('wave'), [{ opacity: 0, filter: 'blur(12px)', transform: 'scale(0.6) translateY(0.15em)' }, { opacity: 1, filter: 'blur(0px)', transform: 'scale(1) translateY(0)' }], 9500, 900, OUT, true));
-    add(anim($('wave'), [0, 16, -8, 16, -6, 10, 0].map((d) => ({ transform: `rotate(${d}deg)` })), 10200, 1900, INOUT));
+    // 4. Room opens beside "HI" and the hand waves hello.
+    add(anim($('waveSlot'), [{ width: '0em' }, { width: '0.86em' }], 4000, 1000, INOUT, true));
+    add(anim($('wave'), [
+      { opacity: 0, filter: 'blur(12px)', transform: 'scale(0.6) translateY(0.15em)' },
+      { opacity: 1, filter: 'blur(0px)', transform: 'scale(1) translateY(0)' },
+    ], 4250, 800, OUT, true));
+    add(anim($('wave'), [0, 16, -8, 16, -6, 10, 0].map((d) => ({ transform: `rotate(${d}deg)` })), 4850, 1700, INOUT));
   }
 
   window.__seek = (t) => all.forEach((a) => { a.pause(); a.currentTime = t; });
-  window.__duration = 12400;
+  window.__duration = 7000;
   const t = new URLSearchParams(location.search).get('t');
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { build(); if (t !== null) window.__seek(Number(t)); });
 
