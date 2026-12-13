@@ -16,10 +16,10 @@ struct SurfaceDeskGuide: View {
                 "Choose iPhone in the sidebar. Prop it upright, tilt the rear camera toward the desk and start Desk. Check the angle in Camera.")
             row("rotate.right", Theme.accent, "Face the Mac",
                 "Point your fingers toward the Mac. The bottom of the map is your side. If the angle looks wrong, choose Align desk and touch two points along the keyboard edge, left to right.")
-            row("rectangle.dashed", Theme.right, "Place an area",
-                "Draw on empty space and choose an action. Or select an action first, then Place with my finger. Tap once for the centre or mark two opposite corners. Use ⌘Z to undo.")
-            row("hand.tap", Theme.left, "Choose an action",
-                "Select a button, choose what a tap does and try it with Mac actions off. Check Activity for the result. Turn Mac actions on when you’re ready.")
+            row("hand.tap", Theme.left, "Set up with your fingers",
+                "Hold four fingers still for a second. Choose Add area with your index finger and touch opposite corners, lifting between them. Touch a control to edit it.")
+            row("cube", EditorStyle.thing, "Use an object",
+                "Place a contrasting card and lift your hand. Choose Turn, Slide or Tap, then an action. Finish with Preview to test or Go live to control the Mac.")
             row("hand.point.up.left", Theme.pinch, "Use the trackpad",
                 (trackpad ? "The space outside areas works as a trackpad." : "Enable Trackpad outside areas above the map to use the space outside your areas.") +
                 " Slide one finger to move and two to scroll. Lift and touch down briefly to click.")

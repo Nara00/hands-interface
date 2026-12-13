@@ -333,9 +333,9 @@ enum EditorRules {
     /// The drives offered for a continuous trigger.
     static func drives(for t: Trigger) -> [EditorDriveKind] {
         switch t {
-        case .turn: return [.volume, .brightness, .keys, .scroll, .zoom, .canvasBrushSize, .canvasOpacity, .canvasHue]
+        case .turn: return [.volume, .brightness, .objectSteps, .keys, .scroll, .zoom, .canvasBrushSize, .canvasOpacity, .canvasHue]
         case .slide: return [.volume, .brightness, .keys, .scroll, .canvasBrushSize, .canvasOpacity, .canvasHue]
-        case .move: return [.pointer, .scroll, .keys, .volume, .brightness]
+        case .move: return [.pointer, .scroll, .objectSteps, .keys, .volume, .brightness]
         case .pinch: return [.zoom, .keys]
         case .rotate: return [.rotation, .volume, .keys]
         default: return []
@@ -363,12 +363,16 @@ enum EditorRules {
     /// does an action (and drives nothing).
     static func setting(_ t: Trigger, on m: Mapping) -> Mapping {
         var m = m
+        let old = m.trigger
         let wasContinuous = isContinuous(m.trigger)
         m.trigger = t
         if isContinuous(t) {
             m = setting(.none, on: m)
             let offered = drives(for: t)
             if m.drives.map({ !offered.contains(EditorDriveKind($0)) }) ?? true { m.drives = offered.first?.make(for: t) }
+            if case .objectSteps(let steps) = m.drives, t != old {
+                m.drives = .objectSteps(ObjectSteps(steps.output, trigger: t, reversed: steps.reversed))
+            }
             if !wasContinuous { m.curve = defaultCurve(for: t) }
         } else {
             m.drives = nil
@@ -412,7 +416,7 @@ enum EditorRules {
 
 /// The kinds of `Drive`, for a picker; `make` gives one with sensible numbers.
 enum EditorDriveKind: String, CaseIterable, Identifiable {
-    case volume, brightness, pointer, scroll, zoom, rotation, keys, canvasBrushSize, canvasOpacity, canvasHue
+    case volume, brightness, pointer, scroll, zoom, rotation, keys, objectSteps, canvasBrushSize, canvasOpacity, canvasHue
     var id: String { rawValue }
 
     init(_ d: Drive) {
@@ -423,6 +427,7 @@ enum EditorDriveKind: String, CaseIterable, Identifiable {
         case .scroll: self = .scroll
         case .zoom: self = .zoom
         case .rotation: self = .rotation
+        case .objectSteps: self = .objectSteps
         case .keys: self = .keys
         case .canvasBrushSize: self = .canvasBrushSize
         case .canvasOpacity: self = .canvasOpacity
@@ -438,6 +443,7 @@ enum EditorDriveKind: String, CaseIterable, Identifiable {
         case .scroll: return .scroll
         case .zoom: return .zoom
         case .rotation: return .rotation
+        case .objectSteps: return .objectSteps(ObjectSteps(.windows, trigger: t))
         case .keys:
             // right and left arrows, one press per 20 degrees of turn or 2 cm of travel
             return .keys(forward: KeyStroke(key: 124), back: KeyStroke(key: 123), per: t == .turn || t == .rotate ? 0.35 : (t == .pinch ? 0.1 : 0.02))

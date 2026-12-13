@@ -267,7 +267,15 @@ enum AppSwitch: String, CaseIterable {
     init(options: LaunchOptions = .current) {
         replay = ReplaySource(folder: options.replayFolder ?? RepoLocator.defaultTake)
         for k in SourceKind.allCases { mappings[k] = ImageMapping.load(for: k) ?? Self.defaultMapping(k) }
-        let openedWorkspace = surface.model.openAtLaunch(options.workspace)
+        let openedWorkspace: Bool
+        if ProcessInfo.processInfo.environment["AIRCONTROL_DESK_ADDRESS"] != nil && options.workspace == nil {
+            // Rehearsals have their own layout. Never overwrite the last lab experiment.
+            let name = "Desk Live"
+            openedWorkspace = surface.model.load(name)
+            if !openedWorkspace { surface.model.startLayout(named: name) }
+        } else {
+            openedWorkspace = surface.model.openAtLaunch(options.workspace)
+        }
         screen = options.screen ?? (openedWorkspace ? .surface : .home)
         mouseEnabled = options.mouse
         if let r = options.speed { replay.setRate(r) }
@@ -290,6 +298,16 @@ enum AppSwitch: String, CaseIterable {
         let watch = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in DispatchQueue.main.async { self?.surface.watch() } }
         RunLoop.main.add(watch, forMode: .common)
         surface.playSound = { name in SoundEngine.shared.play(name == "tick" ? .tick : .select, gain: name == "tick" ? 0.6 : 0.8) }
+        if !Dictation.isAutomatedRun {
+            let hud = DeskActionHUD()
+            surface.showStep = { hud.show($0, symbol: $1) }
+            surface.revealSetup = {
+                let window = NSApp.windows.first { $0.canBecomeMain && !($0 is NSPanel) }
+                if window?.isMiniaturized == true { window?.deminiaturize(nil) }
+                NSApp.activate(ignoringOtherApps: true)
+                window?.makeKeyAndOrderFront(nil)
+            }
+        }
         surface.model.refreshProfiles()
         switches.items = switchItems
         switches.onPress = { [weak self] id in if let s = AppSwitch(rawValue: id) { self?.flip(s) } }

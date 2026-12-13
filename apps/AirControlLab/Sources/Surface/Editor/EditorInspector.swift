@@ -305,7 +305,7 @@ struct EditorAdoptCard: View {
             HStack(spacing: 10) {
                 EditorBadge(symbol: "questionmark.square.dashed", tint: .white, size: 34)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Unidentified object").font(EditorStyle.body(16, .bold)).italic()
+                    Text(object.isAmbiguous ? "Look-alike object" : object.canSelect ? "Ready to add" : "Scanning…").font(EditorStyle.body(16, .bold)).italic()
                     if let text = object.text, !EditorText.oneLine(text).isEmpty {
                         Text(EditorText.quoted(text, limit: 34)).font(EditorStyle.body(14)).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
                     } else {
@@ -317,7 +317,7 @@ struct EditorAdoptCard: View {
             .contentShape(Rectangle())
             .onTapGesture { selection = .object(object.id) }
             .help("Select this object on the desk map.")
-            EditorField(placeholder: "Give it a name", text: $name, size: 16) { adopt() }
+            EditorField(placeholder: model.newObjectName, text: $name, size: 16) { adopt() }
                 .help("Name this object and press Return to make it a control.")
             if let suggestion, name != suggestion {
                 Button { name = suggestion } label: {
@@ -345,10 +345,10 @@ struct EditorAdoptCard: View {
     }
 
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var canAdopt: Bool { !trimmed.isEmpty && !model.workspace.isLocked }
+    private var canAdopt: Bool { object.canSelect && !model.workspace.isLocked }
 
     private func adopt() {
-        guard canAdopt, let t = model.adopt(objectID: object.id, name: trimmed) else { return }
+        guard canAdopt, let t = model.adopt(objectID: object.id, name: trimmed.isEmpty ? model.newObjectName : trimmed) else { return }
         selection = .thing(t.id)
     }
 }
@@ -369,9 +369,11 @@ private struct InspectorActionPicker: View {
         let icon: String
         var action: Action = .none
         var drive: EditorDriveKind? = nil
+        var steps: ObjectSteps.Output? = nil
 
         func mapping(_ target: String, _ trigger: Trigger) -> Mapping {
-            Mapping(target: target, trigger: trigger, action: action, drives: drive?.make(for: trigger),
+            let preset = steps.map { Drive.objectSteps(ObjectSteps($0, trigger: trigger)) }
+            return Mapping(target: target, trigger: trigger, action: action, drives: preset ?? drive?.make(for: trigger),
                     curve: EditorRules.defaultCurve(for: trigger))
         }
     }
@@ -391,6 +393,14 @@ private struct InspectorActionPicker: View {
     }
 
     static func choices(_ kind: EditorTarget, _ trigger: Trigger) -> [Choice] {
+        if kind == .thing && (trigger == .turn || trigger == .move) {
+            return [
+                Choice(title: "Switch apps", icon: "square.stack.3d.up", steps: .apps),
+                Choice(title: "App windows", icon: "macwindow.on.rectangle", steps: .windows),
+                Choice(title: "⌘1 – ⌘5", icon: "number", steps: .numbers(count: 5)),
+                Choice(title: "Volume", icon: "speaker.wave.2", drive: .volume)
+            ]
+        }
         if EditorRules.isContinuous(trigger) {
             let options = EditorRules.drives(for: trigger)
             let quick = [

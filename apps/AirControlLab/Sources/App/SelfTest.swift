@@ -161,7 +161,7 @@ import Foundation
             "macPointer": DeskDriver.selfCheck(), "deskEvents": DeskEvents.selfCheck(), "offAxis": OffAxis.selfCheck(), "input": InputSelfCheck.run(),
             "routing": RoutingSelfCheck.run(),
             "surfaceHub": SurfaceHub.selfCheck(), "actionDispatcher": ActionDispatcher.selfCheck(), "deskGestures": DeskGestures.selfCheck(),
-            "canvas": CanvasModel.selfCheck(), "surfaceEditor": EditorChecks.run(), "deskInspector": EditorInspector.selfCheck(), "deskMicrophone": DeskMicrophone.selfCheck(),
+            "canvas": CanvasModel.selfCheck(), "surfaceEditor": EditorChecks.run(), "deskInspector": EditorInspector.selfCheck(), "deskSetup": DeskSetup.selfCheck(), "deskMicrophone": DeskMicrophone.selfCheck(),
             "stage": StageChecks.run(), "water": WaterDemo.selfCheck(), "instrument": InstrumentDemo.selfCheck(),
             "targets2D": TargetsDemo.selfCheck(), "board2D": BoardDemo.selfCheck(), "paint2D": PaintDemo.selfCheck(),
             "sceneView": SceneHostView.selfCheck(), "airUI": AirControls.selfCheck(), "deskDictation": DeskDictation.selfCheck(),

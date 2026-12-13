@@ -43,6 +43,37 @@ import simd
     let canvas = CanvasModel()
     @ObservationIgnored let dispatcher: ActionDispatcher
     private(set) var status = Status()
+    @ObservationIgnored var setupAvailable = false
+    @ObservationIgnored var revealSetup: (() -> Void)?
+    @ObservationIgnored var showStep: ((String, String) -> Void)?
+    @ObservationIgnored private var setupHold = DeskSetupHold()
+    @ObservationIgnored private var setupWasActive = false
+    @ObservationIgnored private var openedSetup = false
+    private(set) var setupProgress = 0.0
+
+    func offerSetup() {
+        setupAvailable = true
+        guard !openedSetup, status.receiving, !standIn else { return }
+        openedSetup = true
+        let requested = ProcessInfo.processInfo.environment["AIRCONTROL_DESK_SETUP"] == "1"
+        if requested || (!Dictation.isAutomatedRun && model.workspace.things.isEmpty && model.workspace.regions.isEmpty) {
+            beginSetup()
+        }
+    }
+
+    func beginSetup() {
+        guard !model.workspace.isLocked, marking == nil, model.setup == nil else { return }
+        model.isArmed = false
+        model.fingerPlacement = nil
+        resetContacts()
+        engine = MappingEngine()
+        interactor = SurfaceInteractor(tuning: interactor.tuning)
+        setupWasActive = true
+        model.setup = DeskSetup()
+        revealSetup?()
+        if !finder.isLearning && model.workspace.things.isEmpty && objects.isEmpty { finder.relearn() }
+    }
+
     /// Where the person sits: 0 behind the phone (it looks the way they look), 2 facing it, 1 and 3 beside it.
     private(set) var quarterTurns = 0
     /// Where the person sits is read from their hand (on a desk it points away from its owner) until they say.
@@ -153,7 +184,7 @@ import simd
             if !self.model.load(name) { self.model.note(.note, "No workspace called \(name)") }
         }
         // what a thing looked like when it was made a control, for knowing it again
-        model.appearanceOf = { [weak self] id in self?.tracker.appearance(of: id)?.encoded() }
+        model.appearanceOf = { [weak self] id in self?.tracker.setupAppearance(of: id)?.encoded() }
         model.canvasStrokes = { [weak self] in (self?.canvas.strokes ?? []) + (self?.canvas.liveStrokes ?? []) }
     }
 
@@ -309,6 +340,11 @@ import simd
             }
             let excluded = ObjectFinder.exclusions(for: hands, lo: desk.lo, hi: desk.hi)
             self.tracker.things = self.model.workspace.things
+            // Reading four rotations of a blank card delayed setup by seconds.
+            // Keep OCR for existing paper bindings that actually use text.
+            self.tracker.settings.readsText = self.model.workspace.things.contains { $0.text != nil } ||
+                (self.model.setup == nil && self.model.workspace.things.isEmpty)
+            self.finder.findInitialControls = !self.model.workspace.things.isEmpty || self.model.setup != nil
             let found = self.finder.update(desk: desk, hands: excluded, time: hostTime)
             if self.status.learning != self.finder.isLearning { self.status.learning = self.finder.isLearning }
             self.objects = self.tracker.update(found: found, hands: excluded, time: hostTime, view: rectifier)
@@ -354,6 +390,8 @@ import simd
 
     private func forgetTheDesk(keepBackground: Bool = false) {
         model.fingerPlacement = nil
+        model.setup?.cameraChanged()
+        model.clearMapInput()
         model.deskPhoto = EditorDeskPhoto()
         pictureAt = -.infinity
         if !keepBackground { finder.relearn() }
@@ -382,7 +420,8 @@ import simd
     /// Keep a deliberate alignment stable while editing. A steady hand tells
     /// which way is away from the person, even when previews are unavailable.
     private var mayAlign: Bool {
-        seatIsAutomatic && !registered && !alignedByHand && marking == nil && model.fingerPlacement == nil
+        let canTurn = model.setup.map { $0.page == .home || $0.page == .objects || $0.page == .gesture } ?? true
+        return canTurn && seatIsAutomatic && !registered && !alignedByHand && marking == nil && model.fingerPlacement == nil
     }
 
     private func findSeat(_ hands: [SurfaceHand], frame: DeskFrame) {
@@ -568,6 +607,40 @@ import simd
         let decided = estimator.step(time: t, touches: touches, onsets: onsets)
         let frame = SurfaceFrame(time: t, touches: decided, hands: hands, objects: objects, onsets: onsets)
         defer { wasDown = Set(decided.filter(\.isDown).map(\.id)) }
+        if setupAvailable && !model.workspace.isLocked && marking == nil && model.fingerPlacement == nil && !standIn {
+            let held = setupHold.update(decided, time: t)
+            if setupProgress != setupHold.progress { setupProgress = setupHold.progress }
+            if held {
+                if let setup = model.setup { setup.cancel() }
+                else { beginSetup() }
+                setupHold = DeskSetupHold()
+            }
+            if setupProgress > 0 && model.setup == nil {
+                // Do not turn the setup hold into a tap, drag or a deferred
+                // shortcut before the four fingers have finished the hold.
+                waitingForLift.formUnion(decided.filter(\.isDown).map(\.id))
+                cancelTrackpads()
+                for end in interactor.cancelRegionContacts() { seen(end, workspace: model.workspace) }
+                engine = MappingEngine()
+                model.show(frame: frame, regionsNow: model.regionsNow)
+                return
+            }
+        } else if setupProgress != 0 {
+            setupProgress = 0
+            setupHold = DeskSetupHold()
+        }
+        if let setup = model.setup {
+            waitingForLift.formUnion(decided.filter(\.isDown).map(\.id))
+            model.show(frame: frame, regionsNow: [:])
+            if setupProgress == 0 { setup.observe(model, frame: frame) }
+            return
+        }
+        if setupWasActive {
+            setupWasActive = false
+            engine = MappingEngine()
+            interactor = SurfaceInteractor(tuning: interactor.tuning)
+            resumeAfter = t + 2.5
+        }
         // Confirming or cancelling with a finger still down must not turn
         // that editor contact into a new stroke, tap or trackpad press.
         if marking != nil || model.fingerPlacement != nil {
@@ -636,7 +709,7 @@ import simd
 
     // MARK: carrying out
 
-    private var armed: Bool { model.isArmed && !standIn }
+    private var armed: Bool { model.isArmed && !standIn && model.setup == nil && !status.reframing }
 
     private func carry(_ c: MappingEngine.Command, frame: SurfaceFrame, workspace w: Workspace) {
         switch c {
@@ -663,12 +736,32 @@ import simd
             default:
                 guard armed else { model.note(.action, m.title, "shown only"); return }
                 switch dispatcher.perform(action, authorized: true) {
-                case .done: model.note(.action, m.title, "")
+                case .done:
+                    model.note(.action, m.title, "")
+                    if w.things.contains(where: { $0.id == m.target }) {
+                        showStep?(name(of: m.target, in: w) + " · " + action.title, m.trigger.editorSymbol)
+                    }
                 case .refused(let why), .failed(let why): model.note(.refused, m.title, why)
                 }
             }
         case .drive(let drive, let change, let place, let phase, let id):
-            guard let m = w.mappings.first(where: { $0.id == id }), model.mayRun(m).ok else { return }
+            guard let m = w.mappings.first(where: { $0.id == id }) else { return }
+            let may = model.mayRun(m)
+            if case .objectSteps(let steps) = drive {
+                let label = steps.feedback(forward: change.x > 0, number: place.flatMap(Int.init(exactly:)))
+                let line = name(of: m.target, in: w) + " · " + label
+                guard may.ok else { model.note(.refused, line, may.why); return }
+                guard armed else { model.note(.action, line, "Preview"); return }
+                dispatcher.drive(drive, change: change, place: place, phase: phase)
+                switch dispatcher.lastDrive {
+                case .done:
+                    model.note(.action, line)
+                    showStep?(line, m.trigger.editorSymbol)
+                case .failed(let why), .refused(let why): model.note(.refused, line, why)
+                }
+                return
+            }
+            guard may.ok else { return }
             switch drive {
             case .canvasBrushSize, .canvasOpacity, .canvasHue:
                 dispatcher.drive(drive, change: change, place: place, phase: phase)

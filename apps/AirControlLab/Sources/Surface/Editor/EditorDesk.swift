@@ -104,7 +104,7 @@ struct EditorDesk: View {
     }
 
     private var visibleObjects: [SurfaceObject] {
-        Self.visibleObjects(model.mapObjects, things: model.workspace.things, showUnrecognised: showUnrecognised)
+        Self.visibleObjects(model.mapObjects, things: model.workspace.things, showUnrecognised: showUnrecognised || model.setup != nil)
     }
 
     private var editingArea: Bool { adjusting && !locked && model.deskPhoto.coverage != nil }
@@ -117,7 +117,7 @@ struct EditorDesk: View {
     var body: some View {
         VStack(spacing: 0) {
             map
-            if model.deskPhoto.live != nil || model.deskPhoto.coverage != nil {
+            if model.setup == nil && (model.deskPhoto.live != nil || model.deskPhoto.coverage != nil) {
                 HStack(spacing: 8) {
                     if editingArea {
                         let size = proposed.size * 100
@@ -222,6 +222,10 @@ struct EditorDesk: View {
                       locked ? "Select a control to see what it does. Unlock the workspace to draw or move controls."
                              : tool == nil ? "Click or draw on empty space to add an area. Drag a handle to resize. Double-click to rename."
                              : "Click to place an area or drag to size it. Hold Shift for a circle or Option to skip snapping.")
+                .allowsHitTesting(model.setup == nil)
+                if let setup = model.setup {
+                    DeskSetupTiles(setup: setup, model: model, map: m)
+                }
                 renameField(m)
             }
             .focusable()
@@ -394,7 +398,15 @@ struct EditorDesk: View {
 
         scaleBar(ctx, m)
 
-        if let first = model.fingerPlacement?.anchor {
+        if let setup = model.setup, let corner = setup.corner {
+            let hover = touches.first { $0.finger == .index }?.at
+            if let preview = setup.shape ?? hover.flatMap({ EditorGeometry.drawn(from: corner, to: $0, circle: false, snapping: false) }) {
+                let path = shapePath(preview, m)
+                dc.fill(path, with: .color(EditorStyle.thing.opacity(0.32)))
+                dc.stroke(path, with: .color(.white), style: StrokeStyle(lineWidth: 3, dash: [6, 4]))
+            }
+        }
+        if let first = model.fingerPlacement?.anchor ?? model.setup?.corner {
             let at = m.view(first)
             let dot = Path(ellipseIn: CGRect(x: at.x - 8, y: at.y - 8, width: 16, height: 16))
             dc.fill(dot, with: .color(Theme.accent))
@@ -602,7 +614,7 @@ struct EditorDesk: View {
         p.addLines(o.outline.map(m.view)); p.closeSubpath()
         let known = o.identity.flatMap { id in model.workspace.things.first { $0.id == id } }
         let sel: EditorSelection = known.map { .thing($0.id) } ?? .object(o.id)
-        let selected = selection == sel
+        let selected = selection == sel || model.setup?.selected == o.id
         let tint = known != nil ? EditorStyle.thing : EditorStyle.unknown
         let alpha = o.isCovered ? 0.4 : 1.0
         let flash = known.flatMap { memory.flashes[$0.id] }.map { max(0, 1 - (now - $0) / 0.7) } ?? 0
@@ -621,7 +633,7 @@ struct EditorDesk: View {
     private func objectLabel(_ ctx: GraphicsContext, _ o: SurfaceObject, _ m: EditorDeskMapper, labels: inout EditorDeskLabels) {
         let known = o.identity.flatMap { id in model.workspace.things.first { $0.id == id } }
         let tint = known != nil ? EditorStyle.thing : EditorStyle.unknown
-        let name = known?.name ?? "unknown"
+        let name = known?.name ?? (o.isAmbiguous ? "Look-alike" : o.hasAppearance ? "Object \(o.id)" : "Scanning…")
         var note: String? = o.text.map { EditorText.quoted($0, limit: 22) }
         if o.isCovered { note = (note.map { $0 + " · " } ?? "") + "covered" }
         let top = m.view(EditorPoint(o.centre.x, o.outline.map(\.y).max() ?? o.centre.y))
@@ -853,7 +865,7 @@ struct EditorDesk: View {
     // MARK: - the keyboard
 
     private func key(_ press: KeyPress) -> KeyPress.Result {
-        guard renaming == nil else { return .ignored }
+        guard renaming == nil, model.setup == nil else { return .ignored }
         if editingArea {
             if press.key == .escape { drag = nil; adjusting = false; return .handled }
             return .ignored

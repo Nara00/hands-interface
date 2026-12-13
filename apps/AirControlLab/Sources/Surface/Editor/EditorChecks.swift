@@ -350,7 +350,7 @@ enum EditorChecks {
           + [Action.CanvasAction.undo, .redo, .clear, .tool("pen"), .colour(red: 1, green: 0.5, blue: 0), .pickColour].map { .canvas($0) }
         let seenActionCases = Set(actions.map(actionCase))
         let drives: [Drive] = [.volume, .brightness, .pointer, .scroll, .zoom, .rotation, .keys(forward: KeyStroke(key: 124), back: KeyStroke(key: 123), per: 0.3),
-                               .canvasBrushSize, .canvasOpacity, .canvasHue]
+                               .objectSteps(ObjectSteps(.apps, trigger: .turn)), .canvasBrushSize, .canvasOpacity, .canvasHue]
         let seenDriveCases = Set(drives.map(EditorDriveKind.init))
         let emptyTitles = triggers.filter { $0.title.isEmpty }.map { "\($0)" } + actions.filter { $0.title.isEmpty }.map { "\($0)" }
             + drives.filter { $0.title.isEmpty }.map { "\($0)" } + EditorDriveKind.allCases.filter { $0.title.isEmpty }.map(\.rawValue)

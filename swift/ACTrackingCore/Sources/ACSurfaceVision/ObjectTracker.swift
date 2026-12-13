@@ -74,6 +74,11 @@ public final class ObjectTracker {
         var identity: String?
         var text: String?
         var appearance: Appearance?
+        // A measured fallback for setup while Vision is preparing a feature
+        // print. Never match a stored print to a provisional measurement.
+        var outlineAppearance: Appearance {
+            Appearance(area: area, length: box.size.x, width: box.size.y, colour: colour)
+        }
         var describedPose: (SIMD2<Double>, Double)?
         var describing = false
 
@@ -90,7 +95,7 @@ public final class ObjectTracker {
             // Naming a stationary thing changes the workspace without triggering another description.
             guard things != oldValue else { return }
             for t in tracks {
-                if let a = t.appearance { t.identity = Appearance.identify(a, among: things) }
+                identify(t)
             }
         }
     }
@@ -105,6 +110,26 @@ public final class ObjectTracker {
 
     /// What has been learnt of a followed thing's look (to store in a new `Thing`); nil until it was described.
     public func appearance(of id: Int) -> Appearance? { tracks.first { $0.id == id }?.appearance }
+
+    public func setupAppearance(of id: Int) -> Appearance? {
+        guard let t = tracks.first(where: { $0.id == id && $0.confirmed && $0.missingSince == nil }) else { return nil }
+        let look = t.appearance ?? t.outlineAppearance
+        // Two indistinguishable objects cannot be assigned safely.
+        guard !tracks.contains(where: { other in
+            other !== t && other.confirmed && look.compare(with: other.appearance ?? other.outlineAppearance).matches
+        }) else { return nil }
+        return look
+    }
+
+    private func identify(_ t: Track) {
+        if let appearance = t.appearance {
+            t.identity = Appearance.identify(appearance, among: things)
+        } else if things.allSatisfy({ Appearance.decode($0.appearance)?.prints.isEmpty == true }) {
+            t.identity = Appearance.identify(t.outlineAppearance, among: things)
+        } else {
+            t.identity = nil
+        }
+    }
 
     /// Blocks until descriptions running in the background are done; they are applied at the next update.
     public func waitForDescriptions() { queue.sync {} }
@@ -188,6 +213,8 @@ public final class ObjectTracker {
         return tracks.filter(\.confirmed).map { t in
             var object = SurfaceObject(id: t.id, identity: t.identity.flatMap { holders[$0] == 1 ? $0 : nil }, outline: t.outline, centre: t.centre,
                                        angle: t.method == .none ? nil : t.angle, text: t.text, colour: t.colour, isCovered: t.covered)
+            object.hasAppearance = t.appearance != nil || (things.isEmpty && t.missingSince == nil)
+            object.isAmbiguous = t.identity != nil && object.identity == nil
             object.isSettled = t.firstSeen.map { (lastTime ?? $0) - $0 >= settings.confirmDelay } ?? false
             return object
         }
@@ -216,6 +243,7 @@ public final class ObjectTracker {
         if !t.confirmed {
             guard let since = t.firstSeen, time - since >= S.confirmDelay else { return }
             t.confirmed = true
+            if !things.isEmpty { identify(t) }
         }
         switch t.method {
         case .undecided:

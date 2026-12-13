@@ -60,6 +60,7 @@ struct SurfaceDeskPanel: View {
                 Picker("View", selection: $page) {
                     ForEach(DeskPage.allCases, id: \.self) { page in Text(page.rawValue).tag(page) }
                 }
+                .disabled(desk.setup != nil)
                 .labelsHidden().pickerStyle(.segmented).frame(width: 226).controlSize(.large)
                 Spacer(minLength: 0)
                 Button {
@@ -81,7 +82,7 @@ struct SurfaceDeskPanel: View {
                 Divider().frame(height: 22)
                 Toggle("Mac actions", isOn: $desk.isArmed)
                     .toggleStyle(.switch).tint(Theme.pinch)
-                    .disabled(hub.standIn || Dictation.isAutomatedRun || desk.fingerPlacement != nil || hub.marking != nil)
+                    .disabled(desk.setup != nil || hub.standIn || Dictation.isAutomatedRun || desk.fingerPlacement != nil || hub.marking != nil)
                     .font(EditorStyle.body(14, .semibold))
                     .help("Off previews gestures in Activity. On allows this desk to control the Mac.")
             }

@@ -610,35 +610,43 @@ struct EditorDriveEditor: View {
                 }
             }
             .help("Choose what changes as you move your finger or the object.")
-            if case .keys(let f, let b, let per) = current {
-                HStack(spacing: 6) {
-                    Text("Forward").font(EditorStyle.body(13, .semibold)).foregroundStyle(EditorStyle.dim).frame(width: 64, alignment: .leading)
-                    EditorKeyRecorder(stroke: f, tint: tint) { var m = mapping; m.drives = .keys(forward: $0, back: b, per: per); set(m) }
+            if case .objectSteps(let control) = current {
+                ObjectStepEditor(control: control, trigger: mapping.trigger, tint: tint) { value in
+                    var m = mapping
+                    m.drives = .objectSteps(value)
+                    set(m)
                 }
-                HStack(spacing: 6) {
-                    Text("Back").font(EditorStyle.body(13, .semibold)).foregroundStyle(EditorStyle.dim).frame(width: 64, alignment: .leading)
-                    EditorKeyRecorder(stroke: b, tint: tint) { var m = mapping; m.drives = .keys(forward: f, back: $0, per: per); set(m) }
+            } else {
+                if case .keys(let f, let b, let per) = current {
+                    HStack(spacing: 6) {
+                        Text("Forward").font(EditorStyle.body(13, .semibold)).foregroundStyle(EditorStyle.dim).frame(width: 64, alignment: .leading)
+                        EditorKeyRecorder(stroke: f, tint: tint) { var m = mapping; m.drives = .keys(forward: $0, back: b, per: per); set(m) }
+                    }
+                    HStack(spacing: 6) {
+                        Text("Back").font(EditorStyle.body(13, .semibold)).foregroundStyle(EditorStyle.dim).frame(width: 64, alignment: .leading)
+                        EditorKeyRecorder(stroke: b, tint: tint) { var m = mapping; m.drives = .keys(forward: f, back: $0, per: per); set(m) }
+                    }
+                    EditorNumberRow(label: "One press per", value: per, range: perRange, format: perFormat, unit: perUnit, tint: tint) { v in
+                        var m = mapping; m.drives = .keys(forward: f, back: b, per: max(v, perRange.lowerBound)); set(m)
+                    }
+                    .help("Set how much movement sends one key press.")
                 }
-                EditorNumberRow(label: "One press per", value: per, range: perRange, format: perFormat, unit: perUnit, tint: tint) { v in
-                    var m = mapping; m.drives = .keys(forward: f, back: b, per: max(v, perRange.lowerBound)); set(m)
+                EditorSectionLabel("Feel")
+                EditorNumberRow(label: "Gain", value: mapping.curve.gain, range: gainRange, format: gainRange.upperBound > 100 ? "%.0f" : "%.2f", tint: tint) { v in
+                    var m = mapping; m.curve.gain = v; set(m)
                 }
-                .help("Set how much movement sends one key press.")
+                .help("Raise the gain to make the same movement change the setting more.")
+                EditorNumberRow(label: "Dead zone", value: mapping.curve.deadZone, range: 0...deadMax, format: "%.3f", tint: tint) { v in
+                    var m = mapping; m.curve.deadZone = v; set(m)
+                }
+                .help("Ignore small movements up to this amount.")
+                EditorNumberRow(label: "Step", value: mapping.curve.step, range: 0...0.25, format: "%.2f", tint: tint) { v in
+                    var m = mapping; m.curve.step = v < 0.005 ? 0 : v; set(m)
+                }
+                .help("Choose the size of each step. Set it to zero for smooth changes.")
+                Text(mapping.curve.step == 0 ? "Moves smoothly." : "Moves in steps, with a tick each.")
+                    .font(EditorStyle.body(12)).foregroundStyle(EditorStyle.dim)
             }
-            EditorSectionLabel("Feel")
-            EditorNumberRow(label: "Gain", value: mapping.curve.gain, range: gainRange, format: gainRange.upperBound > 100 ? "%.0f" : "%.2f", tint: tint) { v in
-                var m = mapping; m.curve.gain = v; set(m)
-            }
-            .help("Raise the gain to make the same movement change the setting more.")
-            EditorNumberRow(label: "Dead zone", value: mapping.curve.deadZone, range: 0...deadMax, format: "%.3f", tint: tint) { v in
-                var m = mapping; m.curve.deadZone = v; set(m)
-            }
-            .help("Ignore small movements up to this amount.")
-            EditorNumberRow(label: "Step", value: mapping.curve.step, range: 0...0.25, format: "%.2f", tint: tint) { v in
-                var m = mapping; m.curve.step = v < 0.005 ? 0 : v; set(m)
-            }
-            .help("Choose the size of each step. Set it to zero for smooth changes.")
-            Text(mapping.curve.step == 0 ? "Moves smoothly." : "Moves in steps, with a tick each.")
-                .font(EditorStyle.body(12)).foregroundStyle(EditorStyle.dim)
         }
     }
 

@@ -50,6 +50,8 @@ import simd
         var isTrusted: () -> Bool
         /// The source events are made with (nil in the checks).
         var source: CGEventSource?
+        /// Running regular apps, in stable order, and the frontmost bundle.
+        var runningApps: () -> ([String], String?) = { ([], nil) }
     }
 
     var effects: Effects
@@ -225,6 +227,20 @@ import simd
             guard let rotationEvents else { if change.x != 0 { lastDrive = .failed("no public way to rotate") }; return }
             let events = rotationEvents(change.x, phase)
             if !events.isEmpty { lastDrive = post(events) }
+        case .objectSteps(let steps):
+            guard phase == .changed, abs(change.x) == 1 else { return }
+            if steps.output == .apps {
+                let (apps, current) = effects.runningApps()
+                guard apps.count > 1, let current, let index = apps.firstIndex(of: current) else {
+                    lastDrive = .failed("Open two apps to switch between them")
+                    return
+                }
+                // Never leave Command held while waiting for the next camera frame.
+                let destination = apps[(index + (change.x > 0 ? 1 : -1) + apps.count) % apps.count]
+                if !effects.launch(destination) { lastDrive = .failed("Could not activate the app") }
+            } else if let key = steps.stroke(forward: change.x > 0, number: place.flatMap(Int.init(exactly:))) {
+                lastDrive = post(Self.keyEvents(key, source: s))
+            } else { lastDrive = .failed("Invalid object shortcut") }
         case .keys(let forward, let back, _):
             // `change.x` is already in presses (the curve divided by `per`): whole presses now, the rest carried.
             let n = take(change.x, for: drive)
@@ -428,7 +444,13 @@ extension ActionDispatcher.Effects {
             },
             // AXIsProcessTrusted only reads; it never shows the system's dialog
             isTrusted: { AXIsProcessTrusted() },
-            source: source)
+            source: source,
+            runningApps: {
+                // A fixed order lets a second step keep advancing instead of
+                // bouncing between the two most recently activated windows.
+                let ids = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.compactMap(\.bundleIdentifier)
+                return (Set(ids).sorted(), NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
+            })
     }
 }
 

@@ -310,6 +310,17 @@ extension ActionDispatcher {
         d.drive(jog, change: .zero, place: nil, phase: .ended)
         check("driveKeysCarried", pressesSoFar == [1, 2, 3] && forward == [124, 124, 124] && back == [123] && log.posted.isEmpty,
               "\(pressesSoFar) \(forward) \(back) then \(log.posted.count)")
+        d.effects.runningApps = { (["com.apple.Music", "com.apple.launchpad.launcher", "third"], "third") }
+        d.drive(.objectSteps(ObjectSteps(.apps, trigger: .turn)), change: SIMD2(1, 0), place: nil, phase: .changed)
+        d.drive(.objectSteps(ObjectSteps(.apps, trigger: .turn)), change: SIMD2(-1, 0), place: nil, phase: .changed)
+        check("objectSwitchWraps", log.launched == ["com.apple.Music", "com.apple.launchpad.launcher"] && log.posted.isEmpty)
+        log.clear()
+        d.drive(.objectSteps(ObjectSteps(.windows, trigger: .turn)), change: SIMD2(-1, 0), place: nil, phase: .changed)
+        check("objectWindowBack", downs() == [50] && ns().allSatisfy { $0.modifierFlags.contains([.command, .shift]) })
+        log.clear()
+        d.drive(.objectSteps(ObjectSteps(.numbers(count: 5), trigger: .move)), change: SIMD2(1, 0), place: 5, phase: .changed)
+        check("objectNumberStep", downs() == [23] && ns().allSatisfy { $0.modifierFlags.contains(.command) })
+        log.clear()
         // the canvas's settings: a place sets, a change adds, clamped; the hue goes round
         canvas.brushSize = 0.5; canvas.opacity = 0.5; canvas.hue = 0.9
         d.drive(.canvasBrushSize, change: SIMD2(0.2, 0), place: nil, phase: .changed)

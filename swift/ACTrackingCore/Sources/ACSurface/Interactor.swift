@@ -82,6 +82,7 @@ public struct SurfaceInteractor: Sendable {
     }
     private struct Count: Sendable { var time: Double; var at: SIMD2<Double>; var count: Int; var fingers: Int }
     private struct Seen: Sendable {
+        var track: Int
         var first: Double
         var last: Double
         var present = false
@@ -433,8 +434,10 @@ public struct SurfaceInteractor: Sendable {
         let known = Set(workspace.things.map(\.id))
         for o in frame.objects {
             guard let id = o.identity, known.contains(id) else { continue }
-            guard var s = things[id] else {
-                things[id] = Seen(first: t, last: t, centre: o.centre, angle: o.angle, outline: o.outline, turnFrom: o.angle, moveFrom: o.centre)
+            // Matching the same saved appearance on a new track gives no
+            // information about how it moved or turned while it was lost.
+            guard var s = things[id], s.track == o.id else {
+                things[id] = Seen(track: o.id, first: t, last: t, centre: o.centre, angle: o.angle, outline: o.outline, turnFrom: o.angle, moveFrom: o.centre)
                 continue
             }
             let unseen = s.hidden || t - s.last > 0.1

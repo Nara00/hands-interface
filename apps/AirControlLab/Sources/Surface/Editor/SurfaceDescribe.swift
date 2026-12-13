@@ -157,6 +157,7 @@ extension Drive {
         case .scroll: return "Scroll"
         case .zoom: return "Zoom"
         case .rotation: return "Rotation"
+        case .objectSteps(let control): return control.title
         case .keys(let f, let b, _): return "Keys \(f.title) / \(b.title)"
         case .canvasBrushSize: return "Brush size"
         case .canvasOpacity: return "Brush opacity"
@@ -168,6 +169,7 @@ extension Drive {
 extension EditorDriveKind {
     var title: String {
         switch self {
+        case .objectSteps: return "Apps, windows or shortcuts"
         case .keys: return "Keys, one press per step"
         default: return make(for: .slide).title
         }

@@ -8,6 +8,13 @@ public struct KeyStroke: Codable, Hashable, Sendable {
     public enum Modifier: String, Codable, Sendable, CaseIterable { case command, option, control, shift, function }
     public var key: UInt16
     public var modifiers: Set<Modifier>
+    // Keep trust marks stable across launches. A Set can otherwise encode
+    // Shift-Command in a different order on the next read of the same file.
+    public func encode(to encoder: Encoder) throws {
+        var box = encoder.container(keyedBy: CodingKeys.self)
+        try box.encode(key, forKey: .key)
+        try box.encode(modifiers.sorted { $0.rawValue < $1.rawValue }, forKey: .modifiers)
+    }
     public init(key: UInt16, modifiers: Set<Modifier> = []) { self.key = key; self.modifiers = modifiers }
 }
 
@@ -82,6 +89,8 @@ public enum Drive: Codable, Hashable, Sendable {
     /// A key pressed once for every `per` of travel (radians for a turn, metres for a slide, a ratio for a
     /// pinch), one key each way: a jog dial that sends the arrow keys.
     case keys(forward: KeyStroke, back: KeyStroke, per: Double)
+    /// One action at each deliberate step of a physical object.
+    case objectSteps(ObjectSteps)
     /// The canvas's brush size and opacity, and its colour's hue.
     case canvasBrushSize, canvasOpacity, canvasHue
 

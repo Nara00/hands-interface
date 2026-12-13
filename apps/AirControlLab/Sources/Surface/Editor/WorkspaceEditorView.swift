@@ -12,6 +12,7 @@ struct WorkspaceEditorView: View {
     @State private var sketch: ACSurface.Shape?
     @State private var circle = false
     @State private var adding = false
+    @State private var objectsTab = false
     @State private var adjusting = false
     @Environment(\.undoManager) private var undoManager
 
@@ -34,6 +35,25 @@ struct WorkspaceEditorView: View {
     }
 
     var body: some View {
+        Group {
+            if let setup = model.setup, let hub {
+                DeskSetupView(hub: hub, setup: setup)
+                    .background { DeskFitObserver(hub: hub, idle: setup.page == .home || setup.page == .objects) }
+                    .onAppear { browse() }
+            } else {
+                editor
+            }
+        }
+        .onAppear { hub?.offerSetup() }
+        .onChange(of: receiving) { if receiving { hub?.offerSetup() } }
+        .onDisappear {
+            hub?.setupAvailable = false
+            model.setup = nil
+        }
+        .onChange(of: model.layoutGeneration) { model.setup = nil }
+    }
+
+    private var editor: some View {
         HStack(spacing: 0) {
             VStack(spacing: 0) {
                 if let placement = model.fingerPlacement {
@@ -69,6 +89,25 @@ struct WorkspaceEditorView: View {
             .background(Color(red: 0.061, green: 0.071, blue: 0.098))
             Divider()
             VStack(spacing: 0) {
+                if let hub, !locked && !adjusting && model.fingerPlacement == nil {
+                    Button { browse(); hub.beginSetup() } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "hand.tap.fill").font(.title2)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Finger setup").font(EditorStyle.title(16))
+                                Text("Hold four fingers on the desk").font(.caption)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                        }
+                        .padding(12).foregroundStyle(Theme.accent)
+                        .background(Theme.accent.opacity(0.11), in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(alignment: .bottomLeading) {
+                            if hub.setupProgress > 0 { ProgressView(value: hub.setupProgress).progressViewStyle(.linear) }
+                        }
+                    }
+                    .buttonStyle(.plain).padding(.horizontal, 16).padding(.top, 12)
+                }
                 if let placement = model.fingerPlacement {
                     FingerPlacementPanel(model: model, placement: placement) { id in
                         selection = .region(id)
@@ -95,7 +134,19 @@ struct WorkspaceEditorView: View {
                     }
                     EditorInspector(model: model, selection: $selection, authorize: authorize)
                 } else {
-                    areaBrowser
+                    if !adding && sketch == nil && tool == nil {
+                        Picker("Controls", selection: $objectsTab) {
+                            Text("Areas · \(model.workspace.regions.count)").tag(false)
+                            Text("Objects · \(model.workspace.things.count)").tag(true)
+                        }
+                        .pickerStyle(.segmented).labelsHidden().controlSize(.large)
+                        .padding(.horizontal, 16).padding(.top, 14)
+                    }
+                    if objectsTab && !adding && sketch == nil && tool == nil {
+                        DeskObjects(model: model, selection: $selection)
+                    } else {
+                        areaBrowser
+                    }
                 }
             }
             .frame(width: 334)
@@ -104,7 +155,10 @@ struct WorkspaceEditorView: View {
         }
         .foregroundStyle(.white)
         .environment(\.colorScheme, .dark)
-        .onAppear { model.refreshProfiles() }
+        .onAppear {
+            model.refreshProfiles()
+            objectsTab = model.workspace.regions.isEmpty && !model.workspace.things.isEmpty
+        }
         .onDisappear { model.fingerPlacement = nil }
         .onChange(of: canPlace) { if !canPlace { model.fingerPlacement = nil } }
         .background {
@@ -113,7 +167,10 @@ struct WorkspaceEditorView: View {
             }
         }
         .onChange(of: selection) {
-            if selection != nil { adding = false; tool = nil; sketch = nil }
+            if let selection {
+                if case .region = selection { objectsTab = false } else { objectsTab = true }
+                adding = false; tool = nil; sketch = nil
+            }
         }
         .onChange(of: locked) { adding = false; tool = nil; sketch = nil }
         .onChange(of: model.layoutGeneration) { browse() }
@@ -133,7 +190,7 @@ struct WorkspaceEditorView: View {
 
     private var backBar: some View {
         HStack {
-            Button(action: browse) { Label("All areas", systemImage: "chevron.left") }
+            Button(action: browse) { Label(objectsTab ? "Objects" : "All areas", systemImage: "chevron.left") }
             Spacer()
             if !locked {
                 Button { selection = nil; adding = true } label: { Label("Add area", systemImage: "plus") }
@@ -298,9 +355,6 @@ struct WorkspaceEditorView: View {
                         }
                     }
                 }
-                if !adding && sketch == nil {
-                    DeskObjects(model: model, selection: $selection)
-                }
             }
             .font(.system(size: 14)).padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -324,7 +378,7 @@ private struct DeskFitObserver: View {
     }
 }
 
-private struct MapFeedStatus: View {
+struct MapFeedStatus: View {
     let model: SurfaceModel
     let hub: SurfaceHub
     @State private var cameraHelp = false
@@ -431,22 +485,46 @@ private struct DeskObjects: View {
     let model: SurfaceModel
     @Binding var selection: EditorSelection?
     var body: some View {
-        if !model.workspace.things.isEmpty {
-            EditorSectionLabel("Objects")
-            ForEach(model.workspace.things) { item in
-                let here = model.mapObjects.contains { $0.identity == item.id }
-                Button { selection = .thing(item.id) } label: {
-                    AreaRow(symbol: "cube", tint: EditorStyle.thing, title: item.name,
-                            subtitle: here ? "On the desk" : "Away")
-                }.buttonStyle(.plain)
-            }
-        }
-        if !model.unknownObjects.isEmpty {
-            DisclosureGroup("Detected objects (\(model.unknownObjects.count))") {
-                ForEach(model.unknownObjects) { object in
-                    EditorAdoptCard(model: model, object: object, selection: $selection)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Object controls").font(EditorStyle.title(21))
+                if model.deskImage == nil {
+                    Label("Start the iPhone preview to detect objects.", systemImage: "video.slash")
+                        .foregroundStyle(.secondary)
+                } else if !model.workspace.isLocked {
+                    Text("Put a card on the desk and lift your hand. Select it below or hold four fingers for setup.")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(model.workspace.things) { item in
+                    let object = model.mapObjects.first { $0.identity == item.id }
+                    let rules = model.workspace.mappings.filter { $0.target == item.id }
+                    Button { selection = .thing(item.id) } label: {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Image(systemName: "cube.fill").foregroundStyle(EditorStyle.thing)
+                                Text(item.name).font(EditorStyle.title(16)).lineLimit(1)
+                                Spacer()
+                                Text(object == nil ? "Away" : object?.isCovered == true ? "Covered" : "In view")
+                                    .font(.caption).foregroundStyle(object == nil ? .secondary : EditorStyle.thing)
+                                Image(systemName: "chevron.right").font(.caption)
+                            }
+                            ForEach(rules) { m in
+                                Label(m.title, systemImage: m.trigger.editorSymbol)
+                                    .font(EditorStyle.body(14, .medium)).lineLimit(2)
+                            }
+                            if rules.isEmpty { Text("Choose a gesture").foregroundStyle(.secondary) }
+                        }
+                        .padding(14).editorCard(highlighted: object != nil, tint: EditorStyle.thing)
+                    }.buttonStyle(.plain)
+                }
+                if !model.workspace.isLocked {
+                    ForEach(model.unknownObjects.filter { $0.isSettled || $0.isAmbiguous }) { object in
+                        EditorAdoptCard(model: model, object: object, selection: $selection)
+                    }
                 }
             }
+            .font(.system(size: 14)).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(18)
         }
     }
 }

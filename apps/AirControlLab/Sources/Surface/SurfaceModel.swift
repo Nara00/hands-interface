@@ -62,6 +62,7 @@ import simd
 
     /// Mappings are carried out. Off: they are only written to the log (every automated run; the app turns it
     /// on for a person: what is put on the desk works at once, which is what the first person to try it expected).
+    var setup: DeskSetup?
     var fingerPlacement: FingerPlacement?
     var isArmed = false { didSet { if isArmed { fingerPlacement = nil } } }
     /// The bare desk is a trackpad: a touch that lands on no control moves the pointer. Nothing has to be drawn
@@ -130,8 +131,10 @@ import simd
     /// A seen object becomes a thing of the workspace, with nothing mapped to it yet. Nil when the workspace
     /// is locked or the object is gone.
     @discardableResult func adopt(objectID: Int, name: String) -> Thing? {
-        guard !workspace.isLocked, let o = frame.objects.first(where: { $0.id == objectID }) else { return nil }
-        let thing = Thing(name: name, appearance: appearanceOf?(objectID) ?? Data(), text: o.text, homeCentre: o.centre, homeAngle: o.angle ?? 0)
+        guard !workspace.isLocked, let o = mapObjects.first(where: { $0.id == objectID }),
+              o.identity == nil, !o.isAmbiguous, let appearance = appearanceOf?(objectID), !appearance.isEmpty,
+              !workspace.things.contains(where: { $0.appearance == appearance }) else { return nil }
+        let thing = Thing(name: name, appearance: appearance, text: o.text, homeCentre: o.centre, homeAngle: o.angle ?? 0)
         workspace.things.append(thing)
         return thing
     }

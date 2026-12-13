@@ -44,12 +44,23 @@ public struct MappingEngine: Sendable {
 
     /// Counted triggers waiting to know they are not the beginning of a higher count, by target and kind.
     private var pending: [String: Pending] = [:]
+    private var counters: [String: StepCounter] = [:]
     private var gestures: [String: Gesture] = [:]
 
     public init() {}
 
     public mutating func step(time t: Double, events: [InteractionEvent], workspace: Workspace, context: Context) -> [Command] {
         var out: [Command] = []
+        if !counters.isEmpty {
+            for (id, counter) in counters {
+                guard let mapping = workspace.mappings.first(where: { $0.id == id }),
+                      mapping.drives == .objectSteps(counter.control), context.satisfies(mapping.conditions),
+                      !events.contains(where: { $0.trigger == .removed && $0.target == mapping.target }) else {
+                    counters[id] = nil
+                    continue
+                }
+            }
+        }
         for e in events {
             switch e.trigger {
             case .tap(let count, let fingers):
@@ -126,6 +137,14 @@ public struct MappingEngine: Sendable {
 
     private mutating func drive(_ m: Mapping, _ e: InteractionEvent, into out: inout [Command]) {
         guard let d = m.drives else { return }
+        if case .objectSteps(let control) = d {
+            var counter = counters[m.id] ?? StepCounter(control: control)
+            if let step = counter.advance(e) {
+                out.append(.drive(d, change: SIMD2(step.direction, 0), place: step.number, phase: .changed, mapping: m.id))
+            }
+            counters[m.id] = counter
+            return
+        }
         let key = "\(m.id)/\(e.source)"
         if e.phase == .began { gestures[key] = Gesture() }
         var g = gestures[key] ?? Gesture()

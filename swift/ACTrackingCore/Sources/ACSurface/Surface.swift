@@ -70,6 +70,9 @@ public struct SurfaceObject: Equatable, Sendable, Identifiable {
     public var isCovered: Bool
     /// A sustained, clear view for showing an unrecognised thing. A named control can still move or be covered.
     public var isSettled = true
+    /// Multiple tracks match the same saved control.
+    public var isAmbiguous = false
+    public var hasAppearance = false
 
     public init(id: Int, identity: String? = nil, outline: [SIMD2<Double>], centre: SIMD2<Double>, angle: Double? = nil, text: String? = nil,
                 colour: SIMD3<Double>? = nil, isCovered: Bool = false) {
