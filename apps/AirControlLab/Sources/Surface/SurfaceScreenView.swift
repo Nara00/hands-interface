@@ -50,6 +50,8 @@ struct SurfaceDeskPanel: View {
             HStack(spacing: 12) {
                 if phoneOn {
                     SurfaceDeskStatus(hub: hub)
+                    // Calibrating or ready, the same on every tab.
+                    if hub.status.receiving { DeskReadinessBadge(hub: hub) }
                 } else {
                     Button(action: connect) {
                         Label("Use iPhone", systemImage: "iphone")
