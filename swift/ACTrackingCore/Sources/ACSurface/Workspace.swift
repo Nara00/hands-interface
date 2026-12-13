@@ -272,6 +272,11 @@ public struct Workspace: Codable, Equatable, Sendable {
     public var marks: [SIMD2<Double>]?
     /// The person's crop in desk metres. Absent in older files and when fitting to the camera.
     public var deskArea: DeskArea?
+    /// The region (`Region.id`) new objects must lie in to be shown and offered as controls: the part of the
+    /// desk the person keeps them on. Nil, or a region that no longer exists: the whole desk. The finder
+    /// outlines whatever differs from the empty desk it learnt, and a desk in use holds a laptop, a glass and
+    /// the person's own arms; this says which of it is hers to use. Absent in older files.
+    public var objectZone: String?
 
     public init(name: String, regions: [Region] = [], things: [Thing] = [], mappings: [Mapping] = [], isLocked: Bool = false) {
         self.name = name; self.regions = regions; self.things = things; self.mappings = mappings; self.isLocked = isLocked
@@ -292,6 +297,7 @@ public struct Workspace: Codable, Equatable, Sendable {
         isLocked = try file.decode(Bool.self, forKey: .isLocked)
         marks = try file.decodeIfPresent([SIMD2<Double>].self, forKey: .marks)
         deskArea = try file.decodeIfPresent(DeskArea.self, forKey: .deskArea)
+        objectZone = try file.decodeIfPresent(String.self, forKey: .objectZone)
     }
 
     public func encoded() throws -> Data {

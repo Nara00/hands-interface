@@ -53,6 +53,26 @@ enum EditorChecks {
                   && ObjectSight.strangers(objects: [twin, other]) == "2 things you can add", lines.map(\.state))
         }
 
+        // A place marked for objects: what lies outside it is not shown, offered or counted; a control already
+        // named counts anywhere; with no place marked, or the area deleted, the whole desk counts again.
+        do {
+            let desk = SurfaceModel(defaults: nil)
+            let named = SurfaceObject(id: 1, identity: "cup", outline: [], centre: SIMD2(0.5, 0.5))
+            let inside = SurfaceObject(id: 2, outline: [], centre: SIMD2(0.01, 0.31)), outside = SurfaceObject(id: 3, outline: [], centre: SIMD2(0.5, 0.31))
+            func shown() -> [Int] {
+                desk.show(frame: SurfaceFrame(time: 1, objects: [named, inside, outside]), regionsNow: [:])
+                return desk.mapObjects.map(\.id)
+            }
+            let whole = shown()
+            let id = desk.editorMarkObjectZone() ?? ""
+            desk.editorSetShape(region: id, display: .rect(centre: SIMD2(0, 0.3), size: SIMD2(0.2, 0.2), angle: 0), pose: nil)
+            let marked = shown(), again = desk.editorMarkObjectZone()
+            let file = (try? desk.workspace.encoded()).flatMap { try? Workspace.decode($0) }
+            desk.editorDeleteRegion(id)
+            check("objectsCountOnlyInTheMarkedPlace", whole == [1, 2, 3] && marked == [1, 2] && again == id && desk.workspace.regions.isEmpty
+                  && file?.objectZone == id && shown() == [1, 2, 3], marked)
+        }
+
         // "When turned" on a seen object's card: one choice gives the object the app's name, the Turn rule and
         // the pair of rules that binds it to the app; an object without a direction is left alone.
         do {

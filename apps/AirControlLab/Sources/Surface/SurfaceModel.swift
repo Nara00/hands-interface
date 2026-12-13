@@ -278,7 +278,9 @@ import simd
         if indexFocus != focus { indexFocus = focus }
         frame = f
         if mapTouches != f.touches { mapTouches = f.touches }
-        if mapObjects != f.objects { mapObjects = f.objects }
+        // What the screen shows and offers of the things found: with a place marked for objects, only what lies in it.
+        let shown = Self.objectsShown(f.objects, zone: objectZoneShape(regionsNow: r))
+        if mapObjects != shown { mapObjects = shown }
         if regionsNow != r { regionsNow = r }
         if var pending = fingerPlacement, pending.spot == nil {
             pending.observe(f.touches)

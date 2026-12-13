@@ -513,9 +513,10 @@ private struct AreaRow: View {
     }
 }
 
-private struct DeskObjects: View {
+struct DeskObjects: View {
     let model: SurfaceModel
     @Binding var selection: EditorSelection?
+    @Environment(\.undoManager) var undoManager
     @State private var others = false
     var body: some View {
         ScrollView {
@@ -528,6 +529,7 @@ private struct DeskObjects: View {
                     Text("Put a card on the desk and lift your hand. Select it below or hold four fingers for setup.")
                         .foregroundStyle(.secondary)
                 }
+                if model.deskImage != nil { zone }
                 ForEach(model.workspace.things) { item in
                     let object = model.mapObjects.first { $0.identity == item.id }
                     let rules = model.workspace.mappings.filter { $0.target == item.id }
@@ -572,6 +574,37 @@ private struct DeskObjects: View {
             }
             .font(.system(size: 14)).fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading).padding(18)
+        }
+    }
+}
+
+extension DeskObjects {
+    /// Where objects count: the whole desk, or one area marked with the mouse.
+    @ViewBuilder var zone: some View {
+        let locked = model.workspace.isLocked
+        if let id = model.workspace.objectZone, let region = model.workspace.regions.first(where: { $0.id == id }) {
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Objects count only inside “\(region.name)”", systemImage: "rectangle.dashed")
+                    .font(EditorStyle.body(14, .semibold)).foregroundStyle(EditorStyle.thing)
+                Text("Anything outside it is ignored: not outlined, not offered. Drag or resize the area on the map.")
+                    .foregroundStyle(.secondary)
+                HStack {
+                    EditorPill(title: "Select the area", symbol: "scope", tint: EditorStyle.thing) { selection = .region(id) }
+                        .help("Select the area on the map to move or resize it.")
+                    EditorPill(title: "Whole desk", tint: .white) { model.editorClearObjectZone(undoManager: undoManager) }
+                        .disabled(locked).help("Let objects count anywhere on the desk again. The area stays until you delete it.")
+                }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                EditorPill(title: "Mark where the objects are", symbol: "rectangle.dashed", tint: EditorStyle.thing, filled: true, size: 15) {
+                    if let id = model.editorMarkObjectZone(undoManager: undoManager) { selection = .region(id) }
+                }
+                .disabled(locked).opacity(locked ? 0.4 : 1)
+                .help("Add an area to the map and move it over the place you keep your objects. Things outside it are ignored.")
+                Text("For a desk with more on it than your objects: a laptop, a glass, your arms at the trackpad.")
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }
