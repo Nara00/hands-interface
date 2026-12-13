@@ -149,7 +149,7 @@ enum DeskPlacement {
                               detail: "Fingers apart\(place). Hold it still for a moment.", hand: hand)
             }
             return Advice(step: .hand, head: "Good here. Leave it still.",
-                          detail: "Next, choose Check my hand to see whether the phone sees all five fingertips and their touches.", hand: hand)
+                          detail: "Next: clear the desk and choose Learn the empty desk. Then Check my hand shows whether all five fingertips and their touches are seen.", hand: hand)
         case .missing(let fingers, let atEdge):
             let fix = atEdge ? "Your hand is at the edge of the picture: move it toward the middle, or the phone back a little."
                              : "Spread your fingers and keep the hand flat. If they stay missing, bring the phone a little nearer."
@@ -328,6 +328,12 @@ struct DeskPlacementGuide: View {
     @State private var sample: DeskPlacement.Sample?
     @State private var sampleStart = 0.0
     @State private var lastLine: String?
+    /// Learning the empty desk as a step the person starts: a countdown to get the hands out, then the hub's
+    /// own "learn the empty desk again", then a plain "done".
+    private enum Learn: Equatable { case idle, counting(until: Date), learning, done(Date) }
+    @State private var learn = Learn.idle
+    /// Seconds between the click and the learning: time to take the hand off the mouse and out of view.
+    private static let learnCountdown = 4.0
     /// Seconds: five of a flat hand, then time to lift and tap each finger once.
     private static let sampleLength = 15.0
     private static let letters = ["T", "I", "M", "R", "L"]
@@ -342,10 +348,19 @@ struct DeskPlacementGuide: View {
         let target = DeskPlacement.Target()
         let advice = DeskPlacement.advise(pose, checking: checking, tips: tips, handAtEdge: handAtEdge, holding: wasGood, target: target)
         let good = advice.step == .done || (advice.poseGood && !checking)
+        let readiness = DeskReadinessStore.shared.state(hub)
+        // While the empty desk is being learnt, that is the one thing the page says.
+        let words: (head: String, detail: String) = {
+            switch learn {
+            case .counting: return ("Take your hands out of view", "The empty desk is learnt when the count ends. Whatever lies on the desk then becomes part of it: clear it first.")
+            case .learning: return (readiness.isCalibrating ? "Learning the empty desk…" : readiness.title, readiness.detail)
+            case .idle, .done: return (advice.head, advice.detail)
+            }
+        }()
         VStack(spacing: 10) {
-            Text(advice.head).font(.system(size: 26, weight: .bold)).foregroundStyle(good ? Theme.pinch : Color.primary)
+            Text(words.head).font(.system(size: 26, weight: .bold)).foregroundStyle(good && !isCounting && learn != .learning ? Theme.pinch : Color.primary)
                 .lineLimit(1).minimumScaleFactor(0.7).frame(height: 32)
-            Text(advice.detail).font(.system(size: 15)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(words.detail).font(.system(size: 15)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .lineLimit(2).frame(maxWidth: 760).frame(height: 40, alignment: .top)
             if pose.receiving {
                 HStack(alignment: .top, spacing: 30) {
@@ -375,9 +390,10 @@ struct DeskPlacementGuide: View {
                         // The fingertips are followed only while the check is on (this is what reads every frame).
                         Color.clear.frame(width: 0, height: 0).onChange(of: hub.model.frame.time) { _, time in follow(time, pose: pose) }
                     } else {
+                        learnControls(readiness, poseGood: advice.poseGood)
                         // (enabled outside the range too: a position is measured before it is known to be good)
                         Group {
-                            if advice.poseGood {
+                            if advice.poseGood && readiness.isReady {
                                 Button("Check my hand") { checking = true }.buttonStyle(.borderedProminent)
                             } else {
                                 Button("Check my hand") { checking = true }.disabled(!pose.deskSeen)
@@ -401,7 +417,54 @@ struct DeskPlacementGuide: View {
         }
         // (from the first drawing on: a stand already in place is held too)
         .onChange(of: advice.poseGood, initial: true) { _, good in wasGood = good }
-        .onChange(of: pose.receiving) { _, on in if !on { stopChecking() } }
+        .onChange(of: pose.receiving) { _, on in if !on { stopChecking(); learn = .idle } }
+        .onChange(of: hub.status.learning) { _, learning in
+            if learn == .learning, !learning { learn = .done(Date()) }
+        }
+        // (a move of the phone undoes the "done": the top bar says to learn the desk again)
+        .onChange(of: hub.status.reframing) { _, moving in if moving, learn != .idle { learn = .idle } }
+    }
+
+    private var isCounting: Bool { if case .counting = learn { return true }; return false }
+
+    /// The step between the camera and the hand: the empty desk, learnt when the person says.
+    @ViewBuilder private func learnControls(_ readiness: DeskReadiness, poseGood: Bool) -> some View {
+        switch learn {
+        case .counting(let until):
+            TimelineView(.periodic(from: .now, by: 0.25)) { context in
+                Text(String(format: "Hands out of view · learning in %.0f s", max(0, until.timeIntervalSince(context.date)).rounded(.up)))
+                    .font(.callout.monospacedDigit()).foregroundStyle(EditorStyle.warning).frame(width: 260)
+            }
+            Button("Cancel") { learn = .idle }
+        case .learning:
+            Text(readiness.isCalibrating ? "Learning · keep hands out of view" : readiness.title)
+                .font(.callout).foregroundStyle(EditorStyle.warning).frame(width: 260)
+            Button("Cancel") { learn = .idle }
+        case .idle, .done:
+            if case .done = learn, readiness.isReady {
+                Label("Done · empty desk learnt", systemImage: "checkmark.circle.fill").font(.callout).foregroundStyle(Theme.pinch)
+            }
+            Group {
+                if poseGood && !readiness.isReady {
+                    Button("Learn the empty desk") { startLearning() }.buttonStyle(.borderedProminent)
+                } else {
+                    Button(readiness.isReady ? "Learn the empty desk again" : "Learn the empty desk") { startLearning() }
+                }
+            }
+            .disabled(!pose.deskSeen)
+            .help("Clear the desk first. You get a few seconds to take your hands out of the phone's view; then it learns what the empty desk looks like, so that objects and hands stand out from it.")
+        }
+    }
+
+    private func startLearning() {
+        let until = Date().addingTimeInterval(Self.learnCountdown)
+        learn = .counting(until: until)
+        // (GCD, as everywhere in this app; a cancelled or restarted count is told by its own end time)
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.learnCountdown) {
+            guard learn == .counting(until: until) else { return }
+            hub.relearnDesk()
+            learn = .learning
+        }
     }
 
     private func stopChecking() {
