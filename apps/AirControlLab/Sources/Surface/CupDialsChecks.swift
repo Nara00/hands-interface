@@ -11,9 +11,10 @@ extension CupDials {
         func check(_ name: String, _ pass: Bool, _ seen: Any) { out[name] = ["pass": pass, "seen": "\(seen)"]; ok = ok && pass }
 
         /// A spoon as the desk picture has it: 14 cm by 4.5 cm, at `angle`.
-        func spoon(_ id: Int, at c: SIMD2<Double>, angle: Double, covered: Bool = false, size: SIMD2<Double> = SIMD2(0.14, 0.045)) -> SurfaceObject {
+        func spoon(_ id: Int, at c: SIMD2<Double>, angle: Double, covered: Bool = false, size: SIMD2<Double> = SIMD2(0.14, 0.045),
+                   colour: SIMD3<Double> = SIMD3(0.90, 0.87, 0.78)) -> SurfaceObject {
             let u = SIMD2(cos(angle), sin(angle)) * size.x / 2, v = SIMD2(-sin(angle), cos(angle)) * size.y / 2
-            var o = SurfaceObject(id: id, outline: [c - u - v, c + u - v, c + u + v, c - u + v], centre: c, isCovered: covered)
+            var o = SurfaceObject(id: id, outline: [c - u - v, c + u - v, c + u + v, c - u + v], centre: c, colour: colour, isCovered: covered)
             o.isSettled = true
             return o
         }
@@ -42,10 +43,12 @@ extension CupDials {
         }
         typealias Turn = CupDialReader.Turn
 
-        // a mouse beside the cups is not a spoon; with it there, three are still three
-        let mouse = spoon(99, at: SIMD2(-0.20, 0.30), angle: 0.3, size: SIMD2(0.11, 0.065))
+        // a mouse beside the cups is not a spoon, and neither is a sliver of wood grain the size of one (the
+        // real desk showed many, with the wood's colour as measured): with them there, three are still three
+        let mouse = spoon(99, at: SIMD2(-0.20, 0.30), angle: 0.3, size: SIMD2(0.11, 0.065), colour: SIMD3(0.07, 0.11, 0.14))
+        let sliver = spoon(98, at: SIMD2(0.25, 0.40), angle: -0.5, size: SIMD2(0.09, 0.015), colour: SIMD3(0.98, 0.84, 0.70))
         var angles = [20 * degree, -10 * degree, 60 * degree]
-        let learning = run(1.5, angles, extra: [mouse])
+        let learning = run(1.5, angles, extra: [mouse, sliver])
         check("threeSpoonsBecomeTheCupsFarthestFirst", learning.isEmpty && reader.cups.count == 3 && reader.cups.map(\.centre) == places, reader.cups.map(\.centre))
 
         // the middle cup turned 35° to the right under a hand: nothing while the hand is there, one step after

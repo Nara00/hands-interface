@@ -26,8 +26,14 @@ struct CupDialReader {
     struct Tuning {
         /// A spoon as the desk picture shows it (enlarged by its height above the desk): length in metres, and
         /// how many times longer than wide at least.
-        var length = 0.07...0.28
+        var length = 0.045...0.28
         var elongation = 1.8
+        /// A spoon is white: its darkest colour channel at least this much of its brightest, and the mean of
+        /// the three at least `brightness`. Measured on the oak desk (2026-12-13): spoons 0.90 0.87 0.78 and
+        /// 0.88 0.91 0.92; the wood and slivers of its grain 0.53 0.40 0.28 up to 0.98 0.84 0.70 (0.5 to 0.7
+        /// of the brightest); grey things 0.56 0.58 0.56 and darker.
+        var whiteness = 0.78
+        var brightness = 0.68
         /// Exactly `count` such things, still for this long with no hand near, are the cups.
         var count = 3
         var learnDelay = 1.0
@@ -112,6 +118,11 @@ struct CupDialReader {
         return r
     }
 
+    func isWhite(_ colour: SIMD3<Double>?) -> Bool {
+        guard let c = colour, c.max() > 0 else { return false }
+        return c.min() / c.max() >= tuning.whiteness && (c.x + c.y + c.z) / 3 >= tuning.brightness
+    }
+
     private func isClear(_ centre: SIMD2<Double>, of hands: [SurfaceHand]) -> Bool {
         // the stretch of desk from where the spoon is seen to where the cup may really stand
         let a = centre, b = centre * (1 - tuning.nearer)
@@ -130,14 +141,17 @@ struct CupDialReader {
         var spoons: [(centre: SIMD2<Double>, angle: Double, length: Double, calm: Bool)] = []
         for o in objects {
             guard let a = Self.axis(of: o.outline), a.width > 0 else { continue }
-            guard tuning.length.contains(a.length) || !cups.isEmpty, a.length / a.width >= tuning.elongation || !cups.isEmpty else { continue }
-            spoons.append((o.centre, a.angle, a.length, o.isSettled && !o.isCovered && isClear(o.centre, of: hands)))
+            // (once the cups are known, what stands where a cup stood is looked at whatever its size: a hand
+            // joined to the spoon must be seen as "not a spoon now", not as nothing)
+            let spoonLike = tuning.length.contains(a.length) && a.length / a.width >= tuning.elongation && isWhite(o.colour)
+            guard spoonLike || !cups.isEmpty else { continue }
+            spoons.append((o.centre, a.angle, a.length, spoonLike && o.isSettled && !o.isCovered && isClear(o.centre, of: hands)))
         }
 
         lastLook = objects.map { o -> String in
             guard let a = Self.axis(of: o.outline) else { return "#\(o.id) no outline" }
             // (the colour too: a white spoon and a sliver of wood grain can be the same size)
-            let c = o.colour.map { String(format: " rgb %.2f %.2f %.2f", $0.x, $0.y, $0.z) } ?? ""
+            let c = (o.colour.map { String(format: " rgb %.2f %.2f %.2f", $0.x, $0.y, $0.z) } ?? "") + (isWhite(o.colour) ? " WHITE" : "")
             return String(format: "#%d at %.0f,%.0f cm %.1fx%.1f cm %.0f°%@%@%@%@", o.id, o.centre.x * 100, o.centre.y * 100, a.length * 100, a.width * 100,
                           a.angle * 180 / .pi, c, o.isSettled ? "" : " moving", o.isCovered ? " covered" : "", isClear(o.centre, of: hands) ? "" : " hand-near")
         }.joined(separator: " | ")
