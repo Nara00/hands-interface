@@ -46,6 +46,7 @@ targets:
       properties:
         CFBundleDisplayName: Air Control Lab
         CFBundleName: AirControlLab
+        CFBundleIconFile: AppIcon
         LSApplicationCategoryType: public.app-category.developer-tools
         NSMicrophoneUsageDescription: Air Control Lab listens while you dictate, and for taps and knocks on the desk while you have "Listen for knocks" on. Sound is worked on in this Mac and not kept.
         NSSpeechRecognitionUsageDescription: Air Control Lab turns what you dictate into text, on this Mac.
