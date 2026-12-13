@@ -92,8 +92,17 @@ enum DeskPlacement {
     }
 
     /// One thing to do at a time, the one that matters most first: a desk, then the tilt (it decides whether
-    /// there is a desk at all), then the height, then the hand.
-    static func advise(_ pose: Pose, tips: [Tip] = [], handAtEdge: Bool = false, target: Target = Target()) -> Advice {
+    /// there is a desk at all), then the height. The hand comes after the camera and only when asked for
+    /// (`checking`): hands pass through the picture all the time and must not change what the guide says.
+    ///
+    /// `holding` says the pose was good a moment ago: it then stays good until it is a whole centimetre or
+    /// degree outside the range, so that a stand standing at the range's edge does not flip the advice.
+    static func advise(_ pose: Pose, checking: Bool = false, tips: [Tip] = [], handAtEdge: Bool = false, holding: Bool = false, target: Target = Target()) -> Advice {
+        var target = target
+        if holding {
+            target.height = target.height.lowerBound - 0.01...target.height.upperBound + 0.01
+            target.lookingDown = target.lookingDown.lowerBound - 1...target.lookingDown.upperBound + 1
+        }
         guard pose.receiving else {
             return Advice(step: .connect, head: "Waiting for iPhone",
                           detail: "Start Desk on the iPhone and stand it with the rear camera looking at your desk.")
@@ -130,13 +139,17 @@ enum DeskPlacement {
                           detail: String(format: "The camera is %.0f cm above the desk. Fingers were seen best at %@. %@", cm, range, why),
                           heightOff: height)
         }
-        let hand = hand(tips, atEdge: handAtEdge)
+        let hand = checking ? hand(tips, atEdge: handAtEdge) : .none
         func names(_ fingers: [Finger]) -> String { fingers.map { String(describing: $0) }.joined(separator: ", ") }
         switch hand {
         case .none:
             let place = reach(pose).map { String(format: ", about %.0f cm in front of the stand", $0 * 100) } ?? ""
-            return Advice(step: .hand, head: "Good here",
-                          detail: "Leave the phone still. Now lay one hand flat on the desk, fingers apart\(place).", hand: hand)
+            if checking {
+                return Advice(step: .hand, head: "Lay your open hand flat on the desk",
+                              detail: "Fingers apart\(place). Hold it still for a moment.", hand: hand)
+            }
+            return Advice(step: .hand, head: "Good here. Leave it still.",
+                          detail: "Next, choose Check my hand to see whether the phone sees all five fingertips and their touches.", hand: hand)
         case .missing(let fingers, let atEdge):
             let fix = atEdge ? "Your hand is at the edge of the picture: move it toward the middle, or the phone back a little."
                              : "Spread your fingers and keep the hand flat. If they stay missing, bring the phone a little nearer."
@@ -149,8 +162,32 @@ enum DeskPlacement {
             return Advice(step: .hand, head: "5 fingertips seen, \(5 - fingers.count) touching",
                           detail: "With the hand flat, \(names(fingers)) read\(fingers.count == 1 ? "s" : "") as lifted. Keep the hand flat and choose My hand is flat.", hand: hand)
         case .flat:
-            return Advice(step: .done, head: "Good here",
-                          detail: "All five fingertips are seen and read as touching. Lift one finger at a time: only that one should switch to lifted.", hand: hand)
+            return Advice(step: .done, head: "All five fingertips touch",
+                          detail: "Lift one finger at a time: only that one should switch to lifted. Then lift the hand: none should read as touching.", hand: hand)
+        }
+    }
+
+    /// The hand being checked, held steady: the same hand while it is in view (a second hand reaching for the
+    /// Mac does not take over), and a fingertip the tracker drops for a few frames stays as it was.
+    struct HandHold {
+        /// Seconds a fingertip, or the whole hand, may go unseen before it counts as gone.
+        var hold = 0.4
+        private(set) var hand: Int?
+        private var last: [Finger: Tip] = [:]
+        private var seenAt: [Finger: Double] = [:]
+        private var time = -Double.infinity
+
+        mutating func update(_ hands: [Int: [Tip]], time now: Double) -> [Tip] {
+            if now < time { self = HandHold(hold: hold) }
+            time = now
+            let lastSeen = seenAt.values.max() ?? -.infinity
+            if hand.map({ hands[$0]?.isEmpty ?? true }) ?? true, now - lastSeen > hold {
+                // (the fuller hand; the lower number on a tie, so that two equal hands do not alternate)
+                hand = hands.filter { !$0.value.isEmpty }.max { ($0.value.count, -$0.key) < ($1.value.count, -$1.key) }?.key
+                last = [:]; seenAt = [:]
+            }
+            for tip in hand.flatMap({ hands[$0] }) ?? [] { last[tip.finger] = tip; seenAt[tip.finger] = now }
+            return Finger.allCases.compactMap { f in seenAt[f].flatMap { now - $0 <= hold ? last[f] : nil } }
         }
     }
 
@@ -233,18 +270,36 @@ enum DeskPlacement {
         // a millimetre of jitter at the edge of the range must not flip the advice
         check("edgeDoesNotFlicker", advise(pose(36.4, 43.6)).poseGood && !advise(pose(36.6, 47)).poseGood)
         let empty = advise(pose(32, 47))
-        check("asksForAHand", empty.step == .hand && empty.hand == .none && empty.detail.contains("30 cm in front"))
-        let three = advise(pose(32, 47), tips: tips([.thumb, .index, .middle]))
+        check("goodHere", empty.step == .hand && empty.hand == .none && empty.head == "Good here. Leave it still.")
+        // hands in the picture change nothing until the check is asked for
+        check("handsIgnoredUntilAsked", advise(pose(32, 47), tips: tips([.thumb, .index])) == empty)
+        let asked = advise(pose(32, 47), checking: true)
+        check("asksForAHand", asked.step == .hand && asked.hand == .none && asked.head == "Lay your open hand flat on the desk" && asked.detail.contains("30 cm in front"))
+        let three = advise(pose(32, 47), checking: true, tips: tips([.thumb, .index, .middle]))
         check("fingersMissing", three.hand == .missing([.ring, .little], atEdge: false) && three.head == "3 of 5 fingertips seen" && three.detail.contains("nearer"))
-        check("fingersMissingAtEdge", advise(pose(32, 47), tips: tips([.thumb, .index, .middle]), handAtEdge: true).detail.contains("edge of the picture"))
-        let blind = advise(pose(32, 47), tips: tips(blind: [.ring]))
+        check("fingersMissingAtEdge", advise(pose(32, 47), checking: true, tips: tips([.thumb, .index, .middle]), handAtEdge: true).detail.contains("edge of the picture"))
+        let blind = advise(pose(32, 47), checking: true, tips: tips(blind: [.ring]))
         check("noHeight", blind.hand == .noHeight([.ring]) && blind.step == .hand)
-        let lifted = advise(pose(32, 47), tips: tips(lifted: [.index]))
+        let lifted = advise(pose(32, 47), checking: true, tips: tips(lifted: [.index]))
         check("oneLifted", lifted.hand == .lifted([.index]) && lifted.head == "5 fingertips seen, 4 touching" && lifted.detail.contains("index reads as lifted"))
-        let done = advise(pose(32, 47), tips: tips())
-        check("flatHandIsDone", done.step == .done && done.hand == .flat && done.head == "Good here")
+        let done = advise(pose(32, 47), checking: true, tips: tips())
+        check("flatHandIsDone", done.step == .done && done.hand == .flat && done.head == "All five fingertips touch")
         // a hand never hides a bad pose
-        check("poseBeforeHand", advise(pose(64, 47), tips: tips()).step == .height)
+        check("poseBeforeHand", advise(pose(64, 47), checking: true, tips: tips()).step == .height)
+
+        // a stand at the edge of the range: good stays good until a whole unit outside
+        check("holdsAtTheEdge", !advise(pose(27, 47)).poseGood && advise(pose(27, 47), holding: true).poseGood
+              && !advise(pose(26, 47), holding: true).poseGood && advise(pose(32, 57), holding: true).poseGood)
+        // the hand being checked: a dropped fingertip is held, a second hand does not take over, a gone hand goes
+        var hold = HandHold()
+        let whole = tips(), other = tips([.index, .middle])
+        check("holdTakesFullerHand", hold.update([0: other, 1: whole], time: 0).count == 5 && hold.hand == 1)
+        check("holdKeepsDroppedTip", hold.update([0: other, 1: tips([.thumb, .index, .middle, .ring])], time: 0.1).count == 5)
+        check("holdDropsLostTip", hold.update([0: other, 1: tips([.thumb, .index, .middle, .ring])], time: 0.6).count == 4)
+        check("holdKeepsItsHand", hold.update([0: whole, 1: tips([.thumb, .index])], time: 0.7).count == 4 && hold.hand == 1)
+        check("holdBridgesAGap", hold.update([0: other], time: 0.9).count == 4 && hold.hand == 1)
+        check("holdMovesOn", hold.update([0: other], time: 1.4).map(\.finger) == [.index, .middle] && hold.hand == 0)
+        check("holdEmpties", hold.update([:], time: 2).isEmpty)
 
         // the measurement: 60 frames flat, then the index lifts for 12 and comes back
         var sample = Sample()
@@ -258,10 +313,18 @@ enum DeskPlacement {
     }
 }
 
-/// The placement guide on Desk › Camera: what to move and which way, and the flat-hand check. It reads the
-/// fingertips every frame, so it is its own view: the camera picture beside it is not redrawn for a finger.
+/// The placement guide on Desk › Camera: what to move and which way, and the flat-hand check.
+///
+/// The instruction follows the phone's pose only. Hands come and go in the picture all the time (the Mac's own
+/// trackpad is often in view), so the fingertips are looked at only while the person asks for the check, and
+/// every row keeps its height whatever it says: nothing under it moves.
 struct DeskPlacementGuide: View {
     let hub: SurfaceHub
+    @State private var checking = false
+    @State private var hold = DeskPlacement.HandHold()
+    @State private var tips: [DeskPlacement.Tip] = []
+    @State private var handAtEdge = false
+    @State private var wasGood = false
     @State private var sample: DeskPlacement.Sample?
     @State private var sampleStart = 0.0
     @State private var lastLine: String?
@@ -274,71 +337,96 @@ struct DeskPlacementGuide: View {
         return DeskPlacement.Pose(receiving: s.receiving, deskSeen: s.deskFound || s.deskGuessed, height: s.cameraHeight, lookingDown: s.lookingDown)
     }
 
-    /// The hand with the most fingertips: the one being checked.
-    private var touches: [SurfaceTouch] {
-        // A packet without a desk plane can leave the last good frame in the model.
-        guard pose.receiving, pose.deskSeen else { return [] }
-        let hands = Dictionary(grouping: hub.model.frame.touches, by: \.hand)
-        return hands.values.max { $0.count < $1.count } ?? []
-    }
-
-    private func atEdge(_ touches: [SurfaceTouch]) -> Bool {
-        // (3 cm: the piece of desk in view is kept in whole centimetres and follows the phone a second late)
-        let e = hub.model.extent, margin = 0.03
-        return touches.contains { $0.at.x < e.lo.x + margin || $0.at.y < e.lo.y + margin || $0.at.x > e.hi.x - margin || $0.at.y > e.hi.y - margin }
-    }
-
     var body: some View {
-        let pose = pose, touches = touches
-        let tips = touches.map { DeskPlacement.Tip(finger: $0.finger, height: $0.height, isDown: $0.isDown) }
+        let pose = pose
         let target = DeskPlacement.Target()
-        let advice = DeskPlacement.advise(pose, tips: tips, handAtEdge: atEdge(touches), target: target)
-        let good = advice.step == .done || (advice.step == .hand && advice.hand == .none)
+        let advice = DeskPlacement.advise(pose, checking: checking, tips: tips, handAtEdge: handAtEdge, holding: wasGood, target: target)
+        let good = advice.step == .done || (advice.poseGood && !checking)
         VStack(spacing: 10) {
             Text(advice.head).font(.system(size: 26, weight: .bold)).foregroundStyle(good ? Theme.pinch : Color.primary)
+                .lineLimit(1).minimumScaleFactor(0.7).frame(height: 32)
             Text(advice.detail).font(.system(size: 15)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                .frame(maxWidth: 760).fixedSize(horizontal: false, vertical: true)
+                .lineLimit(2).frame(maxWidth: 760).frame(height: 40, alignment: .top)
             if pose.receiving {
                 HStack(alignment: .top, spacing: 30) {
                     gauge("HEIGHT", pose.deskSeen ? pose.height * 100 : nil, "cm", target.height.lowerBound * 100...target.height.upperBound * 100,
                           scale: 10...70, off: advice.heightOff, low: "Raise", high: "Lower")
                     gauge("LOOKING DOWN", pose.lookingDown, "°", target.lookingDown, scale: 0...90, off: advice.tiltOff, low: "Tilt down", high: "Tilt up")
-                    fingers(tips)
+                    // Step two, after the camera: shown only while the person checks a hand.
+                    if checking { fingers(tips) }
                 }
+                .frame(height: 78)
                 HStack(spacing: 14) {
-                    Button("My hand is flat") { hub.learnRest() }
-                        .disabled(tips.isEmpty)
-                        .help("Lay your hand flat first. The height each finger has now becomes its resting height.")
-                    if let sample {
-                        let left = max(0, Self.sampleLength - (hub.model.frame.time - sampleStart))
-                        Text(left > 10 ? String(format: "Keep the hand flat · %.0f s", left) : String(format: "Lift and tap each finger once · %.0f s", left))
-                            .font(.callout.monospacedDigit()).foregroundStyle(EditorStyle.warning)
-                        Button("Cancel") { self.sample = nil }
-                        Color.clear.frame(width: 0, height: 0).onChange(of: hub.model.frame.time) { _, time in
-                            var next = sample
-                            next.add(pose, tips: tips)
-                            if time - sampleStart >= Self.sampleLength { finish(next) } else { self.sample = next }
+                    if checking {
+                        Button("My hand is flat") { hub.learnRest() }
+                            .disabled(tips.isEmpty)
+                            .help("Lay your hand flat first. The height each finger has now becomes its resting height.")
+                        if sample != nil {
+                            let left = max(0, Self.sampleLength - (hub.model.frame.time - sampleStart))
+                            Text(left > 10 ? String(format: "Keep the hand flat · %.0f s", left) : String(format: "Lift and tap each finger once · %.0f s", left))
+                                .font(.callout.monospacedDigit()).foregroundStyle(EditorStyle.warning).frame(width: 250)
+                            Button("Cancel") { sample = nil }
+                        } else {
+                            Button("Measure this position") { sampleStart = hub.model.frame.time; sample = DeskPlacement.Sample() }
+                                .disabled(!pose.deskSeen || Dictation.isAutomatedRun)
+                                .help("15 seconds: a flat hand for five, then lift and tap each finger once. Writes one line of numbers for this stand position.")
+                            Button("Done") { stopChecking() }
                         }
+                        // The fingertips are followed only while the check is on (this is what reads every frame).
+                        Color.clear.frame(width: 0, height: 0).onChange(of: hub.model.frame.time) { _, time in follow(time, pose: pose) }
                     } else {
-                        Button("Measure this position") { sampleStart = hub.model.frame.time; sample = DeskPlacement.Sample() }
-                            .disabled(!advice.poseGood && !pose.deskSeen || Dictation.isAutomatedRun)
-                            .help("15 seconds: a flat hand for five, then lift and tap each finger once. Writes one line of numbers for this stand position.")
+                        // (enabled outside the range too: a position is measured before it is known to be good)
+                        Group {
+                            if advice.poseGood {
+                                Button("Check my hand") { checking = true }.buttonStyle(.borderedProminent)
+                            } else {
+                                Button("Check my hand") { checking = true }.disabled(!pose.deskSeen)
+                            }
+                        }
+                        .help("Lay one hand flat on the desk to see which fingertips the phone sees and which read as touching.")
                     }
                 }
-                .controlSize(.regular)
+                .controlSize(.regular).frame(height: 28)
+                let reach = DeskPlacement.reach(pose)
+                Text(String(format: "The middle of the picture lands %.0f cm in front of the stand. Keep objects and your hand within about %.0f cm of the stand's foot: farther away, small things broke up.", (reach ?? 0) * 100, target.near * 100))
+                    .font(.callout).foregroundStyle((reach ?? 0) > target.near + 0.10 ? AnyShapeStyle(EditorStyle.warning) : AnyShapeStyle(.secondary))
+                    .lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: 900).opacity(reach == nil ? 0 : 1)
                 if let lastLine {
                     Text(lastLine).font(.system(size: 10.5, design: .monospaced)).foregroundStyle(.tertiary)
                         .textSelection(.enabled).lineLimit(3).frame(maxWidth: 900)
-                }
-                if let reach = DeskPlacement.reach(pose) {
-                    Text(String(format: "The middle of the picture lands %.0f cm in front of the stand. Keep objects and your hand within about %.0f cm of the stand's foot: farther away, small things broke up.", reach * 100, target.near * 100))
-                        .font(.callout).foregroundStyle(reach > target.near + 0.10 ? AnyShapeStyle(EditorStyle.warning) : AnyShapeStyle(.secondary))
-                        .multilineTextAlignment(.center).frame(maxWidth: 760).fixedSize(horizontal: false, vertical: true)
                 }
                 Text("Provisional ranges: from a few stand positions tried on one desk.")
                     .font(.caption).foregroundStyle(.tertiary)
             }
         }
+        // (from the first drawing on: a stand already in place is held too)
+        .onChange(of: advice.poseGood, initial: true) { _, good in wasGood = good }
+        .onChange(of: pose.receiving) { _, on in if !on { stopChecking() } }
+    }
+
+    private func stopChecking() {
+        checking = false; sample = nil; tips = []; handAtEdge = false
+        hold = DeskPlacement.HandHold()
+    }
+
+    /// One frame of the check: the hand being checked, held steady, and the measurement if one is running.
+    private func follow(_ time: Double, pose: DeskPlacement.Pose) {
+        // A packet without a desk plane can leave the last good frame in the model.
+        let touches = pose.receiving && pose.deskSeen ? hub.model.frame.touches : []
+        let hands = Dictionary(grouping: touches, by: \.hand).mapValues { $0.map { DeskPlacement.Tip(finger: $0.finger, height: $0.height, isDown: $0.isDown) } }
+        var hold = hold
+        let held = hold.update(hands, time: time)
+        self.hold = hold
+        if held != tips { tips = held }
+        let mine = touches.filter { $0.hand == hold.hand }
+        // (3 cm: the piece of desk in view is kept in whole centimetres and follows the phone a second late)
+        let e = hub.model.extent, margin = 0.03
+        let edge = mine.contains { $0.at.x < e.lo.x + margin || $0.at.y < e.lo.y + margin || $0.at.x > e.hi.x - margin || $0.at.y > e.hi.y - margin }
+        if edge != handAtEdge { handAtEdge = edge }
+        guard var next = sample else { return }
+        // (the measurement counts what the tracker gave on this frame, not what was held over)
+        next.add(pose, tips: hold.hand.flatMap { hands[$0] } ?? [])
+        if time - sampleStart >= Self.sampleLength { finish(next) } else { sample = next }
     }
 
     private func finish(_ done: DeskPlacement.Sample) {
@@ -391,7 +479,7 @@ struct DeskPlacementGuide: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("FLAT HAND").font(EditorStyle.caption).foregroundStyle(.secondary)
                 Spacer()
-                Text(tips.isEmpty ? "no hand" : "\(seen) of 5 seen · \(touching) touching")
+                Text(seen == 0 ? "no hand" : "\(seen) of 5 seen · \(touching) touching")
                     .font(EditorStyle.body(13, .semibold)).foregroundStyle(seen == 5 && touching == 5 ? Theme.pinch : Color.secondary)
             }
             HStack(spacing: 10) {

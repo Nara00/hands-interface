@@ -250,14 +250,20 @@ private struct SurfaceAimView: View {
     var hub: SurfaceHub
     let done: () -> Void
     @State private var raw = false
+    /// The last top-down picture, shown while the hub learns the desk again (a hand over it is enough for
+    /// that): without it the page jumped to the phone's own picture and back.
+    @State private var held: (image: CGImage, at: Date)?
 
     var body: some View {
+        // (not through a real move of the phone, and not for long: a stale desk would mislead)
+        let kept = held.flatMap { !hub.status.reframing && Date().timeIntervalSince($0.at) < 3 ? $0.image : nil }
+        let desk = hub.model.deskImage ?? kept
         VStack(spacing: 12) {
             // What to move and which way, and the flat-hand check (its own view: it follows the fingers).
             DeskPlacementGuide(hub: hub)
             if hub.status.receiving, let picture = hub.phonePicture {
                 HStack(spacing: 16) {
-                    if hub.model.deskImage != nil {
+                    if desk != nil {
                         Picker("Viewpoint", selection: $raw) {
                             Text("Your view").tag(false)
                             Text("Phone view").tag(true)
@@ -266,13 +272,15 @@ private struct SurfaceAimView: View {
                     }
                     DeskDirectionMenu(hub: hub)
                 }
-                Image(decorative: raw ? picture : (hub.model.deskImage ?? picture), scale: 1)
+                Image(decorative: raw ? picture : (desk ?? picture), scale: 1)
                     .resizable().aspectRatio(contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .frame(maxWidth: 960)
-                if !raw && hub.model.deskImage != nil {
-                    Label("Your side", systemImage: "arrow.down").font(.headline)
-                }
+                    .onChange(of: hub.model.deskImage.map { ObjectIdentifier($0) }) { _, _ in
+                        if let image = hub.model.deskImage { held = (image, Date()) }
+                    }
+                // (the label keeps its place when hidden, so the picture does not move)
+                Label("Your side", systemImage: "arrow.down").font(.headline).opacity(!raw && desk != nil ? 1 : 0)
             } else {
                 ContentUnavailableView(hub.status.receiving ? "No camera preview" : "No camera signal", systemImage: "video.slash", description: Text(hub.status.receiving ? "The iPhone is sending tracking data only. To position an area, go to Map, select an area and choose Move to my fingertip." : "Start Desk on the iPhone. You can also edit the map offline."))
             }
