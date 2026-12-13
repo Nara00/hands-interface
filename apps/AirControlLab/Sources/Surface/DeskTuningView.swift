@@ -64,22 +64,7 @@ struct DeskTuning: Codable, Equatable {
     }
 }
 
-struct DeskTuningButton: View {
-    let hub: SurfaceHub
-    @State private var showing = false
-
-    var body: some View {
-        Button { showing = true } label: {
-            Label("Tune cursor", systemImage: "cursorarrow.motionlines").padding(.horizontal, 16)
-        }
-        .buttonStyle(DeskButtonStyle())
-        .fixedSize()
-        .help("Adjust pointer speed, touch heights and seat while trying the desk.")
-        .sheet(isPresented: $showing) { DeskTuningView(hub: hub) }
-    }
-}
-
-private struct DeskTuningView: View {
+struct DeskTuningView: View {
     @Bindable var hub: SurfaceHub
     @Environment(\.dismiss) private var dismiss
 

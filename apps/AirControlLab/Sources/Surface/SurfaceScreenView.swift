@@ -1,35 +1,191 @@
-// The Desk screen: Surface Mode's home. The editor (the desk from above, with what each part of it does) or the
-// canvas, under a strip that says what the phone sees and holds the few switches of the sensing itself.
 import ACSurface
 import SwiftUI
 
+enum DeskPage: String, CaseIterable {
+    case map = "Map", camera = "Camera", canvas = "Canvas"
+}
+
 struct SurfaceScreenView: View {
     @Environment(AppModel.self) private var model
-    @State private var showCanvas = false
-    /// Each fingertip as numbers under the strip: for whoever is measuring. Off unless asked for (the first
-    /// person to try the desk found them in the way).
+    @State private var page = DeskPage.map
     @AppStorage("surface.numbers.shown") private var numbers = false
-    /// The phone's own picture in place of the editor: what it is aimed by. Shown by itself while the phone has
-    /// no desk.
-    @AppStorage("surface.aim") private var aim = false
+    @State private var guide = false
 
     var body: some View {
         let hub = model.surface
-        let aiming = aim || (hub.status.receiving && !hub.status.deskFound && !hub.status.deskGuessed)
         VStack(spacing: 0) {
-            SurfaceSensorStrip(hub: hub, showCanvas: $showCanvas, numbers: $numbers, aim: $aim, phoneOn: model.sourceKind == .network)
+            SurfaceDeskPanel(hub: hub, page: $page, numbers: $numbers, guide: $guide,
+                             phoneOn: model.sourceKind == .network, connect: { model.selectSource(.network) })
             if numbers, hub.status.receiving { SurfaceFingerNumbers(hub: hub) }
-            SurfaceDeskPanel(hub: hub, editing: !showCanvas && !aiming) {
-                if showCanvas {
-                    CanvasBoardView(model: hub.canvas)
-                } else if aiming {
-                    SurfaceAimView(hub: hub, aim: $aim)
-                } else {
-                    WorkspaceEditorView(model: hub.model, authorize: { hub.model.authorize($0) })
-                }
+            // A briefly lost plane must not close the editor in the middle of an edit.
+            switch page {
+            case .map:
+                WorkspaceEditorView(model: hub.model, hub: hub, authorize: { hub.model.authorize($0) })
+            case .canvas:
+                CanvasBoardView(model: hub.canvas)
+            case .camera:
+                SurfaceAimView(hub: hub) { page = .map }
             }
         }
         .background(Theme.bg)
+    }
+}
+
+/// Mac actions have one switch shared by the map, camera and canvas.
+struct SurfaceDeskPanel: View {
+    @Bindable var hub: SurfaceHub
+    @Binding var page: DeskPage
+    @Binding var numbers: Bool
+    @Binding var guide: Bool
+    var phoneOn: Bool
+    var connect: () -> Void
+    @AppStorage("surface.unrecognised.shown") private var showUnrecognised = false
+    @Environment(\.undoManager) private var undoManager
+    @State private var tuning = false
+    @State private var reviewing = false
+
+    var body: some View {
+        @Bindable var desk = hub.model
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                if phoneOn {
+                    SurfaceDeskStatus(hub: hub)
+                } else {
+                    Button(action: connect) {
+                        Label("Use iPhone", systemImage: "iphone")
+                    }.controlSize(.large)
+                    .help("Switch the source to iPhone. You can set up areas offline, too.")
+                }
+                Spacer(minLength: 0)
+                Picker("View", selection: $page) {
+                    ForEach(DeskPage.allCases, id: \.self) { page in Text(page.rawValue).tag(page) }
+                }
+                .labelsHidden().pickerStyle(.segmented).frame(width: 226).controlSize(.large)
+                Spacer(minLength: 0)
+                Button {
+                    if hub.microphone == nil { hub.listen() } else { hub.stopListening() }
+                } label: {
+                    Label(hub.microphone == nil ? "Knocks" : "Listening", systemImage: hub.microphone == nil ? "ear" : "ear.fill")
+                        .foregroundStyle(hub.microphone == nil ? (needsEars ? EditorStyle.warning : Color.primary) : Theme.pinch)
+                }
+                .disabled(Dictation.isAutomatedRun)
+                .help(hub.microphone == nil ? "Listen for knocks with the Mac microphone" : "Stop listening for knocks")
+                settings
+                Button { guide.toggle() } label: {
+                    Label("Desk guide", systemImage: "questionmark.circle").labelStyle(.iconOnly)
+                }
+                .help("How to set up your desk")
+                .popover(isPresented: $guide) {
+                    SurfaceDeskGuide(trackpad: desk.wholeDeskIsTrackpad) { guide = false }
+                }
+                Divider().frame(height: 22)
+                Toggle("Mac actions", isOn: $desk.isArmed)
+                    .toggleStyle(.switch).tint(Theme.pinch)
+                    .disabled(hub.standIn || Dictation.isAutomatedRun || desk.fingerPlacement != nil || hub.marking != nil)
+                    .font(EditorStyle.body(14, .semibold))
+                    .help("Off previews gestures in Activity. On allows this desk to control the Mac.")
+            }
+            .buttonStyle(.borderless).controlSize(.regular).font(.system(size: 14, weight: .medium))
+            .lineLimit(1).padding(.horizontal, 18).frame(height: 56)
+            if let marking = hub.marking {
+                let start = hub.marked.isEmpty
+                let text = marking == .direction
+                    ? (start ? "1 of 2 · Touch the desk at the left end of an edge parallel to your keyboard."
+                             : "2 of 2 · Lift, then touch at least 10 cm to the right along the same edge.")
+                    : (start ? "Touch your first desk mark" : "Touch your second desk mark")
+                notice(text, "Cancel") { hub.mark(nil) }
+            }
+            if !pending.isEmpty {
+                notice("Review actions from this layout (\(pending.count) pending).", "Review actions") { reviewing = true }
+                    .popover(isPresented: $reviewing) { review }
+            }
+            if desk.isArmed && !hub.standIn && !AXIsProcessTrusted() {
+                notice("Allow Accessibility to move the pointer and send keys.", "Open Settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            }
+            Divider()
+        }
+        .background(Theme.panel)
+        .sheet(isPresented: $tuning) { DeskTuningView(hub: hub) }
+    }
+
+    private var needsEars: Bool {
+        hub.model.workspace.mappings.contains { if case .knock = $0.trigger { return true }; return false }
+    }
+
+    private func notice(_ message: String, _ title: String, _ action: @escaping () -> Void) -> some View {
+        HStack {
+            Text(message).font(.callout).foregroundStyle(EditorStyle.warning)
+            Spacer()
+            Button(title, action: action)
+        }
+        .padding(.horizontal, 18).padding(.vertical, 6).background(EditorStyle.warning.opacity(0.06))
+    }
+
+    private var pending: [Mapping] {
+        let model = hub.model
+        guard !model.unaccepted.isEmpty else { return [] }
+        return model.workspace.mappings.filter { model.unaccepted.contains(SurfaceTrust.mark($0)) }
+    }
+
+    private var review: some View {
+        let model = hub.model
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("Review imported actions").font(EditorStyle.title(19))
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(pending) { mapping in
+                        Text(model.editorName(target: mapping.target)).font(.headline)
+                        Text(mapping.title).foregroundStyle(.secondary)
+                        if mapping.action.needsAuthorization {
+                            Label("Requires separate approval in the editor", systemImage: "lock").foregroundStyle(EditorStyle.warning)
+                        }
+                        Divider()
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }.frame(maxHeight: 250)
+            HStack {
+                Button("Close") { reviewing = false }
+                Spacer()
+                Button("Accept actions without code") { model.acceptLoaded(); reviewing = false }
+                    .disabled(!pending.contains { !$0.action.needsAuthorization })
+            }
+        }.padding(18).frame(width: 390)
+    }
+
+    private var settings: some View {
+        Menu {
+            Button("Tune cursor and touch…") { tuning = true }
+            Picker("My seat", selection: $hub.tuning.seat) {
+                Text("Automatic").tag(-1)
+                Text("Behind the phone").tag(0)
+                Text("Left of the phone").tag(1)
+                Text("Facing the phone").tag(2)
+                Text("Right of the phone").tag(3)
+            }
+            Button("Move areas closer to me") { hub.model.editorBringControls(undoManager: undoManager) }
+                .disabled(hub.model.workspace.isLocked || hub.model.workspace.regions.isEmpty || !hub.status.receiving)
+            Divider()
+            Menu("Calibrate desk") {
+                Button("Learn resting finger heights") { hub.learnRest() }
+                Button("Learn the empty desk again") { hub.relearnDesk() }
+                Button("Reset origin under phone") { hub.reanchor() }
+                Button("Set two reference marks") { hub.mark(.setting) }.disabled(hub.model.workspace.isLocked)
+                Button("Realign using saved marks") { hub.mark(.finding) }.disabled(hub.model.workspace.marks?.count != 2)
+            }
+            Toggle("Show finger measurements", isOn: $numbers)
+            Toggle("Outline unassigned objects", isOn: $showUnrecognised)
+            Toggle("Experimental zoom and rotation", isOn: Binding(
+                get: { DeskGestures.allowUndocumentedEvents }, set: { DeskGestures.allowUndocumentedEvents = $0 }))
+        } label: {
+            Label("Desk settings", systemImage: "slider.horizontal.3").labelStyle(.iconOnly)
+        }
+        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+        .help("Cursor, touch, seat and calibration")
     }
 }
 
@@ -69,153 +225,76 @@ private struct SurfaceFingerNumbers: View {
     }
 }
 
-/// The phone's own picture, large, with what to do about it in a sentence: nobody can aim a camera whose
-/// picture they do not see. No angle is asked for: the desk has to be in the picture, and the rest is worked out.
+struct DeskDirectionMenu: View {
+    let hub: SurfaceHub
+
+    var body: some View {
+        Menu {
+            Text(hub.orientationLabel)
+            Button("Align with two touches") { hub.mark(.direction) }
+            Button("Flip 180°") { hub.flipDesk() }
+            Button("Detect again") { hub.detectDirection() }
+        } label: {
+            Label("Align desk", systemImage: "rotate.right")
+        }
+        .fixedSize()
+        .disabled(hub.marking != nil || hub.model.fingerPlacement != nil || !hub.status.tracking)
+        .help("Your side belongs at the bottom. Align with the keyboard, flip the view or detect your side again.")
+    }
+}
+
+/// Use the same desk projection as the editable map. The original picture
+/// remains useful for aiming the phone and diagnosing a missing plane.
 private struct SurfaceAimView: View {
     var hub: SurfaceHub
-    @Binding var aim: Bool
+    let done: () -> Void
+    @State private var raw = false
 
     private var words: (head: String, advice: String) {
         let s = hub.status
+        guard s.receiving else { return ("Waiting for iPhone", "Choose iPhone as the source, then aim the rear camera at your desk and start Desk.") }
         if s.deskFound || s.deskGuessed {
-            let low = s.lookingDown < 30 ? " It looks only \(Int(s.lookingDown.rounded()))° below level: tilted further down it would see the desk better." : ""
-            return ("The desk is found", String(format: "The phone is %.0f cm above it, looking %.0f° down. Aim it so that the part of the desk you will use is in this picture.", s.cameraHeight * 100, s.lookingDown) + low)
+            let low = s.lookingDown < 30 ? " Tilt the phone a little further down for better coverage." : ""
+            return ("Desk detected", String(format: "The phone is %.0f cm above it, looking %.0f° down. Keep your work area in front of the rear camera.", s.cameraHeight * 100, s.lookingDown) + low)
         }
         if s.lookingDown < 25 {
-            return ("Tilt the phone down", "It looks only \(Int(s.lookingDown.rounded()))° below level and sees the room more than the desk. No exact angle is needed: the desk should fill most of this picture.")
+            return ("Tilt the phone down", "It looks only \(Int(s.lookingDown.rounded()))° below level and sees the room more than the desk. Aim the rear camera at your work area.")
         }
-        return ("Looking for the desk", "The desk should fill most of this picture. Keep the phone still for a moment.")
+        return ("Looking for the desk", "Point the rear camera at the desk. Keep the phone still for a moment.")
     }
 
     var body: some View {
         VStack(spacing: 12) {
             Text(words.head).font(.system(size: 26, weight: .bold))
             Text(words.advice).font(.system(size: 15)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 760)
-            if let picture = hub.phonePicture {
-                Image(decorative: picture, scale: 1).resizable().aspectRatio(contentMode: .fit)
+            if hub.status.receiving, let picture = hub.phonePicture {
+                HStack(spacing: 16) {
+                    if hub.model.deskImage != nil {
+                        Picker("Viewpoint", selection: $raw) {
+                            Text("Your view").tag(false)
+                            Text("Phone view").tag(true)
+                        }
+                        .pickerStyle(.segmented).labelsHidden().frame(width: 245)
+                    }
+                    DeskDirectionMenu(hub: hub)
+                }
+                Image(decorative: raw ? picture : (hub.model.deskImage ?? picture), scale: 1)
+                    .resizable().aspectRatio(contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .frame(maxWidth: 960)
+                if !raw && hub.model.deskImage != nil {
+                    Label("Your side", systemImage: "arrow.down").font(.headline)
+                }
             } else {
-                Text("Waiting for the phone's picture…").foregroundStyle(.secondary).frame(maxHeight: .infinity)
+                ContentUnavailableView(hub.status.receiving ? "No camera preview" : "No camera signal", systemImage: "video.slash", description: Text(hub.status.receiving ? "The iPhone is sending tracking data only. To position an area, go to Map, select an area and choose Move to my fingertip." : "Start Desk on the iPhone. You can also edit the map offline."))
             }
-            if aim, hub.status.deskFound || hub.status.deskGuessed {
-                Button("Done: back to the desk") { aim = false }.controlSize(.large).buttonStyle(.borderedProminent)
+            Group {
+                Button("Back to map", action: done).controlSize(.large).buttonStyle(.borderedProminent)
                     .help("Return to the desk map and its controls.")
             }
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.bg)
-    }
-}
-
-private struct SurfaceSensorStrip: View {
-    @Bindable var hub: SurfaceHub
-    @AppStorage("surface.unrecognised.shown") private var showUnrecognised = false
-    @Binding var showCanvas: Bool
-    @Binding var numbers: Bool
-    @Binding var aim: Bool
-    var phoneOn: Bool
-
-    /// Something on the desk waits for a knock, and nobody is listening.
-    private var needsEars: Bool {
-        hub.model.workspace.mappings.contains { if case .knock = $0.trigger { return true }; return false }
-    }
-
-    private var sensor: String {
-        let s = hub.status
-        guard s.receiving else {
-            return phoneOn ? "Aim the phone at the desk and run apps/ACProbe/surface.sh"
-                           : "Choose iPhone in the sidebar, then run apps/ACProbe/surface.sh"
-        }
-        guard s.deskFound || s.deskGuessed else {
-            return s.lookingDown < 25 ? "The phone looks only \(Int(s.lookingDown.rounded()))° down and sees the room more than the desk: tilt it down"
-                                      : "The phone is looking for the desk: the desk should fill most of its picture"
-        }
-        if hub.marking != nil { return hub.marked.isEmpty ? "Touch the desk's first mark…" : "…and now the second" }
-        var parts = [String(format: "%.0f cm up, looking %.0f° down", s.cameraHeight * 100, s.lookingDown),
-                     s.hasDepth ? "depth sensor" : "no depth: taps and knocks only",
-                     "\(s.packetsPerSecond) pictures a second"]
-        if !s.tracking { parts.append("the phone has lost its place") }
-        return parts.joined(separator: " · ")
-    }
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: hub.status.receiving ? "iphone.radiowaves.left.and.right" : "iphone.slash")
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(hub.status.deskFound ? AnyShapeStyle(Theme.pinch) : AnyShapeStyle(.secondary))
-            Text(sensor).font(.system(size: 13, weight: .medium).monospacedDigit()).foregroundStyle(.secondary).lineLimit(2)
-                .help(sensor)
-            Spacer(minLength: 8)
-            if !showCanvas && !aim { BringControlsButton(hub: hub) }
-            DeskTuningButton(hub: hub)
-            if hub.model.isArmed, !AXIsProcessTrusted() {
-                Button("Allow pointer control…") {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") { NSWorkspace.shared.open(url) }
-                }
-                .foregroundStyle(.orange)
-                .help("Open Accessibility settings and allow Air Control Lab to move the Mac pointer.")
-            }
-            if !hub.model.unaccepted.isEmpty {
-                Button("Accept this file's mappings (\(hub.model.unaccepted.count))") { hub.model.acceptLoaded() }
-                    .help("This workspace came from a file this Mac has not seen. Until you accept it, its mappings are shown and not carried out. Mappings that run code still need their own yes.")
-            }
-            Menu {
-                Picker("I sit", selection: $hub.tuning.seat) {
-                    Text("Wherever my hand comes from").tag(-1).help("Let your hand tell the desk which way is forward.")
-                    Text("Behind the phone").tag(0).help("You and the phone face the same way.")
-                    Text("To its left").tag(1).help("You sit to the left of the phone.")
-                    Text("Facing it").tag(2).help("You sit opposite the phone.")
-                    Text("To its right").tag(3).help("You sit to the right of the phone.")
-                }
-                .help("Choose your side of the phone so the pointer moves the way your hand does.")
-                Button("Lay the desk's frame under the phone again") { hub.reanchor() }
-                    .help("Use the current phone position as the origin of the desk map.")
-                Button("Set the desk's two marks (touch one, then the other)") { hub.mark(.setting) }
-                    .help("Touch two fixed spots far apart so you can line up the map again later.")
-                Button("The phone was moved: find the desk again by its marks") { hub.mark(.finding) }
-                    .disabled(hub.model.workspace.marks?.count != 2)
-                    .help("Touch the same two marks in the original order to realign your controls.")
-                Button("My hand is flat on the desk: learn where fingers rest") { hub.learnRest() }
-                    .help("Rest your fingers flat in view of the phone before choosing this.")
-                Button("The desk is empty now: learn it again") { hub.relearnDesk() }
-                    .help("Clear the desk and keep hands out of view for a second.")
-                Divider()
-                Toggle("The bare desk is a trackpad", isOn: Binding(get: { hub.model.wholeDeskIsTrackpad }, set: { hub.model.wholeDeskIsTrackpad = $0 }))
-                    .help("Move, click and scroll anywhere outside the controls you drew.")
-                Toggle("Show each fingertip's numbers", isOn: $numbers)
-                    .help("Show finger positions in centimetres and heights above the desk in millimetres.")
-                Toggle("Show unrecognised things", isOn: $showUnrecognised)
-                    .help("Outline objects on the map even before you name them.")
-                Toggle("Show what the phone sees, to aim it", isOn: $aim)
-                    .help("Switch between the phone’s picture and the desk map.")
-                Toggle("Zoom and rotate as a trackpad sends them (undocumented events)", isOn: Binding(
-                    get: { DeskGestures.allowUndocumentedEvents }, set: { DeskGestures.allowUndocumentedEvents = $0 }))
-                    .help("Try experimental macOS trackpad gestures for zoom and rotation.")
-            } label: {
-                Label("Sensing", systemImage: "slider.horizontal.3")
-            }
-            .fixedSize()
-            .help("Set where you sit, adjust touch detection or aim the phone.")
-            Button {
-                if hub.microphone == nil { hub.listen() } else { hub.stopListening() }
-            } label: {
-                Label(hub.microphone == nil ? "Listen for knocks" : "Listening", systemImage: hub.microphone == nil ? "ear" : "ear.fill")
-            }
-            .tint(hub.microphone == nil && needsEars ? .orange : nil)
-            .help(hub.microphone == nil ? "Use this Mac’s microphone for taps and knocks. No sound is saved or sent." : "Stop listening for taps and knocks.")
-            Picker("", selection: $showCanvas) {
-                Text("Desk").tag(false).help("See the desk map and edit its controls.")
-                Text("Canvas").tag(true).help("See and edit the drawing made on a canvas region.")
-            }
-            .pickerStyle(.segmented)
-            .fixedSize()
-            .help("Switch between the desk map and the drawing canvas.")
-        }
-        .controlSize(.large)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(Theme.panel)
     }
 }

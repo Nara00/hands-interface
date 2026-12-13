@@ -1,265 +1,378 @@
-// The workspace editor: where a person sets up the desk with the mouse. The desk from above takes most of the
-// window; what is selected is set up in the column on the right; the workspace's name, files and lock are
-// along the top; along the bottom, the switch that decides whether actions are carried out and the last lines
-// of what the desk did.
-//
-// The editor only edits `model.workspace` (and `model.isArmed` by its switch). It never carries out an action,
-// posts an event, runs the code it shows, or opens the camera or the microphone. Code runs only through a
-// mapping the person allowed with "Allow this to run", which asks `authorize`.
 import ACSurface
 import SwiftUI
 
+/// One tool places one area. Selecting something always returns the map to normal editing.
 struct WorkspaceEditorView: View {
     @Bindable var model: SurfaceModel
-    /// Asked when the person allows a mapping that runs code (after being shown exactly what it runs): the
-    /// mapping's `isAuthorized` becomes what this returns.
+    var hub: SurfaceHub? = nil
     var authorize: (Mapping) -> Bool
-
     @State private var selection: EditorSelection?
-    @State private var tool: Region.Kind = .trackpad
+    @State private var tool: Region.Kind?
     @State private var circle = false
+    @State private var adding = false
+    @Environment(\.undoManager) private var undoManager
+
+    private var receiving: Bool { hub?.status.receiving == true }
+    private var canPlace: Bool {
+        guard let hub else { return false }
+        return receiving && hub.status.tracking && (hub.status.deskFound || hub.status.deskGuessed) && hub.marking == nil && !locked
+    }
+
+    private var empty: Bool { model.workspace.regions.isEmpty && model.workspace.things.isEmpty }
+    private var locked: Bool { model.workspace.isLocked }
+
+    private func browse() {
+        selection = nil
+        adding = false
+        tool = nil
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            WorkspaceBar(model: model, selection: $selection)
-            Rectangle().fill(EditorStyle.hairline).frame(height: 1)
-            HStack(spacing: 0) {
-                VStack(spacing: 0) {
-                    ZStack(alignment: .top) {
-                        EditorDesk(model: model, selection: $selection, tool: tool, circle: circle)
-                            .padding(.top, 50)
-                        ToolPalette(tool: $tool, circle: $circle, locked: model.workspace.isLocked)
-                            .padding(.top, 10)
-                    }
-                    LiveStrip(model: model)
+        HStack(spacing: 0) {
+            VStack(spacing: 0) {
+                if model.fingerPlacement != nil {
+                    Label("Touch the desk to mark a spot", systemImage: "hand.tap.fill")
+                        .font(EditorStyle.body(16, .bold)).foregroundStyle(Theme.accent).frame(height: 62)
+                } else if let tool {
+                    PlacementBar(kind: tool, circle: $circle) { self.tool = nil }
+                } else {
+                    WorkspaceBar(model: model, reset: browse)
                 }
-                Rectangle().fill(EditorStyle.hairline).frame(width: 1)
-                EditorInspector(model: model, selection: $selection, authorize: authorize)
-                    .frame(width: 384)
-                    .background(Color.black.opacity(0.22))
+                if receiving, let hub {
+                    MapFeedStatus(model: model, hub: hub)
+                }
+                EditorDesk(model: model, selection: $selection, tool: $tool, circle: circle)
+                    .allowsHitTesting(model.fingerPlacement == nil)
+                    .overlay {
+                        if empty && !locked && tool == nil && model.deskImage == nil && model.frame.hands.isEmpty {
+                            EmptyMapHint().allowsHitTesting(false)
+                        }
+                    }
+                DeskActivityBar(model: model)
             }
+            .background(Color(red: 0.061, green: 0.071, blue: 0.098))
+            Divider()
+            VStack(spacing: 0) {
+                if let placement = model.fingerPlacement {
+                    FingerPlacementPanel(model: model, placement: placement) { id in
+                        selection = .region(id)
+                        tool = nil
+                        adding = false
+                    }
+                } else if selection != nil {
+                    backBar
+                    if canPlace, case .region(let id)? = selection,
+                       let region = model.workspace.regions.first(where: { $0.id == id }), region.attachedTo == nil {
+                        fingerButton(region.kind, existing: region)
+                            .padding(.horizontal, 16).padding(.top, 10)
+                    }
+                    EditorInspector(model: model, selection: $selection, authorize: authorize)
+                } else {
+                    areaBrowser
+                }
+            }
+            .frame(width: 334)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .background(Color(red: 0.105, green: 0.115, blue: 0.146))
         }
-        .background(Theme.backdrop.ignoresSafeArea())
         .foregroundStyle(.white)
         .environment(\.colorScheme, .dark)
-        // The window's 700 pt minimum includes the rows outside the editor. Let the map take what is left.
-        .frame(minWidth: 1100)
         .onAppear { model.refreshProfiles() }
+        .onDisappear { model.fingerPlacement = nil }
+        .onChange(of: canPlace) { if !canPlace { model.fingerPlacement = nil } }
+        .background {
+            if let hub {
+                DeskFitObserver(hub: hub, idle: selection == nil && tool == nil && !adding)
+            }
+        }
+        .onChange(of: selection) {
+            if selection != nil { adding = false; tool = nil }
+        }
+        .onChange(of: locked) { adding = false; tool = nil }
     }
-}
 
-/// The kinds of region to draw, as big buttons in their colours, and rectangle or circle.
-private struct ToolPalette: View {
-    @Binding var tool: Region.Kind
-    @Binding var circle: Bool
-    let locked: Bool
+    private func fingerButton(_ kind: Region.Kind, existing: Region? = nil) -> some View {
+        Button {
+            model.startPlacing(kind, circle: circle, existing: existing)
+        } label: {
+            Label(existing == nil ? "Place with my finger" : "Move to my fingertip", systemImage: "hand.tap.fill")
+                .font(EditorStyle.body(15, .semibold)).frame(maxWidth: .infinity, minHeight: 28)
+        }
+        .controlSize(.large).buttonStyle(.borderedProminent)
+        .help("Pause Mac actions and touch your physical desk to mark the centre.")
+    }
 
-    var body: some View {
-        HStack(spacing: 6) {
-            if locked {
-                Label("Locked: unlock to draw", systemImage: "lock.fill").font(EditorStyle.body(15, .semibold)).foregroundStyle(EditorStyle.warning)
-                    .padding(.horizontal, 10)
-            } else {
-                Text("DRAW").font(EditorStyle.caption).tracking(1.6).foregroundStyle(EditorStyle.dim).padding(.horizontal, 6)
-                ForEach(Region.Kind.allCases, id: \.self) { k in
-                    let on = k == tool
-                    Button { tool = k } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: k.editorSymbol).font(.system(size: 14, weight: .semibold))
-                            Text(k.editorTitle).font(EditorStyle.body(15, .bold))
+    private var backBar: some View {
+        HStack {
+            Button(action: browse) { Label("All areas", systemImage: "chevron.left") }
+            Spacer()
+            if !locked {
+                Button { selection = nil; adding = true } label: { Label("Add area", systemImage: "plus") }
+            }
+        }
+        .buttonStyle(.plain).font(EditorStyle.body(14, .semibold)).foregroundStyle(Theme.accent)
+        .padding(.horizontal, 16).frame(height: 48).background(.black.opacity(0.1))
+    }
+
+    private var hasClippedAreas: Bool {
+        let footprint = model.editorFootprint()
+        return model.workspace.regions.contains { !footprint.contains(model.editorShape($0).shape) }
+    }
+
+    private var areaBrowser: some View {
+        let library = !locked && (empty || adding)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text(library ? "Add an area" : "Your areas").font(EditorStyle.title(21))
+                    Spacer()
+                    if !empty && !locked {
+                        Button {
+                            if adding { browse() } else { adding = true }
+                        } label: {
+                            Label(adding ? "All areas" : "Add area", systemImage: adding ? "list.bullet" : "plus")
                         }
-                        .padding(.horizontal, 11).padding(.vertical, 8)
-                        .foregroundStyle(on ? Color.black.opacity(0.85) : k.editorTint)
-                        .background(on ? k.editorTint : k.editorTint.opacity(0.1), in: Capsule())
-                        .contentShape(Capsule())
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
                     }
-                    .buttonStyle(.plain)
-                    .help(k.editorBlurb)
                 }
-                Rectangle().fill(EditorStyle.hairline).frame(width: 1, height: 26).padding(.horizontal, 4)
-                ForEach([false, true], id: \.self) { c in
-                    Button { circle = c } label: {
-                        Image(systemName: c ? "circle" : "rectangle")
-                            .font(.system(size: 15, weight: .semibold))
-                            .frame(width: 34, height: 32)
-                            .foregroundStyle(circle == c ? Color.black.opacity(0.85) : .white.opacity(0.8))
-                            .background(circle == c ? Color.white.opacity(0.9) : Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                            .contentShape(Rectangle())
+                if library {
+                    if let tool, canPlace { fingerButton(tool) }
+                    Text(canPlace ? "Choose a type, then place it with your finger or draw it on the map." :
+                            "Drag a type onto the map, or select one and draw its outline.")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(spacing: 8) {
+                        ForEach(DeskAreaChoice.all, id: \.kind) { choice in
+                            let kind = choice.kind
+                            Button { tool = tool == kind ? nil : kind } label: {
+                                AreaRow(symbol: kind.editorSymbol, tint: kind.editorTint,
+                                        title: kind.editorTitle, subtitle: choice.detail,
+                                        selected: tool == kind, accessory: tool == kind ? "checkmark.circle.fill" : "plus")
+                            }
+                            .buttonStyle(.plain)
+                            .draggable("aircontrol.area.\(kind.rawValue)") {
+                                Label(kind.editorTitle, systemImage: kind.editorSymbol)
+                                    .padding(12).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+                            }
+                            .help(kind.editorBlurb)
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .help(c ? "Draw circles (or hold ⇧)" : "Draw rectangles")
+                    if empty {
+                        Divider()
+                        Button {
+                            model.layStarter()
+                            browse()
+                        } label: {
+                            Label("Use starter layout", systemImage: "rectangle.3.group")
+                                .font(EditorStyle.body(15, .bold)).frame(maxWidth: .infinity).frame(height: 42)
+                                .background(Theme.accent, in: RoundedRectangle(cornerRadius: 10))
+                                .foregroundStyle(.black.opacity(0.9))
+                        }
+                        .buttonStyle(.plain)
+                        Text("Start with play/pause, a volume slider and a drawing canvas. Move them to fit your desk.")
+                            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                } else {
+                    if hasClippedAreas {
+                        if canPlace {
+                            Text("Keep the phone still and lift your fingers. The layout will fit automatically.")
+                                .foregroundStyle(EditorStyle.warning).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Button {
+                            if locked { model.workspace.isLocked = false }
+                            else { model.editorBringControls(undoManager: undoManager) }
+                        } label: {
+                            Label(locked ? "Unlock to adjust areas" : "Fit now",
+                                  systemImage: locked ? "lock.open" : "arrow.down.right.and.arrow.up.left")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .controlSize(.large)
+                        .help(locked ? "Unlock the layout before moving areas." : "Move the layout onto the visible desk. Press ⌘Z to undo.")
+                    }
+                    Text(locked ? "Unlock the layout to edit." : canPlace ? "Choose an area below to move it with your finger or change its action." : "Select an area to set its actions. Drag it on the map to move it.")
+                        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    VStack(spacing: 8) {
+                        ForEach(model.workspace.regions) { region in
+                            Button { selection = .region(region.id) } label: {
+                                AreaRow(symbol: region.kind.editorSymbol, tint: region.kind.editorTint,
+                                        title: region.name, subtitle: DeskAreaChoice.summary(region, in: model.workspace))
+                                    .opacity(region.isEnabled ? 1 : 0.65)
+                            }.buttonStyle(.plain)
+                        }
+                    }
+                }
+                if !adding {
+                    DeskObjects(model: model, selection: $selection)
                 }
             }
+            .font(.system(size: 14)).padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(6)
-        .background(.ultraThinMaterial.opacity(0.9), in: Capsule())
-        .overlay(Capsule().strokeBorder(Theme.stroke))
-        .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
+        .id(library)
     }
 }
 
-/// The workspace: its name, its files, and its lock.
-private struct WorkspaceBar: View {
-    @Bindable var model: SurfaceModel
-    @Binding var selection: EditorSelection?
-    @State private var saved: Date?
+/// Follow the sensor clock. A publisher created by the editor restarts on
+/// each tracking update, so it may never fire while a phone is connected.
+private struct DeskFitObserver: View {
+    let hub: SurfaceHub
+    let idle: Bool
+    @Environment(\.undoManager) private var undoManager
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "rectangle.on.rectangle.angled").font(.system(size: 20, weight: .semibold)).foregroundStyle(Theme.accent)
-            VStack(alignment: .leading, spacing: 0) {
-                Text("WORKSPACE").font(EditorStyle.caption).tracking(1.4).foregroundStyle(EditorStyle.dim)
-                TextField("Name", text: $model.workspace.name)
-                    .textFieldStyle(.plain)
-                    .font(EditorStyle.title(22))
-                    .frame(maxWidth: 280)
-                    .help("Name the workspace. Save uses this name for its file on this Mac.")
+        Color.clear
+            .onChange(of: floor(hub.model.frame.time * 8)) {
+                hub.model.autoFit.update(hub, idle: idle, undoManager: undoManager)
             }
-            Spacer(minLength: 8)
-            EditorPill(title: savedRecently ? "Saved" : "Save", symbol: savedRecently ? "checkmark" : "square.and.arrow.down", tint: Theme.accent, filled: true, size: 15) {
-                if model.save() { saved = Date() }
-            }
-            .help("Save these controls and actions on this Mac, replacing any workspace with the same name.")
-            EditorPillMenu(title: "Open", symbol: "folder", tint: .white, size: 15) {
-                if model.profiles.isEmpty { Text("No saved workspaces yet") }
-                ForEach(model.profiles, id: \.self) { p in
-                    Button(p) { if model.load(p) { selection = nil } }
-                        .help("Open \(p) in place of the current workspace.")
-                }
-            }
-            .help("Open a saved workspace. Save any changes here first.")
-            EditorPill(title: "New", symbol: "plus", tint: .white, size: 15) {
-                model.workspace = Workspace(name: freshName("Desk"))
-                selection = nil
-            }
-            .help("Start with an empty desk. Save any changes here first.")
-            EditorPill(title: "Duplicate", symbol: "plus.square.on.square", tint: .white, size: 15) {
-                var w = model.workspace
-                w.name = freshName(w.name + " copy")
-                model.workspace = w
-            }
-            .help("Edit a copy under a new name. Choose Save to keep it.")
-            lockButton
-        }
-        .padding(.horizontal, 18).padding(.vertical, 10)
-        .background(Color.black.opacity(0.25))
-        .task(id: saved) {
-            guard saved != nil else { return }
-            try? await Task.sleep(for: .seconds(1.6))
-            saved = nil
-        }
-    }
-
-    private var savedRecently: Bool { saved != nil }
-
-    private var lockButton: some View {
-        let on = model.workspace.isLocked
-        return Button { model.workspace.isLocked.toggle() } label: {
-            HStack(spacing: 6) {
-                Image(systemName: on ? "lock.fill" : "lock.open").font(.system(size: 15, weight: .bold))
-                Text(on ? "Locked" : "Unlocked").font(EditorStyle.body(15, .bold))
-            }
-            .padding(.horizontal, 12).padding(.vertical, 7)
-            .foregroundStyle(on ? Color.black.opacity(0.85) : EditorStyle.warning)
-            .background(on ? EditorStyle.warning : EditorStyle.warning.opacity(0.1), in: Capsule())
-            .overlay(Capsule().strokeBorder(EditorStyle.warning.opacity(on ? 0 : 0.35)))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .help(on ? "Nothing can be drawn, adopted or re-mapped. Click to unlock." : "Lock: nothing can be drawn, adopted or re-mapped.")
-    }
-
-    private func freshName(_ base: String) -> String {
-        let used = Set(model.profiles + [model.workspace.name])
-        if !used.contains(base) { return base }
-        var n = 2
-        while used.contains("\(base) \(n)") { n += 1 }
-        return "\(base) \(n)"
     }
 }
 
-/// The switch that decides whether actions are carried out, and the last of what the desk did.
-private struct LiveStrip: View {
-    @Bindable var model: SurfaceModel
+private struct MapFeedStatus: View {
+    let model: SurfaceModel
+    let hub: SurfaceHub
+    var body: some View {
+        HStack(spacing: 7) {
+            if model.deskImage == nil {
+                Label("Camera preview off", systemImage: "video.slash")
+
+            } else {
+                Label("Camera connected", systemImage: "video.fill")
+            }
+            Spacer(minLength: 2)
+            DeskDirectionMenu(hub: hub)
+            Spacer(minLength: 2)
+            Circle().stroke(Color.cyan, lineWidth: 2).frame(width: 10, height: 10)
+            Text("Index")
+            Circle().fill(Theme.pinch).frame(width: 10, height: 10)
+            Text("Touch")
+        }
+        .lineLimit(1).font(.system(size: 12, weight: .medium))
+        .padding(.horizontal, 18).padding(.bottom, 6)
+    }
+}
+
+struct DeskAreaChoice {
+    let kind: Region.Kind
+    let detail: String
+    static let all = [
+        Self(kind: .button, detail: "Tap or knock to run an action"),
+        Self(kind: .trackpad, detail: "Move, click and scroll"),
+        Self(kind: .slider, detail: "Adjust volume or brightness"),
+        Self(kind: .canvas, detail: "Draw with a fingertip"),
+        Self(kind: .pad, detail: "Control two values with X and Y")
+    ]
+
+    static func summary(_ area: Region, in workspace: Workspace) -> String {
+        guard area.isEnabled else { return "Disabled" }
+        let mappings = workspace.mappings.filter { $0.target == area.id }
+        if let first = mappings.first {
+            return first.title + (mappings.count > 1 ? "  +\(mappings.count - 1)" : "")
+        }
+        switch area.kind {
+        case .trackpad: return "Move, click and scroll"
+        case .canvas: return "Draw on canvas"
+        default: return "Choose an action"
+        }
+    }
+}
+
+private struct AreaRow: View {
+    let symbol: String
+    let tint: Color
+    let title: String
+    let subtitle: String
+    var selected = false
+    var accessory = "chevron.right"
+    @State private var hovering = false
 
     var body: some View {
-        HStack(alignment: .center, spacing: 18) {
-            armSwitch
+        HStack(spacing: 11) {
+            EditorBadge(symbol: symbol, tint: tint, size: 36)
             VStack(alignment: .leading, spacing: 3) {
-                let lines = Array(model.log.suffix(4))
-                if lines.isEmpty {
-                    Text("What the desk does appears here.").font(EditorStyle.body(15)).foregroundStyle(EditorStyle.dim)
+                Text(title).font(EditorStyle.body(15, .bold))
+                Text(subtitle).font(.system(size: 12.5)).foregroundStyle(.white.opacity(0.67))
+            }
+            .lineLimit(1)
+            Spacer(minLength: 2)
+            Image(systemName: accessory).font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(selected || hovering ? tint : .white.opacity(0.47))
+        }
+        .padding(11)
+        .background(selected ? tint.opacity(0.15) : Color.white.opacity(hovering ? 0.095 : 0.035),
+                    in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(selected || hovering ? tint.opacity(0.72) : .white.opacity(0.08)))
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+    }
+}
+
+private struct DeskObjects: View {
+    let model: SurfaceModel
+    @Binding var selection: EditorSelection?
+    var body: some View {
+        if !model.workspace.things.isEmpty {
+            EditorSectionLabel("Objects")
+            ForEach(model.workspace.things) { item in
+                let here = model.frame.objects.contains { $0.identity == item.id }
+                Button { selection = .thing(item.id) } label: {
+                    AreaRow(symbol: "cube", tint: EditorStyle.thing, title: item.name,
+                            subtitle: here ? "On the desk" : "Away")
+                }.buttonStyle(.plain)
+            }
+        }
+        if !model.unknownObjects.isEmpty {
+            DisclosureGroup("Detected objects (\(model.unknownObjects.count))") {
+                ForEach(model.unknownObjects) { object in
+                    EditorAdoptCard(model: model, object: object, selection: $selection)
                 }
-                ForEach(lines) { line in logRow(line) }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-            .animation(.snappy(duration: 0.2), value: model.log.last?.id)
-        }
-        .padding(.horizontal, 18).padding(.vertical, 12)
-        .frame(height: 116)
-        .background(Color.black.opacity(0.3))
-        .overlay(alignment: .top) { Rectangle().fill(EditorStyle.hairline).frame(height: 1) }
-    }
-
-    private var armSwitch: some View {
-        let armed = model.isArmed
-        let hot = EditorStyle.danger
-        return VStack(alignment: .leading, spacing: 6) {
-            Text("ACTIONS").font(EditorStyle.caption).tracking(1.8).foregroundStyle(EditorStyle.dim)
-            HStack(spacing: 0) {
-                segment("Only shown", symbol: "eye", on: !armed, tint: .white) { model.isArmed = false }
-                    .help("Turn the desk off to see gestures without moving the Mac pointer or sending keys.")
-                segment("Carried out", symbol: "bolt.fill", on: armed, tint: hot) { model.isArmed = true }
-                    .help("Turn the desk on to control the Mac with gestures and allowed actions.")
-            }
-            .padding(4)
-            .background(Color.white.opacity(0.07), in: Capsule())
-            .overlay(Capsule().strokeBorder(armed ? hot.opacity(0.8) : EditorStyle.hairline, lineWidth: armed ? 2 : 1))
-            .shadow(color: armed ? hot.opacity(0.45) : .clear, radius: 14)
-            .animation(.snappy(duration: 0.2), value: armed)
         }
     }
+}
 
-    private func segment(_ title: String, symbol: String, on: Bool, tint: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 7) {
-                Image(systemName: symbol).font(.system(size: 16, weight: .bold))
-                Text(title).font(EditorStyle.body(18, .heavy))
+private struct PlacementBar: View {
+    let kind: Region.Kind
+    @Binding var circle: Bool
+    let cancel: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            EditorBadge(symbol: kind.editorSymbol, tint: kind.editorTint, size: 32)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Place \(kind.editorTitle.lowercased())").font(EditorStyle.title(16))
+                Text("Click to place or drag to size").foregroundStyle(.secondary)
             }
-            .padding(.horizontal, 16).frame(height: 44)
-            .foregroundStyle(on ? (tint == .white ? Color.black.opacity(0.85) : .white) : .white.opacity(0.55))
-            .background(on ? tint.opacity(tint == .white ? 0.9 : 1) : .clear, in: Capsule())
-            .contentShape(Capsule())
+            Spacer(minLength: 2)
+            Picker("Shape", selection: $circle) {
+                Image(systemName: "rectangle").tag(false).accessibilityLabel("Rectangle")
+                Image(systemName: "circle").tag(true).accessibilityLabel("Circle")
+            }
+            .pickerStyle(.segmented).labelsHidden().frame(width: 92)
+            Button("Cancel", action: cancel).controlSize(.large)
         }
-        .buttonStyle(.plain)
+        .lineLimit(1).padding(.horizontal, 18).frame(height: 62)
+        .background(kind.editorTint.opacity(0.08))
     }
+}
 
-    private func logRow(_ line: SurfaceLogLine) -> some View {
-        let refused = line.kind == .refused
-        let colour: Color = refused ? EditorStyle.warning : (line.kind == .note ? EditorStyle.dim : .white)
-        let symbol: String = {
-            switch line.kind {
-            case .event: return "circle.fill"
-            case .action: return "bolt.fill"
-            case .refused: return "exclamationmark.triangle.fill"
-            case .note: return "info.circle"
+private struct EmptyMapHint: View {
+    var body: some View {
+        VStack(spacing: 10) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 12).fill(Theme.accent.opacity(0.1))
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Theme.accent, style: StrokeStyle(lineWidth: 1.6, dash: [5, 4]))
+                Image(systemName: "plus").font(.system(size: 23, weight: .medium)).foregroundStyle(Theme.accent)
+                Image(systemName: "cursorarrow").font(.system(size: 32, weight: .bold))
+                    .foregroundStyle(.white).shadow(radius: 3).offset(x: 44, y: 24)
             }
-        }()
-        return HStack(spacing: 8) {
-            Image(systemName: symbol).font(.system(size: line.kind == .event ? 7 : 12, weight: .bold)).frame(width: 16)
-                .foregroundStyle(refused ? EditorStyle.warning : (line.kind == .action ? (model.isArmed ? EditorStyle.danger : Theme.accent) : EditorStyle.dim))
-            Text(line.text).font(EditorStyle.body(16, .semibold)).foregroundStyle(colour).lineLimit(1)
-            if !line.detail.isEmpty {
-                Text(refused ? "refused: \(line.detail)" : line.detail).font(EditorStyle.body(15)).foregroundStyle(colour.opacity(0.75)).lineLimit(1)
-            }
-            Spacer(minLength: 0)
-            Text(ago(line.time)).font(EditorStyle.body(12)).monospacedDigit().foregroundStyle(EditorStyle.dim)
+            .frame(width: 100, height: 62).padding(.bottom, 12)
+            Text("Where should your first area go?").font(EditorStyle.title(20))
+            Text("Drag an area here or try the starter layout.")
+                .foregroundStyle(.secondary).font(.system(size: 14))
         }
-        .transition(.move(edge: .bottom).combined(with: .opacity))
-    }
-
-    private func ago(_ t: Double) -> String {
-        let d = model.frame.time - t
-        return d < 1 ? "now" : d < 60 ? String(format: "%.0f s ago", d) : String(format: "%.0f min ago", d / 60)
+        .multilineTextAlignment(.center)
+        .accessibilityHidden(true)
     }
 }

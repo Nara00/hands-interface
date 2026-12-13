@@ -1,5 +1,5 @@
-// The column on the right: with nothing selected, everything on the desk (the regions, the known things, and
-// what is on the desk but not yet a control); with a region or a thing selected, what it is and what it does.
+// The selection in the desk editor. A gesture and an action are chosen together so the desk never
+// performs a placeholder action while the person is deciding what a new area should do.
 import ACSurface
 import SwiftUI
 
@@ -9,12 +9,13 @@ struct EditorInspector: View {
     let authorize: (Mapping) -> Bool
 
     @State private var expanded: String?
+    @State private var adding = false
 
     private var locked: Bool { model.workspace.isLocked }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
                 switch resolved {
                 case .region(let id)?:
                     if let r = model.workspace.regions.first(where: { $0.id == id }) { regionPane(r) }
@@ -23,14 +24,18 @@ struct EditorInspector: View {
                 case .object(let id)?:
                     if let o = model.frame.objects.first(where: { $0.id == id }) { objectPane(o) }
                 case nil:
-                    overview
+                    EmptyView()
                 }
             }
-            .padding(18)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scrollIndicators(.never)
-        .onChange(of: selection) { _, _ in expanded = nil }
+        .id(resolved)
+        .onChange(of: resolved, initial: true) { _, current in
+            expanded = nil
+            adding = false
+            if current != selection { selection = current }
+        }
     }
 
     /// The selection if it still exists (a workspace loaded, a thing gone, an object recognised).
@@ -46,143 +51,85 @@ struct EditorInspector: View {
         }
     }
 
-    // MARK: - everything
-
-    @ViewBuilder private var overview: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("This desk").font(EditorStyle.title(24))
-            Text("Select a control on the desk or below to set what it does.").font(EditorStyle.body(14)).foregroundStyle(EditorStyle.dim)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        let ws = model.workspace
-        VStack(alignment: .leading, spacing: 8) {
-            EditorSectionLabel("Controls", trailing: ws.regions.isEmpty ? nil : "\(ws.regions.count)")
-            if ws.regions.isEmpty {
-                Text(locked ? "None, and the workspace is locked." : "None yet. Pick a kind above the desk and drag on the desk.")
-                    .font(EditorStyle.body(14)).foregroundStyle(EditorStyle.dim)
-                    .padding(14).frame(maxWidth: .infinity, alignment: .leading).editorCard()
-                if !locked {
-                    // (a desk to start from, so that a first try does not begin with drawing)
-                    EditorPill(title: "Lay out a starter desk", symbol: "square.grid.2x2", tint: EditorStyle.thing, filled: true, size: 16) { model.layStarter() }
-                        .help("Add a button, volume slider and canvas near your hand, plus a trackpad if needed.")
-                    Text(model.wholeDeskIsTrackpad
-                         ? "The bare desk is already a trackpad: touch it and the pointer moves. This adds a button (tap it, or knock twice), a volume slider and a canvas, next to your hand if it is on the desk."
-                         : "A trackpad, a button for a tap and a double knock, a volume slider and a canvas, next to your hand if it is on the desk.")
-                        .font(EditorStyle.body(12)).foregroundStyle(EditorStyle.dim).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            ForEach(ws.regions) { r in
-                ListRow(symbol: r.kind.editorSymbol, tint: r.kind.editorTint, title: r.name, subtitle: subtitle(r), dimmed: !r.isEnabled) { selection = .region(r.id) }
-            }
-        }
-        if !ws.things.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                EditorSectionLabel("Things", trailing: "\(ws.things.count)")
-                ForEach(ws.things) { t in
-                    let here = model.frame.objects.contains { $0.identity == t.id }
-                    ListRow(symbol: "cube", tint: EditorStyle.thing, title: t.name,
-                            subtitle: (here ? "On the desk" : "Away") + " · " + count(target: t.id), dimmed: !here) { selection = .thing(t.id) }
-                }
-            }
-        }
-        let unknown = model.unknownObjects
-        if !unknown.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                EditorSectionLabel("On the desk now, not yet a control")
-                ForEach(unknown) { o in EditorAdoptCard(model: model, object: o, selection: $selection) }
-            }
-        }
-    }
-
-    private func count(target: String) -> String {
-        let n = model.workspace.mappings.filter { $0.target == target }.count
-        return n == 0 ? "does nothing yet" : n == 1 ? "1 action" : "\(n) actions"
-    }
-
-    private func subtitle(_ r: Region) -> String {
-        var s = r.kind.editorTitle
-        if let t = r.attachedTo { s += " on " + model.editorName(target: t) }
-        s += " · " + count(target: r.id)
-        if !r.isEnabled { s += " · off" }
-        return s
-    }
-
-    private func back() -> some View {
-        Button { selection = nil } label: {
-            Label("Everything on the desk", systemImage: "chevron.left").font(EditorStyle.body(14, .semibold)).foregroundStyle(EditorStyle.dim)
-        }
-        .buttonStyle(.plain)
-        .help("Return to the list of all controls and things on the desk.")
-    }
-
     // MARK: - a region
 
     @ViewBuilder private func regionPane(_ r: Region) -> some View {
-        back()
-        HStack(spacing: 12) {
-            EditorBadge(symbol: r.kind.editorSymbol, tint: r.kind.editorTint, size: 46)
+        let tint = r.kind.editorTint
+        HStack(spacing: 10) {
+            EditorBadge(symbol: r.kind.editorSymbol, tint: tint, size: 40)
             VStack(alignment: .leading, spacing: 4) {
-                EditorField(placeholder: "Name", text: Binding(get: { r.name }, set: { v in
-                    if let i = model.workspace.regions.firstIndex(where: { $0.id == r.id }) { model.workspace.regions[i].name = v }
-                }), size: 19)
-                .help("Change this control’s name on the map and in the list.")
-                Text(r.kind.editorTitle.uppercased() + " · " + EditorGeometry.sizeText(r.shape)).font(EditorStyle.caption).tracking(1).foregroundStyle(r.kind.editorTint)
+                EditorField(placeholder: "Area name", text: Binding(get: { r.name }, set: { name in
+                    editRegion(r.id) { $0.name = name }
+                }), size: 16)
+                .accessibilityLabel("Area name")
+                Text(r.kind.editorTitle + " · " + EditorGeometry.sizeText(r.shape))
+                    .font(EditorStyle.body(12, .semibold)).foregroundStyle(tint)
             }
+            Toggle("Enable area", isOn: Binding(get: { r.isEnabled }, set: { on in
+                editRegion(r.id) { $0.isEnabled = on }
+            }))
+            .labelsHidden().toggleStyle(.switch).tint(tint)
+            .help("Pause this area without losing its actions.")
         }
-        Text(r.kind.editorBlurb).font(EditorStyle.body(14)).foregroundStyle(EditorStyle.dim).fixedSize(horizontal: false, vertical: true)
+        .disabled(locked)
 
-        VStack(spacing: 0) {
-            SettingRow(label: "On") {
-                EditorSwitch(isOn: r.isEnabled, tint: r.kind.editorTint) { editRegion(r.id) { $0.isEnabled.toggle() } }
-                    .help("Turn this control on or off without removing its actions.")
-            }
-            Divider().overlay(EditorStyle.hairline)
-            SettingRow(label: "Priority") {
-                HStack(spacing: 6) {
-                    EditorPill(title: "−", tint: r.kind.editorTint) { editRegion(r.id) { $0.priority -= 1 } }
-                        .help("Lower priority to let other controls take overlapping touches first.")
-                    Text("\(r.priority)").font(EditorStyle.body(18, .bold)).monospacedDigit().frame(minWidth: 30)
-                    EditorPill(title: "+", tint: r.kind.editorTint) { editRegion(r.id) { $0.priority += 1 } }
-                        .help("Raise priority to take touches before overlapping controls.")
+        if !r.isEnabled {
+            Label("This area is off.", systemImage: "pause.circle")
+                .font(EditorStyle.body(13)).foregroundStyle(EditorStyle.warning)
+        }
+        if let builtIn = builtIn(r.kind) {
+            Label(builtIn, systemImage: r.kind == .canvas ? "pencil.tip" : "hand.tap")
+                .font(EditorStyle.body(14)).foregroundStyle(.white.opacity(0.9))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+        }
+
+        mappings(target: r.id, kind: .region(r.kind), tint: tint)
+        Divider()
+        DisclosureGroup {
+            VStack(spacing: 6) {
+                SettingRow(label: "Priority") {
+                    Stepper("\(r.priority)", value: Binding(get: { r.priority }, set: { value in
+                        editRegion(r.id) { $0.priority = value }
+                    }))
+                    .fixedSize()
                 }
-            }
-            Divider().overlay(EditorStyle.hairline)
-            SettingRow(label: "Belongs to") {
-                EditorPillMenu(title: r.attachedTo.map { model.editorName(target: $0) } ?? "The desk", symbol: r.attachedTo == nil ? "rectangle" : "cube",
-                         tint: r.attachedTo == nil ? .white : EditorStyle.thing) {
-                    Button("The desk (stays where it is)") { model.editorAttach(region: r.id, to: nil) }
-                        .help("Keep this control where it is on the desk.")
-                    if !model.workspace.things.isEmpty { Divider() }
-                    ForEach(model.workspace.things) { t in
-                        Button("\(t.name) (moves with it)") { model.editorAttach(region: r.id, to: t.id) }
-                            .help("Move this control with \(t.name).")
+                Text("If areas overlap, the higher number gets the touch first.")
+                    .font(EditorStyle.body(12)).foregroundStyle(EditorStyle.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !model.workspace.things.isEmpty || r.attachedTo != nil {
+                    SettingRow(label: "Move with") {
+                        Menu {
+                            Button("Fixed on desk") { model.editorAttach(region: r.id, to: nil) }
+                            ForEach(model.workspace.things) { t in
+                                Button(t.name) { model.editorAttach(region: r.id, to: t.id) }
+                            }
+                        } label: {
+                            Text(r.attachedTo.map { model.editorName(target: $0) } ?? "Fixed on desk")
+                                .lineLimit(1).truncationMode(.middle)
+                        }
+                        .frame(maxWidth: 158)
                     }
                 }
-                .disabled(locked)
-                .help("Keep the control in place or attach it to a named object.")
             }
-            Divider().overlay(EditorStyle.hairline)
-            SettingRow(label: "") {
-                DeleteButton(title: "Delete this control", disabled: locked) { model.editorDeleteRegion(r.id); selection = nil }
-            }
+            .disabled(locked)
+        } label: {
+            Text("Area settings").font(EditorStyle.body(14, .semibold))
         }
-        .padding(.horizontal, 14).padding(.vertical, 4)
-        .editorCard()
-
-        mappings(target: r.id, kind: .region(r.kind), tint: r.kind.editorTint, note: note(r.kind))
+        DeleteButton(title: "Delete area", disabled: locked) { model.editorDeleteRegion(r.id); selection = nil }
     }
 
-    private func note(_ k: Region.Kind) -> String? {
-        switch k {
-        case .trackpad: return "Pointer, click, scroll and zoom come with it. Add three- and four-finger gestures of your own."
-        case .canvas: return "Drawing comes with it."
-        case .slider, .pad: return "Slide: what the finger's place drives."
-        case .button: return nil
+    private func builtIn(_ kind: Region.Kind) -> String? {
+        switch kind {
+        case .trackpad: return "Slide one finger to move the pointer. Tap to click or use two fingers to scroll."
+        case .canvas: return "Draw with your fingertip inside this area. Open Canvas to see the full drawing."
+        default: return nil
         }
     }
 
     private func editRegion(_ id: String, _ f: (inout Region) -> Void) {
-        guard let i = model.workspace.regions.firstIndex(where: { $0.id == id }) else { return }
+        guard !locked, let i = model.workspace.regions.firstIndex(where: { $0.id == id }) else { return }
         f(&model.workspace.regions[i])
     }
 
@@ -190,13 +137,13 @@ struct EditorInspector: View {
 
     @ViewBuilder private func thingPane(_ t: Thing) -> some View {
         let seen = model.frame.objects.first { $0.identity == t.id }
-        back()
         HStack(spacing: 12) {
             EditorBadge(symbol: "cube", tint: EditorStyle.thing, size: 46)
             VStack(alignment: .leading, spacing: 4) {
                 EditorField(placeholder: "Name", text: Binding(get: { t.name }, set: { v in
-                    if let i = model.workspace.things.firstIndex(where: { $0.id == t.id }) { model.workspace.things[i].name = v }
+                    if !locked, let i = model.workspace.things.firstIndex(where: { $0.id == t.id }) { model.workspace.things[i].name = v }
                 }), size: 19)
+                .disabled(locked)
                 .help("Change the name used for this object in the workspace.")
                 Text(seen == nil ? "AWAY FROM THE DESK" : (seen!.isCovered ? "ON THE DESK · COVERED" : "ON THE DESK NOW"))
                     .font(EditorStyle.caption).tracking(1).foregroundStyle(seen == nil ? EditorStyle.dim : EditorStyle.thing)
@@ -213,52 +160,61 @@ struct EditorInspector: View {
         let attached = model.workspace.regions.filter { $0.attachedTo == t.id }
         if !attached.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                EditorSectionLabel("Controls on it")
+                EditorSectionLabel("Areas on this object")
                 ForEach(attached) { r in
                     ListRow(symbol: r.kind.editorSymbol, tint: r.kind.editorTint, title: r.name, subtitle: r.kind.editorTitle, dimmed: !r.isEnabled) { selection = .region(r.id) }
                 }
             }
         }
-        mappings(target: t.id, kind: .thing, tint: EditorStyle.thing, note: "Turn it, move it, tap it, knock beside it, put it down or take it away.")
-        DeleteButton(title: "Forget this thing", disabled: locked) { model.editorDeleteThing(t.id); selection = nil }
+        mappings(target: t.id, kind: .thing, tint: EditorStyle.thing)
+        DeleteButton(title: "Forget object", disabled: locked) { model.editorDeleteThing(t.id); selection = nil }
     }
 
     // MARK: - something not known
 
     @ViewBuilder private func objectPane(_ o: SurfaceObject) -> some View {
-        back()
         Text("Something on the desk").font(EditorStyle.title(22))
         EditorAdoptCard(model: model, object: o, selection: $selection)
     }
 
     // MARK: - what it does
 
-    @ViewBuilder private func mappings(target: String, kind: EditorTarget, tint: Color, note: String?) -> some View {
+    @ViewBuilder private func mappings(target: String, kind: EditorTarget, tint: Color) -> some View {
         let ms = model.workspace.mappings.filter { $0.target == target }
+        let builtIn = kind == .region(.canvas) || kind == .region(.trackpad)
+        let showPicker = !locked && (adding || (ms.isEmpty && !builtIn))
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("What it does").font(EditorStyle.title(20))
-                Spacer()
-                EditorPill(title: "Add", symbol: "plus", tint: tint, filled: true) {
-                    let m = EditorRules.newMapping(target: target, kind: kind)
-                    model.workspace.mappings.append(m)
-                    withAnimation(.snappy(duration: 0.2)) { expanded = m.id }
-                }
-                .disabled(locked)
-                .opacity(locked ? 0.4 : 1)
-                .help("Choose what gesture to watch for and what it should do.")
-            }
-            if let note { Text(note).font(EditorStyle.body(13)).foregroundStyle(EditorStyle.dim).fixedSize(horizontal: false, vertical: true) }
             if locked {
-                Label("Locked: unlock the workspace to change what things do.", systemImage: "lock.fill")
-                    .font(EditorStyle.body(13, .semibold)).foregroundStyle(EditorStyle.warning)
+                Label("Unlock the workspace to edit actions.", systemImage: "lock.fill")
+                    .font(EditorStyle.body(13)).foregroundStyle(EditorStyle.warning)
             }
-            if ms.isEmpty {
-                Text("Nothing yet.").font(EditorStyle.body(15)).foregroundStyle(EditorStyle.dim)
-                    .padding(14).frame(maxWidth: .infinity, alignment: .leading).editorCard()
+            if !ms.isEmpty {
+                EditorSectionLabel("Actions")
+                ForEach(ms) { m in
+                    EditorMappingCard(model: model, mappingID: m.id, target: kind, tint: tint, expanded: $expanded, authorize: authorize)
+                }
             }
-            ForEach(ms) { m in
-                EditorMappingCard(model: model, mappingID: m.id, target: kind, tint: tint, expanded: $expanded, authorize: authorize)
+            if showPicker {
+                InspectorActionPicker(target: target, kind: kind, used: ms.map(\.trigger), profiles: model.profiles, tint: tint) { item, edit in
+                    guard !locked else { return }
+                    model.workspace.mappings.append(item)
+                    adding = false
+                    expanded = edit ? item.id : nil
+                }
+            }
+            if !locked && (!ms.isEmpty || builtIn) {
+                Button {
+                    expanded = nil
+                    adding.toggle()
+                } label: {
+                    Label(adding ? "Cancel" : "Add action", systemImage: adding ? "xmark" : "plus")
+                        .font(EditorStyle.body(14, .semibold))
+                        .foregroundStyle(tint)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .background(tint.opacity(0.11), in: RoundedRectangle(cornerRadius: 9))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -348,7 +304,7 @@ struct EditorAdoptCard: View {
             HStack(spacing: 10) {
                 EditorBadge(symbol: "questionmark.square.dashed", tint: .white, size: 34)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Unknown thing").font(EditorStyle.body(16, .bold)).italic()
+                    Text("Unidentified object").font(EditorStyle.body(16, .bold)).italic()
                     if let text = object.text, !EditorText.oneLine(text).isEmpty {
                         Text(EditorText.quoted(text, limit: 34)).font(EditorStyle.body(14)).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
                     } else {
@@ -375,7 +331,7 @@ struct EditorAdoptCard: View {
                 .buttonStyle(.plain)
                 .help("Use the writing on the object as its name. This text is never run.")
             }
-            EditorPill(title: "Make it a control", symbol: "plus.viewfinder", tint: EditorStyle.thing, filled: true, size: 16) { adopt() }
+            EditorPill(title: "Add object", symbol: "plus.viewfinder", tint: EditorStyle.thing, filled: true, size: 16) { adopt() }
                 .disabled(!canAdopt)
                 .opacity(canAdopt ? 1 : 0.4)
                 .help("Remember the named object so you can give it actions.")
@@ -393,5 +349,207 @@ struct EditorAdoptCard: View {
     private func adopt() {
         guard canAdopt, let t = model.adopt(objectID: object.id, name: trimmed) else { return }
         selection = .thing(t.id)
+    }
+}
+
+/// Quick choices pair a concrete action with the gesture shown directly above them.
+/// Opening the picker never changes a live workspace.
+private struct InspectorActionPicker: View {
+    let target: String
+    let kind: EditorTarget
+    let used: [Trigger]
+    let profiles: [String]
+    let tint: Color
+    let add: (Mapping, Bool) -> Void
+    @State private var chosen: Trigger?
+
+    struct Choice {
+        let title: String
+        let icon: String
+        var action: Action = .none
+        var drive: EditorDriveKind? = nil
+
+        func mapping(_ target: String, _ trigger: Trigger) -> Mapping {
+            Mapping(target: target, trigger: trigger, action: action, drives: drive?.make(for: trigger),
+                    curve: EditorRules.defaultCurve(for: trigger))
+        }
+    }
+
+    static func initial(_ kind: EditorTarget, used: [Trigger]) -> Trigger {
+        let options = EditorRules.triggers(for: kind)
+        let preferred: Trigger
+        switch kind {
+        case .region(.trackpad): preferred = .swipe(.up, fingers: 3)
+        case .region(.canvas): preferred = .knock(count: 2)
+        case .region(.slider), .region(.pad): preferred = .slide
+        case .region(.button): preferred = .tap(count: 1, fingers: 1)
+        case .thing: preferred = .turn
+        }
+        guard used.contains(preferred) else { return preferred }
+        return options.first { !used.contains($0) } ?? preferred
+    }
+
+    static func choices(_ kind: EditorTarget, _ trigger: Trigger) -> [Choice] {
+        if EditorRules.isContinuous(trigger) {
+            let options = EditorRules.drives(for: trigger)
+            let quick = [
+                Choice(title: "Volume", icon: "speaker.wave.2", drive: .volume),
+                Choice(title: "Brightness", icon: "sun.max", drive: .brightness),
+                Choice(title: "Brush size", icon: "paintbrush", drive: .canvasBrushSize),
+                Choice(title: "Brush colour", icon: "paintpalette", drive: .canvasHue),
+                Choice(title: "Pointer", icon: "cursorarrow", drive: .pointer),
+                Choice(title: "Scroll", icon: "scroll", drive: .scroll)
+            ].filter { $0.drive.map(options.contains) == true }
+            return Array(quick.prefix(4))
+        }
+        switch kind {
+        case .region(.canvas):
+            return [
+                Choice(title: "Undo", icon: "arrow.uturn.backward", action: .canvas(.undo)),
+                Choice(title: "Redo", icon: "arrow.uturn.forward", action: .canvas(.redo)),
+                Choice(title: "Pen", icon: "pencil", action: .canvas(.tool("pen"))),
+                Choice(title: "Eraser", icon: "eraser", action: .canvas(.tool("eraser")))
+            ]
+        case .region(.trackpad):
+            return [
+                Choice(title: "Mission Control", icon: "macwindow", action: .system(.missionControl)),
+                Choice(title: "Show Desktop", icon: "desktopcomputer", action: .system(.showDesktop)),
+                Choice(title: "App Exposé", icon: "rectangle.stack", action: .system(.appExpose)),
+                Choice(title: "Spotlight", icon: "magnifyingglass", action: .system(.spotlight))
+            ]
+        default:
+            return [
+                Choice(title: "Play / Pause", icon: "playpause.fill", action: .media(.playPause)),
+                Choice(title: "Next track", icon: "forward.end.fill", action: .media(.next)),
+                Choice(title: "Toggle mute", icon: "speaker.slash", action: .volume(.toggleMute)),
+                Choice(title: "Mission Control", icon: "macwindow", action: .system(.missionControl))
+            ]
+        }
+    }
+
+    private var trigger: Trigger { chosen ?? Self.initial(kind, used: used) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            EditorSectionLabel("Gesture")
+            let gestures = EditorRules.triggers(for: kind)
+            if gestures.count == 1 {
+                Label(trigger.title, systemImage: trigger.editorSymbol)
+                    .font(EditorStyle.body(15, .semibold)).foregroundStyle(tint)
+            } else {
+                Menu {
+                    ForEach(gestures, id: \.self) { item in
+                        Button { chosen = item } label: {
+                            Label(item.title, systemImage: item == trigger ? "checkmark" : item.editorSymbol)
+                        }
+                    }
+                } label: {
+                    Label(trigger.title, systemImage: trigger.editorSymbol)
+                }
+                .controlSize(.large)
+                .accessibilityLabel("Choose gesture")
+                .accessibilityValue(trigger.title)
+            }
+            if case .knock = trigger {
+                Text("Enable microphone listening for knocks.")
+                    .font(EditorStyle.body(12)).foregroundStyle(EditorStyle.dim)
+            }
+            if used.contains(trigger) {
+                Text("Already assigned. Set a condition for a different action on this gesture.")
+                    .font(EditorStyle.body(12)).foregroundStyle(EditorStyle.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            EditorSectionLabel(EditorRules.isContinuous(trigger) ? "Adjust with this gesture" : "Choose an action")
+                .padding(.top, 4)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                ForEach(Self.choices(kind, trigger), id: \.title) { item in
+                    Button {
+                        add(item.mapping(target, trigger), used.contains(trigger))
+                    } label: {
+                        VStack(spacing: 6) {
+                            Image(systemName: item.icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(tint)
+                            Text(item.title).font(EditorStyle.body(13, .semibold)).lineLimit(1).minimumScaleFactor(0.9)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 60)
+                        .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+                        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(tint.opacity(0.22)))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("\(trigger.title) → \(item.title)")
+                }
+            }
+            if !EditorRules.isContinuous(trigger) {
+                EditorKeyRecorder(stroke: nil, tint: tint, placeholder: "Keyboard shortcut") { stroke in
+                    add(Mapping(target: target, trigger: trigger, action: .key(stroke)), used.contains(trigger))
+                }
+                .id(trigger)
+            }
+            Menu("More actions…") {
+                if EditorRules.isContinuous(trigger) {
+                    ForEach(EditorRules.drives(for: trigger)) { drive in
+                        Button(drive.title) {
+                            add(Mapping(target: target, trigger: trigger, drives: drive.make(for: trigger),
+                                        curve: EditorRules.defaultCurve(for: trigger)), true)
+                        }
+                    }
+                } else {
+                    ForEach(EditorActionKind.groups.indices, id: \.self) { i in
+                        let group = EditorActionKind.groups[i]
+                        if !group.0.isEmpty {
+                            Section(group.0) {
+                                ForEach(group.1) { actionKind in
+                                    Button {
+                                        add(Mapping(target: target, trigger: trigger, action: actionKind.make(profiles: profiles)), true)
+                                    } label: { Label(actionKind.title, systemImage: actionKind.symbol) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .controlSize(.large)
+        }
+    }
+}
+
+extension EditorInspector {
+    static func selfCheck() -> [String: Any] {
+        let kinds = Region.Kind.allCases.map(EditorTarget.region) + [.thing]
+        var failures = [String]()
+        var checked = 0
+        for kind in kinds {
+            let offered = EditorRules.triggers(for: kind)
+            let first = InspectorActionPicker.initial(kind, used: [])
+            let next = InspectorActionPicker.initial(kind, used: [first])
+            if !offered.contains(first) || !offered.contains(next) || (offered.count > 1 && first == next) {
+                failures.append("Missing or repeated gesture for \(kind)")
+            }
+            for gesture in offered {
+                let choices = InspectorActionPicker.choices(kind, gesture)
+                if choices.count != 4 { failures.append("Incomplete choices for \(gesture.title)") }
+                for choice in choices {
+                    checked += 1
+                    let m = choice.mapping("area", gesture)
+                    let legal = m.drives.map { EditorRules.drives(for: gesture).contains(EditorDriveKind($0)) } ?? false
+                    let usable = EditorRules.isContinuous(gesture) ? (legal && m.action == .none) : (m.drives == nil && m.action != .none)
+                    if !usable || m.trigger != gesture || m.target != "area" || m.action.needsAuthorization || m.isAuthorized {
+                        failures.append("\(kind) \(gesture.title) \(choice.title)")
+                    }
+                }
+            }
+        }
+        let restricted: [(Action, String)] = [
+            (.openURL("demo://example"), "demo://example"), (.type("one\ntwo"), "one\ntwo"),
+            (.shortcut("Example"), "Example"), (.shell("placeholder"), "placeholder"),
+            (.appleScript("placeholder"), "placeholder")
+        ]
+        for (action, text) in restricted {
+            let m = Mapping(target: "area", trigger: .touchDown, action: action)
+            if !action.needsAuthorization || m.editorPermissionText != text || m.isAuthorized {
+                failures.append("Incorrect permission preview for \(action.title)")
+            }
+        }
+        return ["pass": failures.isEmpty, "checked": checked + restricted.count, "failures": failures]
     }
 }

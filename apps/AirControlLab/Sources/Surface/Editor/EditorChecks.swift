@@ -200,6 +200,38 @@ enum EditorChecks {
         let rhLocal = EditorGeometry.rotate(rhDesk, -a30)
         check("turnHandleAboveFarEdge", abs(rhLocal.x) < 1e-6 && rhLocal.y > 0.04, "local \(f(rhLocal.x)), \(f(rhLocal.y))")
 
+        do {
+            let map = EditorDeskMapper(lo: EditorPoint(-0.3, 0), hi: EditorPoint(0.3, 0.45),
+                                       size: CGSize(width: 530, height: 314), inset: 30)
+            let footprint = DeskFootprint(lo: map.lo, hi: map.hi)
+            let centre = EditorPoint(0, 0.2)
+            let q = map.view(centre)
+            check("selectionNeverDraws", EditorGeometry.placement(nil, from: centre, to: map.hi, in: map,
+                                                                 circle: false, snapping: true) == nil)
+            var defaultsFit = true, drops = true
+            for kind in Region.Kind.allCases {
+                let item = "aircontrol.area.\(kind.rawValue)"
+                drops = drops && EditorDesk.droppedKind([item], at: q, in: map) == kind
+                    && EditorDesk.droppedKind([item], at: .zero, in: map) == nil
+                    && EditorDesk.droppedKind([item, item], at: q, in: map) == nil
+                for point in [map.lo, centre, map.hi] {
+                    for circle in [true, false] {
+                        let shape = EditorGeometry.placement(kind, from: point, to: point, in: map,
+                                                             circle: circle, snapping: true)
+                        defaultsFit = defaultsFit && shape.map { footprint.contains($0) && $0.area > 0 } == true
+                    }
+                }
+            }
+            check("clickFitsEveryAreaEvenAtEdges", defaultsFit)
+            check("dropOnlyKnownAreaTypesInsideMap", drops && EditorDesk.droppedKind(["aircontrol.area."], at: q, in: map) == nil
+                  && EditorDesk.droppedKind(["button"], at: q, in: map) == nil)
+            let end = EditorPoint(0.13, 0.29)
+            let drag = EditorGeometry.placement(.slider, from: centre, to: end, in: map, circle: false, snapping: true)
+            let circle = EditorGeometry.placement(.button, from: centre, to: centre, in: map, circle: true, snapping: true)
+            check("dragUsesCustomSize", drag == EditorGeometry.drawn(from: centre, to: end, circle: false, snapping: true) && drag != nil)
+            check("clickCircleAtPointer", circle == .circle(centre: centre, radius: 0.05))
+        }
+
         // snapping and drawing
         let snapOK = near(EditorGeometry.snap(0.123), 0.12) && near(EditorGeometry.snap(-0.017), -0.02) && near(EditorGeometry.snap(EditorPoint(0.123, 0.456), false), EditorPoint(0.123, 0.456))
         let drawn = EditorGeometry.drawn(from: EditorPoint(0.013, 0.021), to: EditorPoint(0.118, 0.094), circle: false, snapping: true)
@@ -285,7 +317,7 @@ enum EditorChecks {
             && button.contains(.tap(count: 2, fingers: 4)) && button.contains(.knock(count: 3)) && button.contains(.hold(fingers: 1))
             && dirs.allSatisfy { button.contains(.swipe($0, fingers: 1)) } && button.contains(.touchDown) && button.contains(.touchUp)
             && !button.contains(where: EditorRules.isContinuous)
-            && slider.contains(.slide) && pad.contains(.slide) && !slider.contains(.knock(count: 1))
+            && slider == [.slide] && pad == [.slide] && canvas == (1...3).map { .knock(count: $0) }
             && dirs.allSatisfy { pad3.contains(.swipe($0, fingers: 3)) && pad3.contains(.swipe($0, fingers: 4)) } && pad3.contains(.tap(count: 1, fingers: 4))
             && !pad3.contains(.tap(count: 1, fingers: 1)) && !pad3.contains(where: EditorRules.isContinuous)
             && [Trigger.placed, .removed, .turn, .move, .tap(count: 1, fingers: 1), .knock(count: 1)].allSatisfy(thing.contains)

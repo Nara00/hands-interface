@@ -43,7 +43,22 @@ import simd
     private(set) var quarterTurns = 0
     /// Where the person sits is read from their hand (on a desk it points away from its owner) until they say.
     var seatIsAutomatic: Bool { tuning.seat == -1 }
-    @ObservationIgnored private var seatFound = false
+    private(set) var seatFound = false
+    private(set) var fineAngle = 0.0
+    private(set) var alignedByHand = false
+    private(set) var edgeAngle: Double?
+    @ObservationIgnored private var consensus = DeskEdgeConsensus()
+    @ObservationIgnored private var appliedAngle = 0.0
+    @ObservationIgnored private var lastEdgeTime = -Double.infinity
+    @ObservationIgnored private var handAngle: Double?
+    @ObservationIgnored private var initialAxes: DeskFrame?
+    var orientationLabel: String {
+        if registered { return "Saved marks" }
+        if alignedByHand { return "Manual alignment" }
+        if !seatIsAutomatic { return "Fixed seat" }
+        if !seatFound { return edgeAngle == nil ? "Finding your side" : "Edge found" }
+        return edgeAngle == nil ? "Hand direction" : "Desk aligned"
+    }
     @ObservationIgnored private var handPointing = SIMD3<Double>.zero
     @ObservationIgnored private var handPointingFrames = 0
     /// The phone's own picture as it last sent it: what the person aims the phone by.
@@ -54,7 +69,7 @@ import simd
     private(set) var ghost = SIMD2(0.5, 0.5)
     /// The person is touching the desk's two marks: to set them (the regions are where they should be), or to
     /// find the desk again by them (the phone was moved). While this lasts, touches do nothing else.
-    enum Marking: Equatable { case setting, finding }
+    enum Marking: Equatable { case setting, finding, direction }
     private(set) var marking: Marking?
     private(set) var marked: [SIMD2<Double>] = []
     /// The app's own feedback: "tick", "click".
@@ -75,7 +90,7 @@ import simd
                     if let h = tip.height, h <= down { waitingForLift.insert(tip.id) }
                 }
             }
-            if tuning.seat != oldValue.seat { forgetTheSeat() }
+            if tuning.seat != oldValue.seat { forgetTheSeat(); fineAngle = 0 }
             applyTuning()
             model.savedDeskTuning = tuning
         }
@@ -91,7 +106,7 @@ import simd
     @ObservationIgnored private var registered = false
     @ObservationIgnored private var wasDown: Set<Int> = []
     @ObservationIgnored private var markedAt = -Double.infinity
-    @ObservationIgnored private var lastView: SurfaceView?
+    @ObservationIgnored private(set) var lastView: SurfaceView?
     @ObservationIgnored private var lastTouches: [SurfaceTouch] = []
     @ObservationIgnored private var heard: [SoundOnset] = []
     @ObservationIgnored private var held: Action.MouseButton?
@@ -181,19 +196,22 @@ import simd
         // the regions), and simply under the phone when it does not, or when the person changed sides.
         // (a frame found again by its marks is kept through a moment of lost tracking: it was the person's doing)
         // The first picture in a new frame needs its own bounds before the empty desk is learnt.
-        if deskFrame == nil || frameTurns != quarterTurns { extentAt = -.infinity }
-        if frameTurns != quarterTurns {
+        let turning = frameTurns != quarterTurns || appliedAngle != fineAngle
+        if deskFrame == nil || turning { extentAt = -.infinity }
+        if turning {
+            waitingForLift.formUnion(wasDown)
             resetContacts()
             forgetTheDesk()
             // Turn about the existing origin, even if the desk was located by its marks.
-            if var frame = deskFrame {
-                for _ in 0..<((quarterTurns - frameTurns + 4) % 4) { (frame.x, frame.y) = (-frame.y, frame.x) }
-                deskFrame = frame
-            }
+            let delta = fineAngle - appliedAngle - Double(quarterTurns - frameTurns) * .pi / 2
+            deskFrame = deskFrame?.aligned(by: delta)
             frameTurns = quarterTurns
+            appliedAngle = fineAngle
+            model.autoFit.reset()
         }
         if deskFrame == nil || (!status.tracking && !registered) {
-            deskFrame = DeskFrame.under(view, quarterTurns: quarterTurns)
+            initialAxes = DeskFrame.under(view)
+            deskFrame = initialAxes?.aligned(by: fineAngle - Double(quarterTurns) * .pi / 2)
             registered = false
         }
         guard var frame = deskFrame else { resetContacts(); return }
@@ -209,15 +227,16 @@ import simd
         if hostTime - extentAt >= 1, let e = frame.extent(seenBy: view) {
             extentAt = hostTime
             let lo = (e.lo * 100).rounded(.down) / 100, hi = (e.hi * 100).rounded(.up) / 100
-            if simd_reduce_max(simd_abs(lo - model.extent.lo)) > 0.03 || simd_reduce_max(simd_abs(hi - model.extent.hi)) > 0.03 {
+            if turning || simd_reduce_max(simd_abs(lo - model.extent.lo)) > 0.03 || simd_reduce_max(simd_abs(hi - model.extent.hi)) > 0.03 {
                 model.show(extent: lo, hi)
                 forgetTheDesk()
                 // (`AIRCONTROL_STARTER=1`, for a snapshot of an automated run: the starter desk, as soon as there is a desk)
                 if ProcessInfo.processInfo.environment["AIRCONTROL_STARTER"] == "1" { model.layStarter() }
             }
+            model.deskPhoto.checkCrop(in: DeskArea(lo: lo, hi: hi), projection: frame.pictureFromDesk(view), pixels: view.size)
         }
         let placed = SurfaceGeometry.place(p.observations, view: view, frame: frame)
-        if seatIsAutomatic, !seatFound { findSeat(placed.hands, frame: frame, view: view) }
+        if mayAlign, !seatFound, status.tracking { findSeat(placed.hands, frame: frame) }
         step(time: hostTime, touches: placed.touches, hands: placed.hands)
     }
 
@@ -231,6 +250,17 @@ import simd
         let scale = simd_double3x3(diagonal: SIMD3(Double(image.width) / view.size.x, Double(image.height) / view.size.y, 1))
         guard let rectifier = DeskRectifier(homography: (scale * frame.pictureFromDesk(view)).inverse, lo: extent.lo, hi: extent.hi),
               let desk = rectifier.rectify(image) else { return }
+        if mayAlign, edgeAngle == nil, status.tracking, hostTime - lastEdgeTime >= 0.22,
+           frameTurns == quarterTurns, fineAngle == appliedAngle {
+            lastEdgeTime = hostTime
+            // An edge detected after the hand turned the view is relative to
+            // the new axes. Keep all votes in the initial world frame.
+            let estimate = desk.deskEdgeAngle().map { $0 + appliedAngle }
+            if let edge = consensus.observe(estimate) {
+                edgeAngle = edge
+                resolveHeading()
+            }
+        }
         let hands = ObjectFinder.exclusions(for: lastHands, lo: desk.lo, hi: desk.hi)
         tracker.things = model.workspace.things
         objects = tracker.update(found: finder.update(desk: desk, hands: hands, time: hostTime), hands: hands, time: hostTime, view: rectifier)
@@ -243,6 +273,7 @@ import simd
     /// The desk under the picture is another one (the frame moved, or the piece in view changed): what the
     /// empty desk looked like must be learnt again, and nothing seen before is where it was.
     private func forgetTheDesk() {
+        model.fingerPlacement = nil
         model.deskPhoto = EditorDeskPhoto()
         pictureAt = -.infinity
         finder.relearn()
@@ -256,33 +287,69 @@ import simd
         model.note(.note, "Learning the empty desk again")
     }
 
-    /// Where the person sits, from their hand: on a desk a hand points away from its owner. The way it points
-    /// (palm to middle knuckle) is gathered over a third of a second of a hand in view, and the quarter turn
-    /// that makes that way "away" is taken. A hand that waved about says nothing and is asked again.
-    private func findSeat(_ hands: [SurfaceHand], frame: DeskFrame, view: SurfaceView) {
+    /// Keep a deliberate alignment stable while editing. A steady hand tells
+    /// which way is away from the person, even when previews are unavailable.
+    private var mayAlign: Bool {
+        seatIsAutomatic && !registered && !alignedByHand && marking == nil && model.fingerPlacement == nil
+    }
+
+    private func findSeat(_ hands: [SurfaceHand], frame: DeskFrame) {
+        guard let axes = initialAxes else { return }
         for h in hands {
-            let d = frame.world(h.knuckle, height: 0) - frame.world(h.palm, height: 0)
+            let d = frame.world(h.knuckle) - frame.world(h.wrist ?? h.palm)
             guard simd_length(d) > 0.02 else { continue }
             handPointing += simd_normalize(d)
             handPointingFrames += 1
         }
         guard handPointingFrames >= 20 else { return }
-        guard simd_length(handPointing) > 0.7 * Double(handPointingFrames) else { forgetTheSeat(); return }
-        let way = simd_normalize(handPointing)
-        let turns = (0..<4).max { a, b in
-            simd_dot(DeskFrame.under(view, quarterTurns: a)?.y ?? .zero, way) < simd_dot(DeskFrame.under(view, quarterTurns: b)?.y ?? .zero, way)
-        } ?? quarterTurns
-        seatFound = true
-        if turns != quarterTurns {
-            quarterTurns = turns
-            model.note(.note, "You sit " + ["behind the phone", "to its left", "facing it", "to its right"][turns], "found from your hand")
+        guard simd_length(handPointing) > 0.85 * Double(handPointingFrames) else {
+            handPointing = .zero
+            handPointingFrames = 0
+            return
         }
+        let way = SIMD2(simd_dot(handPointing, axes.x), simd_dot(handPointing, axes.y))
+        handAngle = DeskFrame.heading(away: way, edge: nil)
+        seatFound = handAngle != nil
+        resolveHeading()
+    }
+
+    private func resolveHeading() {
+        let away = handAngle ?? 0
+        let angle = DeskFrame.heading(away: SIMD2(-sin(away), cos(away)), edge: edgeAngle) ?? away
+        setHeading(angle)
+    }
+
+    private func setHeading(_ angle: Double) {
+        let turns = Int((-angle / (.pi / 2)).rounded())
+        quarterTurns = (turns % 4 + 4) % 4
+        fineAngle = angle + Double(turns) * .pi / 2
+        model.note(.note, orientationLabel, "Your side is at the bottom of the map")
+    }
+
+    func flipDesk() {
+        guard marking == nil else { return }
+        alignedByHand = true
+        registered = false
+        setHeading(fineAngle - Double(quarterTurns) * .pi / 2 + .pi)
+    }
+
+    func detectDirection() {
+        if !seatIsAutomatic { tuning.seat = -1 }
+        forgetTheSeat()
+        registered = false
+        reanchor()
+        model.note(.note, "Point your fingers toward the Mac")
     }
 
     private func forgetTheSeat() {
         seatFound = false
+        alignedByHand = false
         handPointing = .zero
         handPointingFrames = 0
+        handAngle = nil
+        edgeAngle = nil
+        consensus = DeskEdgeConsensus()
+        lastEdgeTime = -.infinity
     }
 
     /// The packets now come from another run of the phone's app, or from another phone (the listener says so
@@ -296,6 +363,11 @@ import simd
         lastSeq = nil
         forgetTheDesk()
         forgetTheSeat()
+        if seatIsAutomatic { quarterTurns = 0 }
+        else { quarterTurns = tuning.seat }
+        fineAngle = 0
+        marking = nil
+        marked = []
     }
 
     /// Asked a few times a second: a phone that has sent nothing for half a second is gone.
@@ -334,10 +406,12 @@ import simd
 
     /// The next two touches on the desk are its two marks.
     func mark(_ what: Marking?) {
-        if what != nil { cancelTrackpads() }
+        if what != nil { resetContacts(); model.fingerPlacement = nil }
+        if what == .direction { model.isArmed = false }
         marking = what
         marked = []
         if what == .finding, model.workspace.marks?.count != 2 { marking = nil; model.note(.refused, "Find the desk by its marks", "no marks were set for this workspace") }
+        else if what == .direction { model.note(.note, "Touch the left end of a straight edge, then the right end") }
         else if let what { model.note(.note, what == .setting ? "Touch the desk's first mark, then the second" : "Touch the first mark, then the second, as when they were set") }
     }
 
@@ -345,12 +419,21 @@ import simd
         let landed = touches.filter { $0.isDown && !wasDown.contains($0.id) }
         guard let touch = landed.first(where: { $0.finger == .index }) ?? landed.first, t - markedAt > 0.4,
               marked.allSatisfy({ simd_distance($0, touch.at) > 0.03 }) else { return }
+        if marking == .direction, let left = marked.first, simd_distance(left, touch.at) < 0.10 {
+            model.note(.note, "Touch at least 10 cm farther to the right")
+            return
+        }
         marked.append(touch.at)
         markedAt = t
         sound("tick")
         guard marked.count == 2, let what = marking else { return }
         marking = nil
         switch what {
+        case .direction:
+            let right = marked[1] - marked[0]
+            alignedByHand = true
+            registered = false
+            setHeading(appliedAngle - Double(frameTurns) * .pi / 2 + atan2(right.y, right.x))
         case .setting:
             model.workspace.marks = marked
             model.note(.note, "The desk's marks are set", String(format: "%.0f cm apart", simd_distance(marked[0], marked[1]) * 100))
@@ -359,6 +442,7 @@ import simd
                 resetContacts()
                 deskFrame = found
                 registered = true
+                extentAt = -.infinity
                 forgetTheDesk()
                 model.note(.note, "The desk was found again by its marks")
             } else {
@@ -389,6 +473,8 @@ import simd
         var workspace = model.workspace
         if model.wholeDeskIsTrackpad { workspace.regions.append(Self.wholeDesk) }
         var input = frame
+        // A placement touch belongs only to the editor, even over the drawing canvas.
+        if model.fingerPlacement != nil { input.touches = []; input.onsets = [] }
         if !waitingForLift.isEmpty {
             // A tip reclassified by a tuning edit is still up during the landing dwell.
             // Keep it out of the pad until it actually rises or leaves the picture.

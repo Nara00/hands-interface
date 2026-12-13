@@ -50,7 +50,9 @@ extension SurfaceModel {
     /// pixels still waiting for a clear picture. Both count as usable desk.
     func editorFootprint() -> DeskFootprint {
         let area = deskArea
-        return DeskFootprint(lo: area.lo, hi: area.hi)
+        // Without JPEGs the desk bounds can include unreachable corners of the camera view.
+        let visible = deskPhoto.visible
+        return DeskFootprint(lo: area.lo, hi: area.hi, visible: visible?.contains(area) == false ? visible?.vertices : nil)
     }
 
     func editorBringControls(undoManager: UndoManager?) {

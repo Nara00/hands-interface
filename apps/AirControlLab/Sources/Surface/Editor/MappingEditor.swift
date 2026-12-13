@@ -124,7 +124,11 @@ struct EditorMappingCard: View {
 
     private func update(_ f: (inout Mapping) -> Void) {
         guard !locked, let i = model.workspace.mappings.firstIndex(where: { $0.id == mappingID }) else { return }
-        f(&model.workspace.mappings[i])
+        var updated = model.workspace.mappings[i]
+        f(&updated)
+        // A change to the gesture or conditions needs fresh consent just like a change to the code.
+        if updated.isAuthorized && !model.mayRun(updated).ok { updated.isAuthorized = false }
+        model.workspace.mappings[i] = updated
     }
 
     private func setAction(_ a: Action) { update { $0 = EditorRules.setting(a, on: $0) } }
@@ -143,7 +147,7 @@ struct EditorMappingCard: View {
             .editorCard(highlighted: isOpen, tint: tint)
             .sheet(item: $asking) { asked in
                 AllowSheet(mapping: asked, where: model.editorName(target: asked.target)) { yes in
-                    if yes {
+                    if yes, mapping == asked, !locked {
                         let answer = authorize(asked)
                         update { $0 = EditorRules.authorising($0, asked: asked, answer: answer) }
                     }
@@ -161,19 +165,26 @@ struct EditorMappingCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("When").font(EditorStyle.body(13, .semibold)).foregroundStyle(EditorStyle.dim)
                     Label(m.trigger.title, systemImage: m.trigger.editorSymbol)
-                        .font(EditorStyle.body(16, .bold)).foregroundStyle(tint)
+                        .font(EditorStyle.body(13, .semibold)).foregroundStyle(tint)
                         .lineLimit(1)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(EditorStyle.dim)
                         .rotationEffect(.degrees(isOpen ? 180 : 0))
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: "arrow.turn.down.right").font(.system(size: 13, weight: .bold)).foregroundStyle(EditorStyle.dim)
-                    Text(m.drives?.title ?? m.action.title).font(EditorStyle.body(17, .bold)).foregroundStyle(.white).lineLimit(1)
+                    Image(systemName: "arrow.turn.down.right").font(.system(size: 12, weight: .bold)).foregroundStyle(EditorStyle.dim)
+                    Text(m.drives?.title ?? m.action.title).font(EditorStyle.body(16, .bold)).foregroundStyle(.white)
+                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
                 if m.action.needsAuthorization { EditorAuthBadge(isAuthorized: m.isAuthorized) }
+                if model.workspace.mappings.prefix(while: { $0.id != m.id }).contains(where: {
+                    $0.target == m.target && $0.trigger == m.trigger && $0.conditions == m.conditions
+                }) {
+                    Label("An earlier action uses this gesture. Change the gesture or add a condition.", systemImage: "exclamationmark.triangle")
+                        .font(EditorStyle.body(12)).foregroundStyle(EditorStyle.warning)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let c = conditionText(m.conditions) {
                     Label(c, systemImage: "line.3.horizontal.decrease.circle").font(EditorStyle.body(12, .semibold)).foregroundStyle(EditorStyle.dim)
                         .lineLimit(2)
@@ -200,14 +211,14 @@ struct EditorMappingCard: View {
     @ViewBuilder private func editor(_ m: Mapping) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
-                EditorSectionLabel("When")
+                EditorSectionLabel("Gesture")
                 triggerMenu(m)
             }
             if EditorRules.isContinuous(m.trigger) {
                 EditorDriveEditor(mapping: m, tint: tint) { new in update { $0.drives = new.drives; $0.curve = new.curve } }
             } else {
                 VStack(alignment: .leading, spacing: 8) {
-                    EditorSectionLabel("Do")
+                    EditorSectionLabel("Action")
                     actionMenu(m)
                     EditorActionEditor(action: m.action, profiles: model.profiles, tint: tint, set: setAction)
                     if m.action.needsAuthorization {
@@ -218,11 +229,12 @@ struct EditorMappingCard: View {
             conditions(m)
             HStack {
                 Spacer()
-                EditorPill(title: "Remove this", symbol: "trash", tint: EditorStyle.danger) {
+                EditorPill(title: "Remove action", symbol: "trash", tint: EditorStyle.danger) {
                     model.workspace.mappings.removeAll { $0.id == mappingID }
                     expanded = nil
                 }
-                .help("Remove this gesture and its action. Keep the control.")
+                .help("Remove this gesture and its action. Keep the area.")
+                EditorPill(title: "Done", tint: tint, filled: true) { expanded = nil }
             }
         }
     }
@@ -256,27 +268,32 @@ struct EditorMappingCard: View {
     }
 
     @ViewBuilder private func conditions(_ m: Mapping) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            EditorSectionLabel("Only when")
-            HStack(spacing: 8) {
-                Text("App in front").font(EditorStyle.body(13, .semibold)).foregroundStyle(EditorStyle.dim).frame(width: 96, alignment: .leading)
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Active app").font(EditorStyle.body(13, .semibold)).foregroundStyle(EditorStyle.dim)
                 EditorAppPicker(bundleID: m.conditions.app, none: "Any app") { id in update { $0.conditions.app = id } }
-            }
-            thingCondition("On the desk", m.conditions.present) { id in update { $0.conditions.present = id } }
-            thingCondition("Not on the desk", m.conditions.absent) { id in update { $0.conditions.absent = id } }
+                if !model.workspace.things.isEmpty || m.conditions.present != nil || m.conditions.absent != nil {
+                    thingCondition("On the desk", m.conditions.present) { id in update { $0.conditions.present = id } }
+                    thingCondition("Off the desk", m.conditions.absent) { id in update { $0.conditions.absent = id } }
+                }
+            }.padding(.top, 6)
+        } label: {
+            Text("Conditions").font(EditorStyle.body(13, .semibold))
         }
     }
 
     private func thingCondition(_ label: String, _ current: String?, set: @escaping (String?) -> Void) -> some View {
-        HStack(spacing: 8) {
-            Text(label).font(EditorStyle.body(13, .semibold)).foregroundStyle(EditorStyle.dim).frame(width: 96, alignment: .leading)
-            EditorPillMenu(title: current.map { model.editorName(target: $0) } ?? "No matter", symbol: "cube", tint: current == nil ? .white : EditorStyle.thing) {
-                Button("No matter") { set(nil) }
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label).font(EditorStyle.body(13, .semibold)).foregroundStyle(EditorStyle.dim)
+            Menu {
+                Button("No condition") { set(nil) }
                     .help("Remove this condition.")
                 if !model.workspace.things.isEmpty { Divider() }
                 ForEach(model.workspace.things) { t in
                     Button(t.name) { set(t.id) }.help("Require “\(label.lowercased())” for \(t.name).")
                 }
+            } label: {
+                Text(current.map { model.editorName(target: $0) } ?? "No condition").lineLimit(1)
             }
             .help("Choose which object must be \(label.lowercased()) for this action to work.")
         }
@@ -295,18 +312,27 @@ struct EditorAuthBadge: View {
     }
 }
 
+extension Mapping {
+    var editorPermissionText: String {
+        switch action {
+        case .openURL(let content), .type(let content): return content
+        default: return EditorRules.code(action) ?? ""
+        }
+    }
+}
+
 /// The state of a code action, and the one way to allow it.
 private struct AuthBlock: View {
     let mapping: Mapping
     let ask: () -> Void
 
     var body: some View {
-        let code = EditorRules.code(mapping.action) ?? ""
+        let code = mapping.editorPermissionText
         VStack(alignment: .leading, spacing: 8) {
             EditorAuthBadge(isAuthorized: mapping.isAuthorized)
             Text(mapping.isAuthorized
-                 ? "Changing the text above takes this away again."
-                 : "Code never runs from a workspace file or from writing on the desk. It runs only after you read it and allow it here.")
+                 ? "Changing the action, gesture or conditions requires new permission."
+                 : "Review this action and allow it on this Mac before it can run.")
                 .font(EditorStyle.body(12)).foregroundStyle(EditorStyle.dim).fixedSize(horizontal: false, vertical: true)
             if !mapping.isAuthorized {
                 EditorPill(title: "Allow this to run…", symbol: "lock.open", tint: EditorStyle.warning, filled: true, action: ask)
@@ -328,11 +354,13 @@ private struct AllowSheet: View {
     let done: (Bool) -> Void
 
     var body: some View {
-        let code = EditorRules.code(mapping.action) ?? ""
+        let code = mapping.editorPermissionText
         let what: String = {
             switch mapping.action {
-            case .shortcut: return "the shortcut named"
+            case .shortcut: return "this shortcut"
             case .appleScript: return "this AppleScript"
+            case .openURL: return "this link"
+            case .type: return "this text"
             default: return "this shell command"
             }
         }()
@@ -341,7 +369,7 @@ private struct AllowSheet: View {
                 Image(systemName: "exclamationmark.shield.fill").font(.system(size: 28)).foregroundStyle(EditorStyle.warning)
                 Text("Allow this to run?").font(EditorStyle.title(22))
             }
-            Text("\(mapping.trigger.title) on \(`where`) will run \(what):").font(EditorStyle.body(15))
+            Text("\(mapping.trigger.title) on \(`where`) will use \(what).").font(EditorStyle.body(15))
             ScrollView {
                 Text(code).font(.system(size: 14, design: .monospaced)).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .topLeading).padding(12)
@@ -349,7 +377,7 @@ private struct AllowSheet: View {
             .frame(minHeight: 80, maxHeight: 260)
             .background(Color.black.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(EditorStyle.hairline))
-            Text("It runs with your permissions, every time this happens on the desk while actions are carried out.")
+            Text("While desk actions are on, each matching gesture can run this with your permissions.")
                 .font(EditorStyle.body(13)).foregroundStyle(EditorStyle.dim)
             HStack {
                 Spacer()
@@ -400,7 +428,7 @@ struct EditorActionEditor: View {
             VStack(spacing: 6) {
                 EditorChoices(items: [Action.MouseButton.left, .right, .middle], selected: b, tint: tint,
                             label: { $0 == .left ? "Left" : $0 == .right ? "Right" : "Middle" }) { set(.click($0, count: n)) }
-                EditorChoices(items: [1, 2, 3], selected: n, tint: tint, label: { $0 == 1 ? "Once" : $0 == 2 ? "Twice" : "Three times" }) { set(.click(b, count: $0)) }
+                EditorChoices(items: [1, 2, 3], selected: n, tint: tint, label: { "\($0)×" }) { set(.click(b, count: $0)) }
             }
         case .launch(let id):
             EditorAppPicker(bundleID: id, tint: tint) { if let id = $0 { set(.launch(bundleID: id)) } }
@@ -408,7 +436,10 @@ struct EditorActionEditor: View {
             TextBinding(value: s, placeholder: "https://…") { set(.openURL($0)) }
                 .help("Enter the link to open. Links outside the web need your permission.")
         case .media(let m):
-            EditorChoices(items: Action.Media.allCases, selected: m, tint: tint, label: \.title) { set(.media($0)) }
+            Picker("Playback", selection: Binding(get: { m }, set: { set(.media($0)) })) {
+                ForEach(Action.Media.allCases, id: \.self) { Text($0.title) }
+            }
+            .labelsHidden()
         case .system(let s):
             EditorPillMenu(title: s.title, symbol: "macwindow", tint: tint) {
                 ForEach(Action.SystemAction.allCases, id: \.self) { a in
@@ -571,7 +602,7 @@ struct EditorDriveEditor: View {
         let offered = EditorRules.drives(for: mapping.trigger)
         let current = mapping.drives
         VStack(alignment: .leading, spacing: 10) {
-            EditorSectionLabel("Drives")
+            EditorSectionLabel("Adjust")
             EditorPillMenu(title: current?.title ?? "Choose", symbol: "dial.medium", tint: .white, size: 15) {
                 ForEach(offered) { k in
                     Button(k.title) { var m = mapping; m.drives = k.make(for: mapping.trigger); set(m) }

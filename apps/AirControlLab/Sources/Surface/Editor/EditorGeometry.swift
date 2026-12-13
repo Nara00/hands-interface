@@ -225,6 +225,43 @@ enum EditorGeometry {
         return .rect(centre: centre, size: size, angle: 0)
     }
 
+    /// Placement and hover share this calculation so a click lands exactly where the preview was.
+    /// A few points of mouse jitter still count as a click, even near a grid boundary.
+    static func placement(_ kind: Region.Kind?, from start: EditorPoint, to end: EditorPoint,
+                          in map: EditorDeskMapper, circle: Bool, snapping: Bool) -> ACSurface.Shape? {
+        guard let kind else { return nil }
+        let available = map.hi - map.lo
+        guard simd_reduce_min(available) >= minSize else { return nil }
+        let centre: EditorPoint
+        var size: EditorPoint
+        if map.points(simd_distance(start, end)) >= 4,
+           let drawn = drawn(from: start, to: simd_clamp(end, map.lo, map.hi), circle: circle, snapping: snapping) {
+            centre = drawn.centre
+            switch drawn {
+            case .rect(_, let sides, _): size = sides
+            case .circle(_, let radius): size = EditorPoint(repeating: 2 * radius)
+            case .polygon: return nil
+            }
+        } else {
+            centre = snap(start, snapping)
+            // Metres. Leave room for more than one control even on a small desk.
+            switch kind {
+            case .trackpad: size = EditorPoint(0.22, 0.16)
+            case .button: size = EditorPoint(0.10, 0.07)
+            case .slider: size = EditorPoint(0.20, 0.05)
+            case .pad: size = EditorPoint(0.14, 0.14)
+            case .canvas: size = EditorPoint(0.24, 0.18)
+            }
+            if circle { size = EditorPoint(repeating: size.x) }
+        }
+        // Keep the entire control reachable when the pointer is close to a crop edge.
+        size = simd_min(size, available)
+        if circle { size = EditorPoint(repeating: simd_reduce_min(size)) }
+        let position = simd_clamp(centre, map.lo + size / 2, map.hi - size / 2)
+        return circle ? .circle(centre: position, radius: size.x / 2)
+                      : .rect(centre: position, size: size, angle: 0)
+    }
+
     /// Width and depth (or diameter) in centimetres, for a label.
     static func sizeText(_ shape: ACSurface.Shape) -> String {
         func cm(_ v: Double) -> String { String(format: v * 100 >= 10 ? "%.0f" : "%.1f", v * 100) }
@@ -272,14 +309,14 @@ enum EditorRules {
             t += [.touchDown, .touchUp]
             return t
         case .region(.slider), .region(.pad):
-            return [.slide, .touchDown, .touchUp]
+            return [.slide]
         case .region(.trackpad):
             var t: [Trigger] = []
             for fingers in [3, 4] { t += dirs.map { .swipe($0, fingers: fingers) } }
             for fingers in [3, 4] { for count in 1...2 { t.append(.tap(count: count, fingers: fingers)) } }
             return t
         case .region(.canvas):
-            return (1...3).map { .knock(count: $0) } + [.tap(count: 2, fingers: 2), .tap(count: 1, fingers: 3)] + dirs.map { .swipe($0, fingers: 3) }
+            return (1...3).map { .knock(count: $0) }
         case .thing:
             return [.placed, .removed, .turn, .move, .tap(count: 1, fingers: 1), .tap(count: 2, fingers: 1)] + (1...3).map { .knock(count: $0) }
         }

@@ -39,6 +39,93 @@ extension SurfaceHub {
                                  plane: SIMD4(0, 1, 0, 0), hands: [SurfacePacket.Hand(hand: WireHand(presence: 1, handednessRaw: 1, landmarks: lm), depths: depths)])
         }
 
+        do {
+            let fit = DeskAutoFit()
+            let bounds = DeskArea(lo: SIMD2(-0.3, 0.1), hi: SIMD2(0.3, 0.5))
+            func stable(_ t: Double, seat: Int = 0, idle: Bool = true) -> Bool {
+                fit.ready(.init(camera: view, seat: seat, area: bounds, layout: "Demo"), time: t, idle: idle)
+            }
+            let settling = (0...4).allSatisfy { !stable(Double($0) / 4) }
+            let first = stable(1.25)
+            let once = (6...14).allSatisfy { !stable(Double($0) / 4) }
+            let newSeat = !stable(3.75, seat: 2) && !stable(4, seat: 2, idle: false) &&
+                (17...20).allSatisfy { !stable(Double($0) / 4, seat: 2) } && stable(5.25, seat: 2)
+            check("fitOncePerSteadySeat", settling && first && once && newSeat)
+            let test = SurfaceModel(defaults: nil)
+            let touch = SurfaceTouch(id: 1, at: SIMD2(0.08, 0.2))
+            func show(_ touches: [SurfaceTouch]) { test.show(frame: SurfaceFrame(time: 1, touches: touches), regionsNow: [:]) }
+            show([touch])
+            test.isArmed = true
+            test.startPlacing(.button, circle: false)
+            show([touch])
+            check("waitingForNewIndexContact", !test.isArmed && test.confirmPlacement() == nil)
+            show([])
+            show([SurfaceTouch(id: 5, finger: .little, at: .zero)])
+            check("ignoreOtherFingers", test.fingerPlacement?.spot == nil)
+            show([touch])
+            show([])
+            let previewOnly = test.workspace.regions.isEmpty && test.fingerPlacement?.spot == touch.at
+            let placed = test.confirmPlacement()
+            check("fingerPlacementNeedsConfirmation", previewOnly && placed != nil &&
+                  test.workspace.regions.first?.shape.centre == touch.at && test.confirmPlacement() == nil)
+            if let region = test.workspace.regions.first {
+                let second = SurfaceTouch(id: 2, at: SIMD2(-0.1, 0.3))
+                test.startPlacing(.button, circle: false, existing: region)
+                show([second])
+                check("moveSameAreaToFinger", test.confirmPlacement() == region.id &&
+                      test.workspace.regions.count == 1 && simd_distance(test.workspace.regions[0].shape.centre, second.at) < 1e-9)
+            }
+            test.workspace.isLocked = true
+            test.startPlacing(.button, circle: true)
+            check("cannotPlaceWhenLocked", test.fingerPlacement == nil)
+        }
+
+        do {
+            let test = SurfaceModel(defaults: nil)
+            let rig = SurfaceHub(model: test, effects: .recording(into: EffectLog()))
+            let before = Region(name: "Key", kind: .button, shape: .circle(centre: SIMD2(1.5, -1.5), radius: 0.03))
+            test.workspace.regions = [before]
+            for tick in 0...20 {
+                var p = packet(tick, index: (SIMD2(0, 0.35), 0.03), hand: SIMD2(0, 0.35))
+                p.hands = []
+                rig.ingest(p, hostTime: Double(tick) / 10)
+                test.autoFit.update(rig, idle: true, undoManager: nil)
+            }
+            check("cameraFitsClippedAreaWithoutClick", test.workspace.regions[0].id == before.id &&
+                  test.editorFootprint().contains(test.workspace.regions[0].shape) && test.hasUnsavedLayout)
+        }
+
+        do {
+            let test = SurfaceModel(defaults: nil)
+            let rig = SurfaceHub(model: test, effects: .recording(into: EffectLog()))
+            let angle = 0.48
+            let left = SIMD2(-0.12, 0.3)
+            let right = left + SIMD2(cos(angle), sin(angle)) * 0.21
+            var n = 0
+            func sample(_ p: SIMD2<Double>, _ height: Double) {
+                for _ in 0..<12 {
+                    n += 1
+                    rig.ingest(packet(n, index: (p, height), hand: p), hostTime: Double(n) / 60)
+                }
+            }
+            rig.mark(.direction)
+            sample(left, 0.05)
+            sample(left, -0.002)
+            sample(left, 0.05)
+            sample(right, 0.05)
+            sample(right, -0.002)
+            sample(right, 0.05)
+            let aligned = test.frame.touches.first { $0.finger == .index }?.at
+            let target = SIMD2(simd_dot(right, SIMD2(cos(angle), sin(angle))),
+                               simd_dot(right, SIMD2(-sin(angle), cos(angle))))
+            check("twoTouchesAlignAnObliqueDesk", rig.marking == nil && rig.alignedByHand &&
+                  aligned.map { simd_distance($0, target) < 0.004 } == true, String(describing: aligned))
+            rig.flipDesk()
+            sample(right, 0.05)
+            check("flipReprojectsTheSameTouch", test.frame.touches.first { $0.finger == .index }.map {
+                simd_distance($0.at, -target) < 0.004 } == true)
+        }
+
         let pad = Region(id: "pad", name: "Trackpad", kind: .trackpad, shape: .rect(centre: SIMD2(0, 0.35), size: SIMD2(0.16, 0.10), angle: 0))
         let lamp = Region(id: "lamp", name: "Lamp", kind: .button, shape: .rect(centre: SIMD2(0.22, 0.35), size: SIMD2(0.08, 0.08), angle: 0))
         let run = Region(id: "run", name: "Run", kind: .button, shape: .rect(centre: SIMD2(-0.22, 0.35), size: SIMD2(0.08, 0.08), angle: 0))
@@ -58,23 +145,21 @@ extension SurfaceHub {
         let hub = SurfaceHub(model: model, effects: .recording(into: log))
         hub.frontApp = { nil }
         let live = SurfaceDeskStatus(hub: hub)
-        check("deskGuideCanBeReopened",
-              SurfaceDeskGuide.isVisible(empty: true, dismissed: false, requested: false)
-              && !SurfaceDeskGuide.isVisible(empty: true, dismissed: true, requested: false)
-              && !SurfaceDeskGuide.isVisible(empty: false, dismissed: false, requested: false)
-              && SurfaceDeskGuide.isVisible(empty: false, dismissed: true, requested: true))
+        check("everyAreaHasAChoice", DeskAreaChoice.all.map(\.kind).count == Region.Kind.allCases.count &&
+              Set(DeskAreaChoice.all.map(\.kind)) == Set(Region.Kind.allCases))
+        check("areaSummaries", DeskAreaChoice.summary(lamp, in: workspace).contains("Play/Pause") &&
+              DeskAreaChoice.summary(pad, in: workspace).contains("scroll") &&
+              DeskAreaChoice.summary(paper, in: workspace).contains("Draw"))
+        check("layoutChangeNeedsSaving", model.hasUnsavedLayout && model.save() && !model.hasUnsavedLayout)
         check("deskStartsDisconnected", live.phone == "Phone disconnected" && live.desk == "Desk not found")
         do {
-            // The split view probes both minima at once. Measuring at the final width misses tall wrapped text.
-            let panel = NSHostingController(rootView: SurfaceDeskPanel(hub: hub, editing: true) {
-                WorkspaceEditorView(model: model, authorize: { _ in false })
-            })
+            let panel = NSHostingController(rootView: WorkspaceEditorView(model: model, authorize: { _ in false }))
             let minimum = panel.sizeThatFits(in: .zero)
-            // At the window's 700 pt content minimum, reserve the bottom bar and the padded sensor strip.
-            let available = CGSize(width: 1100, height: 700 - 52 - (AirControls.minDiameter + 16))
+            // Test with the sidebar open and space for connection and permission notices.
+            let available = CGSize(width: 830, height: 530)
             let compact = panel.sizeThatFits(in: available)
-            check("deskPanelFitsAboveBottomBar", minimum.height <= available.height && compact.height == available.height,
-                  "minimum \(minimum), compact \(compact), available \(available)")
+            check("deskPanelFitsWithSidebar", minimum.height <= available.height && compact.height <= available.height &&
+                  compact.width <= available.width, "minimum \(minimum), compact \(compact), available \(available)")
         }
         var sounds: [String] = []
         hub.playSound = { sounds.append($0) }
@@ -105,6 +190,12 @@ extension SurfaceHub {
         hover(SIMD2(-0.04, 0.35))
         land(SIMD2(-0.04, 0.35))
         let index = model.frame.touches.first { $0.finger == .index }
+        let otherSide = DeskArea(lo: SIMD2(-0.17, -0.44), hi: SIMD2(0.17, -0.11))
+        model.workspace.deskArea = otherSide
+        check("noPreviewRejectsCropBehindPhone", model.deskPhoto.live == nil &&
+              model.deskArea != otherSide && model.workspace.deskArea == otherSide &&
+              index.map { model.deskArea.lo.y <= $0.at.y && $0.at.y <= model.deskArea.hi.y } == true)
+        model.workspace.deskArea = nil
         check("deskShowsEachContact", live.desk == "Desk found" && live.actions == "Shown only"
               && live.seat.contains("Auto") && live.fingers.contains("5 fingers")
               && live.fingers.contains("Touching  index") && live.fingers.contains("Hovering  thumb, middle, ring, little"), live.fingers)

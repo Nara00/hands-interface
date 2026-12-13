@@ -23,7 +23,7 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .id(model.screen)
                 }
-                BottomBar()
+                if model.screen != .surface { BottomBar() }
             }
             .background(Theme.bg)
             .toolbar {

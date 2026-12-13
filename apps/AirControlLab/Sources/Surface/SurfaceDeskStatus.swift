@@ -37,20 +37,27 @@ struct SurfaceDeskStatus: View {
         }.joined(separator: "\n")
     }
 
+    private var message: String {
+        let s = hub.status
+        guard s.receiving else { return "Waiting for iPhone" }
+        guard s.deskFound || s.deskGuessed else { return s.lookingDown < 25 ? "Tilt iPhone down" : "Looking for desk" }
+        return s.tracking ? "Desk connected" : "Tracking paused"
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 16) {
-                Text(phone).foregroundStyle(hub.status.receiving ? Theme.pinch : .orange)
-                Text(desk)
-                Text(actions).foregroundStyle(hub.model.isArmed && !hub.standIn ? Theme.pinch : .secondary)
-                Text(seat)
+        let s = hub.status
+        let ready = s.receiving && (s.deskFound || s.deskGuessed) && s.tracking
+        HStack(spacing: 9) {
+            Circle().fill(ready ? Theme.pinch : EditorStyle.warning).frame(width: 8, height: 8)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(message).font(EditorStyle.body(14, .semibold))
+                if ready {
+                    Text(s.hasDepth ? "\(s.hands) \(s.hands == 1 ? "hand" : "hands") · \(s.packetsPerSecond) fps" : "No depth · taps and knocks")
+                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                }
             }
-            .font(EditorStyle.body(16, .bold))
-            Text(fingers).font(EditorStyle.body(15, .medium)).monospacedDigit()
         }
-        // The split view probes at zero width. Don't let one line per character set the window's
-        // minimum height. Two lines leave room for the finger readout of both hands.
-        .lineLimit(2)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .lineLimit(1)
+        .help(s.receiving ? "\(desk) • \(seat)\n\(fingers)\n\(actions)" : "Start Desk on the iPhone. You can edit areas while offline.")
     }
 }

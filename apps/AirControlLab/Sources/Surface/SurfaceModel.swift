@@ -11,6 +11,9 @@ import simd
 @MainActor @Observable final class SurfaceModel {
     /// The arrangement in use. Editing it takes effect on the next frame; `save()` writes it to its file.
     var workspace = Workspace(name: "Desk")
+    private var savedLayout = Workspace(name: "Desk")
+    @ObservationIgnored let autoFit = DeskAutoFit()
+    var hasUnsavedLayout: Bool { workspace != savedLayout }
     /// The names of the workspaces saved on this Mac.
     private(set) var profiles: [String] = []
 
@@ -30,7 +33,8 @@ import simd
 
     /// Mappings are carried out. Off: they are only written to the log (every automated run; the app turns it
     /// on for a person: what is put on the desk works at once, which is what the first person to try it expected).
-    var isArmed = false
+    var fingerPlacement: FingerPlacement?
+    var isArmed = false { didSet { if isArmed { fingerPlacement = nil } } }
     /// The bare desk is a trackpad: a touch that lands on no control moves the pointer. Nothing has to be drawn
     /// for the desk to do something. (The app turns it on for a person.)
     var wholeDeskIsTrackpad = false
@@ -168,6 +172,7 @@ import simd
             defaults?.set(workspace.name, forKey: Self.lastWorkspaceKey)
             // saved here by the person: what they made or accepted is theirs when the file is read again
             for m in workspace.mappings where !m.action.needsAuthorization && !unaccepted.contains(SurfaceTrust.mark(m)) { trust.grant(SurfaceTrust.mark(m)) }
+            savedLayout = workspace
             refreshProfiles()
             return true
         } catch {
@@ -189,6 +194,7 @@ import simd
             if !held { strange.insert(mark) }
         }
         workspace = w
+        savedLayout = w
         unaccepted = strange
         // A copied file can have a different name from the one written inside it.
         defaults?.set(name, forKey: Self.lastWorkspaceKey)
@@ -197,7 +203,11 @@ import simd
 
     // MARK: frames (filled in by the engine glue)
 
-    func show(frame f: SurfaceFrame, regionsNow r: [String: Shape]) { frame = f; regionsNow = r }
+    func show(frame f: SurfaceFrame, regionsNow r: [String: Shape]) {
+        frame = f
+        regionsNow = r
+        if fingerPlacement != nil { fingerPlacement?.observe(f.touches) }
+    }
     func show(extent lo: SIMD2<Double>, _ hi: SIMD2<Double>) { extent = (lo, hi) }
 }
 
