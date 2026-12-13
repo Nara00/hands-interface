@@ -136,6 +136,12 @@ enum EditorChecks {
             desk.editorBringControls(undoManager: undo)
             undo.endUndoGrouping()
             let moved = desk.workspace
+            // Before the move both areas are outside the crop and the row names them; after it, none is.
+            let lostBefore = { desk.workspace = start; return desk.editorOutOfView() }()
+            desk.workspace = moved
+            check("outOfViewNamesWhatTheButtonBringsBack", lostBefore == ["Play", "Volume"] && desk.editorOutOfView().isEmpty
+                  && OutOfViewRow.message(lostBefore).hasPrefix("Play, Volume are outside")
+                  && OutOfViewRow.message(["Trackpad"]).hasPrefix("Trackpad is outside"), lostBefore)
             check("bringUsesOnlyTheCrop", moved.regions.allSatisfy { desk.editorFootprint().contains($0.shape) }
                   && near(moved.regions[0].shape.centre.x, 0.12) && desk.workspace.deskArea == crop)
             check("moveOnlyChangesShapes", moved.regions.allSatisfy { $0.shape.centre.y < -0.5 }

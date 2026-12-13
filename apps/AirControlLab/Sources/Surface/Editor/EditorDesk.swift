@@ -340,24 +340,16 @@ struct EditorDesk: View {
         // regions: lowest priority first, so the one that takes a touch is on top
         let order = ws.regions.sorted { ($0.priority, -EditorGeometry.area($0.shape)) < ($1.priority, -EditorGeometry.area($1.shape)) }
         let footprint = model.editorFootprint()
-        var outside: [String] = []
         var names: [(region: Region, path: Path, away: Bool)] = []
         for r in order {
             let editing: Bool = { if case .editing(let id, _, _, _, _, _) = drag { return id == r.id }; return false }()
             let (shape, away) = model.editorShape(r, editing: editing)
             let clipped = !footprint.contains(shape)
-            if clipped { outside.append(r.name.isEmpty ? r.kind.editorTitle : r.name) }
             let path = shapePath(shape, m)
             region(dc, r, shape, path, m, away: away, clipped: clipped, now: now)
             if renaming != r.id { names.append((r, path, away)) }
         }
-        // Keep even a completely missing control identifiable without pinning its name to the picture edge.
-        if !outside.isEmpty {
-            let warning = "⚠ Out of view · " + outside.joined(separator: ", ")
-            let text = ctx.resolve(Text(warning).font(EditorStyle.body(14, .bold)).foregroundColor(.orange))
-            let width = min(m.rect.width, text.measure(in: CGSize(width: 4096, height: 22)).width)
-            ctx.draw(text, in: CGRect(x: m.rect.midX - width / 2, y: m.rect.minY - 24, width: width, height: 20))
-        }
+        // An area out of view is named, with the way to bring it back, in the row above the map (OutOfViewRow).
         // Give the control that takes a touch first choice of label space. Ink and other fills stay below.
         for (r, path, away) in names.reversed() {
             regionName(dc, r, in: path, away: away, labels: &labels)
