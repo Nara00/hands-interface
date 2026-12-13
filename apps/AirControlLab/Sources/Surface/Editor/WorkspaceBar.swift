@@ -55,10 +55,14 @@ struct WorkspaceBar: View {
             .disabled(model.workspace.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .keyboardShortcut("s", modifiers: .command)
             Button { model.workspace.isLocked.toggle() } label: {
-                Label(model.workspace.isLocked ? "Unlock layout" : "Lock layout",
-                      systemImage: model.workspace.isLocked ? "lock.fill" : "lock.open")
-                    .labelStyle(.iconOnly).foregroundStyle(model.workspace.isLocked ? EditorStyle.warning : Color.secondary)
-            }.help(model.workspace.isLocked ? "Unlock to edit areas" : "Lock area positions and actions")
+                // A locked layout refuses every click on the map: say so in words, where the way out is.
+                if model.workspace.isLocked {
+                    Label("Locked · Unlock to edit", systemImage: "lock.fill").foregroundStyle(EditorStyle.warning)
+                } else {
+                    Label("Lock layout", systemImage: "lock.open").labelStyle(.iconOnly).foregroundStyle(Color.secondary)
+                }
+            }.help(model.workspace.isLocked ? "Areas cannot be drawn, moved or changed while the layout is locked. Click to unlock."
+                                            : "Lock area positions and actions")
             Spacer(minLength: 0)
             Toggle("Trackpad outside areas", isOn: $model.wholeDeskIsTrackpad)
                 .toggleStyle(.switch).controlSize(.small)
