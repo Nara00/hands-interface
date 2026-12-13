@@ -336,6 +336,29 @@ struct EditorAdoptCard: View {
                 .disabled(!canAdopt)
                 .opacity(canAdopt ? 1 : 0.4)
                 .help("Remember the named object so you can give it actions.")
+            if canAdopt {
+                // One question instead of add, new rule, gesture, adjust, app.
+                EditorSectionLabel("When turned")
+                if object.angle == nil {
+                    Label("No direction is seen on it, so a turn cannot be read. Put a strip or a line across it.", systemImage: "exclamationmark.triangle")
+                        .font(EditorStyle.body(12, .semibold)).foregroundStyle(EditorStyle.warning).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    EditorPillMenu(title: "Choose what it does", symbol: "dial.medium", tint: EditorStyle.thing, size: 15) {
+                        Section("The windows of") {
+                            ForEach(EditorApp.running()) { a in
+                                Button(a.name) { dial(.windows(app: a.id, name: a.name)) }
+                            }
+                            Button("Choose from Applications…") {
+                                if let id = EditorApp.choose() { dial(.windows(app: id, name: EditorApps.name(id))) }
+                            }
+                        }
+                        Divider()
+                        Button("Switch between open apps") { dial(.apps) }
+                        Button("Command + 1 to 5") { dial(.numbers) }
+                    }
+                    .help("Add this object as a dial in one step. For an app: with another app in front the turn brings it forward, then each 25° is its next window.")
+                }
+            }
             if model.workspace.isLocked {
                 Label("The workspace is locked.", systemImage: "lock.fill").font(EditorStyle.body(12, .semibold)).foregroundStyle(EditorStyle.warning)
             }
@@ -346,6 +369,11 @@ struct EditorAdoptCard: View {
 
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var canAdopt: Bool { object.canSelect && !model.workspace.isLocked }
+
+    private func dial(_ choice: EditorDial) {
+        guard canAdopt, let t = model.editorMakeDial(objectID: object.id, choice) else { return }
+        selection = .thing(t.id)
+    }
 
     private func adopt() {
         guard canAdopt, let t = model.adopt(objectID: object.id, name: trimmed.isEmpty ? model.newObjectName : trimmed) else { return }
