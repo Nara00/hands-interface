@@ -194,7 +194,7 @@ import simd
     func observe(_ model: SurfaceModel, frame: SurfaceFrame) {
         let area = model.deskArea
         let t = frame.time
-        let candidates = frame.objects.filter { object in
+        let candidates = SurfaceModel.objectsShown(frame.objects, zone: model.objectZoneShape()).filter { object in
             // (a named control always; a new thing only when it could be one: "Next object" through clutter is no use)
             object.canSelect && (object.identity != nil || ObjectSight.isCandidate(object)) && object.centre.x >= area.lo.x && object.centre.x <= area.hi.x &&
             object.centre.y >= area.lo.y && object.centre.y <= area.hi.y

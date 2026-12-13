@@ -109,6 +109,45 @@ extension SurfaceModel {
         return thing
     }
 
+    // MARK: the place for objects
+
+    /// The place marked for objects, where it is now; nil: none, the whole desk counts.
+    func objectZoneShape(regionsNow: [String: ACSurface.Shape]? = nil) -> ACSurface.Shape? {
+        guard let id = workspace.objectZone, let region = workspace.regions.first(where: { $0.id == id }) else { return nil }
+        return (regionsNow ?? self.regionsNow)[id] ?? region.shape
+    }
+
+    /// The found things the screen shows, offers and counts. A control the person already named counts
+    /// wherever it is; anything else only inside the marked place, so the laptop, a glass and her own arms
+    /// at the trackpad are never outlined, offered or counted as look-alikes on screen.
+    static func objectsShown(_ found: [SurfaceObject], zone: ACSurface.Shape?) -> [SurfaceObject] {
+        guard let zone else { return found }
+        return found.filter { $0.identity != nil || zone.contains($0.centre) }
+    }
+
+    /// Marks a place for objects: an area in the middle of the desk in view, a third of it each way, to be
+    /// dragged and resized with the mouse like any other. Returns its id (the one there already, if any).
+    @discardableResult func editorMarkObjectZone(undoManager: UndoManager? = nil) -> String? {
+        if let id = workspace.objectZone, workspace.regions.contains(where: { $0.id == id }) { return id }
+        guard !workspace.isLocked else { return nil }
+        let before = workspace, area = deskArea
+        let size = simd_clamp((area.hi - area.lo) * 0.5, SIMD2(0.12, 0.10), SIMD2(0.36, 0.26))
+        let region = Region(name: editorFreshName(.button, preferred: "Objects area"), kind: .button,
+                            shape: .rect(centre: (area.lo + area.hi) / 2, size: size, angle: 0))
+        workspace.regions.append(region)
+        workspace.objectZone = region.id
+        editorRemember(before, "Mark Objects Area", undoManager)
+        return region.id
+    }
+
+    /// Objects count on the whole desk again. The area itself stays, to be deleted like any other.
+    func editorClearObjectZone(undoManager: UndoManager? = nil) {
+        guard !workspace.isLocked, workspace.objectZone != nil else { return }
+        let before = workspace
+        workspace.objectZone = nil
+        editorRemember(before, "Objects On The Whole Desk", undoManager)
+    }
+
     /// The areas the desk in view does not hold whole, by name: what the "outside what the phone sees" row
     /// lists and its button brings back.
     func editorOutOfView() -> [String] {

@@ -19,7 +19,11 @@ enum ObjectSight {
         return things.map { thing in
             guard let o = objects.first(where: { $0.identity == thing.id }) else {
                 // Two things with the same look: the tracker gives the name to neither.
-                return Line(name: thing.name, state: alike > 1 ? "one of \(alike) look-alikes: cannot tell which" : "not seen", ok: false)
+                // (one look-alike alone on screen: its twin is outside the place marked for objects, where the
+                // screen shows nothing, but the tracker compares everything in the phone's view)
+                let state = alike > 1 ? "one of \(alike) look-alikes: cannot tell which"
+                    : alike == 1 ? "looks like something outside the objects area: cannot tell which" : "not seen"
+                return Line(name: thing.name, state: state, ok: false)
             }
             if o.isCovered { return Line(name: thing.name, state: "under a hand", ok: true) }
             // Clockwise is positive, as a dial's steps count it.
