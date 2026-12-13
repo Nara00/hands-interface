@@ -135,6 +135,12 @@ struct EditorDesk: View {
                             .padding(2)
                             .background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
                         }
+                        if model.deskPhoto.live != nil {
+                            // The picture is the phone's, flattened as if everything lay on the desk.
+                            Text("Backdrop only · tall things look stretched")
+                                .font(EditorStyle.body(12)).foregroundStyle(.secondary).lineLimit(1)
+                                .help("The phone's picture redrawn as seen from above, as if everything were flat: a cup or a keyboard smears into a streak. Touches are measured separately and do not depend on it.")
+                        }
                         control(model.deskPhoto.live == nil ? "Adjust work area" : "Crop desk", "crop") {
                             if renaming != nil { commitRename() }
                             tool = nil
