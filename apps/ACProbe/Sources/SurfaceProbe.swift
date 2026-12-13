@@ -170,6 +170,7 @@ final class SurfaceRunner: NSObject, ARSessionDelegate {
     private func startLink(_ target: SensorLink.Target) {
         link?.stop()
         let next = SensorLink(target: target)
+        next.cableOnly = cfg["cable"] == "1"
         // Desk expects Mac pings even on the first connection. Use one timeout for both
         // missing and lost pings so two watchdogs never race to rebuild the same flow.
         next.staleAfter = .infinity

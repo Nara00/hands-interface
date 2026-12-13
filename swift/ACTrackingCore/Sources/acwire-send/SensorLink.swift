@@ -50,6 +50,7 @@ final class SensorLink: @unchecked Sendable {
     var staleAfter: TimeInterval = 5.0
     /// Restrict to one interface type (the self-check uses `.loopback`).
     var requiredInterface: NWInterface.InterfaceType?
+    var cableOnly = false
     /// State changes, for logs. Called on the link's queue.
     var onEvent: ((String) -> Void)?
 
@@ -134,6 +135,8 @@ final class SensorLink: @unchecked Sendable {
     private func parameters() -> NWParameters {
         let p = NWParameters.udp
         p.serviceClass = .interactiveVideo   // latency-sensitive traffic class
+        // The USB link can be classified as "other" on an iPhone.
+        if cableOnly { p.prohibitedInterfaceTypes = [.wifi, .cellular] }
         if let i = requiredInterface { p.requiredInterfaceType = i }
         return p
     }

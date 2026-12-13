@@ -33,6 +33,7 @@ import Observation
     private static let surfaceText = "Receiving the desk from an iPhone (Surface Mode: see Desk)"
 
     private var waitingText: String {
+        if UDPServer.deskAddress != nil { return "Waiting for the iPhone over USB" }
         if let p = UDPServer.otherPort { return "Waiting on UDP \(p): a test copy that no phone is told about (AIRCONTROL_PORT)" }
         if let n = advertisedName { return "Waiting for iPhone… UDP \(WireService.defaultPort), visible on the network as “\(n)”" }
         if let t = listeningSince, Date().timeIntervalSince(t) > 3 {
@@ -201,6 +202,7 @@ final class UDPServer: @unchecked Sendable {
 
     /// `AIRCONTROL_PORT=<n>`: a second copy of the app beside the one in use (a check on the loopback). It listens
     /// there and is not announced, so that no phone finds it.
+    static let deskAddress = ProcessInfo.processInfo.environment["AIRCONTROL_DESK_ADDRESS"]
     static let otherPort: UInt16? = ProcessInfo.processInfo.environment["AIRCONTROL_PORT"].flatMap { UInt16($0) }
 
     func start() {
@@ -209,8 +211,17 @@ final class UDPServer: @unchecked Sendable {
                 let params = NWParameters.udp
                 params.allowLocalEndpointReuse = true
                 let other = Self.otherPort.flatMap { NWEndpoint.Port(rawValue: $0) }
-                let l = try NWListener(using: params, on: other ?? NWEndpoint.Port(rawValue: WireService.defaultPort)!)
-                if other == nil { l.service = NWListener.Service(type: WireService.type) }
+                let port = other ?? NWEndpoint.Port(rawValue: WireService.defaultPort)!
+                let l: NWListener
+                if let address = Self.deskAddress {
+                    guard let ip = IPv4Address(address) else { onState?(.failed("Invalid USB address")); return }
+                    params.requiredLocalEndpoint = .hostPort(host: .ipv4(ip), port: port)
+                    params.prohibitedInterfaceTypes = [.wifi, .cellular]
+                    l = try NWListener(using: params)
+                } else {
+                    l = try NWListener(using: params, on: port)
+                    if other == nil { l.service = NWListener.Service(type: WireService.type) }
+                }
                 l.stateUpdateHandler = { [weak self] st in
                     switch st {
                     case .ready: self?.onState?(.listening)
