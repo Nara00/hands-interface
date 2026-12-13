@@ -20,7 +20,9 @@ import simd
 
 @MainActor @Observable final class SurfaceHub {
     /// What the sensor says about itself, for the person setting it up.
-    struct Status: Equatable {
+    // Observe the fields separately. A millimetre of height jitter must not
+    // invalidate the entire editor or recompute the imported action list.
+    @Observable final class Status {
         var receiving = false
         /// The phone knows where it is (its world tracking is working normally).
         var tracking = false
@@ -52,6 +54,7 @@ import simd
     @ObservationIgnored private var lastEdgeTime = -Double.infinity
     @ObservationIgnored private var handAngle: Double?
     @ObservationIgnored private var initialAxes: DeskFrame?
+    var needsHandDirection: Bool { seatIsAutomatic && !registered && !alignedByHand && !seatFound }
     var orientationLabel: String {
         if registered { return "Saved marks" }
         if alignedByHand { return "Manual alignment" }
@@ -98,7 +101,7 @@ import simd
     @ObservationIgnored private var waitingForLift: Set<Int> = []
     @ObservationIgnored private var estimator = ContactEstimator()
     /// The bare desk as a trackpad: under every control (the largest thing there is takes a touch last).
-    private static let wholeDesk = Region(id: "the-whole-desk", name: "The desk", kind: .trackpad, shape: .rect(centre: .zero, size: SIMD2(8, 8), angle: 0), priority: -1000)
+    static let wholeDesk = Region(id: "the-whole-desk", name: "The desk", kind: .trackpad, shape: .rect(centre: .zero, size: SIMD2(8, 8), angle: 0), priority: -1000)
     @ObservationIgnored private var interactor = SurfaceInteractor()
     @ObservationIgnored private var engine = MappingEngine()
     @ObservationIgnored private var deskFrame: DeskFrame?
@@ -123,6 +126,7 @@ import simd
     @ObservationIgnored private var extentAt = -Double.infinity
     @ObservationIgnored private var pictureAt = -Double.infinity
     @ObservationIgnored private var lastPreviewAt: Double?
+    @ObservationIgnored private var processingPreview = false
     // things on the desk: found in the phone's pictures (a few a second), carried into every frame between them
     @ObservationIgnored private var finder = ObjectFinder()
     @ObservationIgnored private var tracker = ObjectTracker()
@@ -193,7 +197,7 @@ import simd
         // line sees what this saw)
         // Packets without a usable plane still keep the quiet-phone watchdog alive.
         guard let view = p.view else {
-            if lastView != nil { forgetTheDesk(); extentAt = -.infinity }
+            if lastView != nil { forgetTheDesk(); model.clearMapInput(); extentAt = -.infinity }
             lastView = nil
             resetContacts()
             return
@@ -248,34 +252,57 @@ import simd
 
     /// A picture from the phone (a few a second): the desk seen from straight above, for the editor to draw on,
     /// and what has been put on it.
-    func picture(_ image: CGImage, hostTime: Double = CACurrentMediaTime()) {
+    func picture(_ image: CGImage, hostTime: Double = CACurrentMediaTime(), asynchronous: Bool = false) {
         guard status.receiving else { return }
         phonePicture = image
         lastPreviewAt = hostTime
-        guard let view = lastView, let frame = deskFrame else { return }
+        guard !processingPreview, let view = lastView, let frame = deskFrame else { return }
         let extent = model.extent
-        // desk metres -> pixels of THIS picture (it is the camera's picture made smaller, not turned or cropped)
         let scale = simd_double3x3(diagonal: SIMD3(Double(image.width) / view.size.x, Double(image.height) / view.size.y, 1))
-        guard let rectifier = DeskRectifier(homography: (scale * frame.pictureFromDesk(view)).inverse, lo: extent.lo, hi: extent.hi),
-              let desk = rectifier.rectify(image) else { return }
-        if mayAlign, edgeAngle == nil, status.tracking, hostTime - lastEdgeTime >= 0.22,
-           frameTurns == quarterTurns, fineAngle == appliedAngle {
-            lastEdgeTime = hostTime
-            // An edge detected after the hand turned the view is relative to
-            // the new axes. Keep all votes in the initial world frame.
-            let estimate = desk.deskEdgeAngle().map { $0 + appliedAngle }
-            if let edge = consensus.observe(estimate) {
-                edgeAngle = edge
-                resolveHeading()
+        let projection = (scale * frame.pictureFromDesk(view)).inverse
+        let hands = lastHands
+        let photo = model.deskPhoto
+        let estimate = canEstimateEdge && hostTime - lastEdgeTime >= 0.22
+        // Use a fresh rectifier for each picture. Only this worker writes its
+        // pixels, and the main thread owns it from delivery onwards.
+        let prepare = { () -> (DeskRectifier, DeskImage, Double?)? in
+            guard let rectifier = DeskRectifier(homography: projection, lo: extent.lo, hi: extent.hi),
+                  let desk = rectifier.rectify(image) else { return nil }
+            return (rectifier, desk, estimate ? desk.deskEdgeAngle() : nil)
+        }
+        let deliver: @MainActor ((DeskRectifier, DeskImage, Double?)?) -> Void = { [weak self] result in
+            guard let self else { return }
+            self.processingPreview = false
+            // A sender change, new crop frame or manual turn invalidates work in flight.
+            guard self.model.deskPhoto === photo, let (rectifier, desk, angle) = result else { return }
+            if estimate && self.canEstimateEdge {
+                self.lastEdgeTime = hostTime
+                if let edge = self.consensus.observe(angle.map { $0 + self.appliedAngle }) {
+                    self.edgeAngle = edge
+                    self.resolveHeading()
+                }
+            }
+            let excluded = ObjectFinder.exclusions(for: hands, lo: desk.lo, hi: desk.hi)
+            self.tracker.things = self.model.workspace.things
+            let found = self.finder.update(desk: desk, hands: excluded, time: hostTime)
+            self.objects = self.tracker.update(found: found, hands: excluded, time: hostTime, view: rectifier)
+            if hostTime - self.pictureAt >= 0.25 {
+                self.pictureAt = hostTime
+                photo.update(image, rectifier: rectifier, overview: desk, hands: excluded,
+                             requested: self.model.workspace.deskArea, cleanRequested: self.model.cleanRequested)
             }
         }
-        let hands = ObjectFinder.exclusions(for: lastHands, lo: desk.lo, hi: desk.hi)
-        tracker.things = model.workspace.things
-        objects = tracker.update(found: finder.update(desk: desk, hands: hands, time: hostTime), hands: hands, time: hostTime, view: rectifier)
-        if hostTime - pictureAt >= 0.25 {
-            pictureAt = hostTime
-            model.deskPhoto.update(image, rectifier: rectifier, overview: desk, hands: hands, requested: model.workspace.deskArea)
+        // Deterministic offline checks consume the same result synchronously.
+        guard asynchronous else { deliver(prepare()); return }
+        processingPreview = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = prepare()
+            DispatchQueue.main.async { deliver(result) }
         }
+    }
+
+    private var canEstimateEdge: Bool {
+        mayAlign && edgeAngle == nil && status.tracking && frameTurns == quarterTurns && fineAngle == appliedAngle
     }
 
     /// The desk under the picture is another one (the frame moved, or the piece in view changed): what the
@@ -380,6 +407,7 @@ import simd
         deskFrame = nil
         registered = false
         lastSeq = nil
+        model.clearMapInput()
         lastView = nil
         clearPreview()
         model.autoFit.reset()
@@ -517,7 +545,7 @@ import simd
         }
         let out = interactor.step(input, workspace: workspace)
         let commands = engine.step(time: t, events: out.events, workspace: workspace, context: Context(frontApp: frontApp(), thingsPresent: out.present))
-        model.show(frame: frame, regionsNow: out.regionsNow)
+        model.show(frame: frame, regionsNow: out.regionsNow, indexTargets: out.indexTargets)
         // Finish old strokes before undo or clear. A colour picked in this picture belongs to
         // a stroke starting in it, even when the drawing finger was reported first.
         for e in out.events where e.trigger != .slide || e.phase != .began { seen(e, workspace: workspace) }

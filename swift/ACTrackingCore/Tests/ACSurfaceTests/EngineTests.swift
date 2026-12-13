@@ -428,6 +428,29 @@ final class InteractorTests: XCTestCase {
         XCTAssertEqual(d.events.map(\.phase), [.began, .ended, .began, .ended, .began, .ended])
     }
 
+    func testIndexPreviewFollowsHitPriorityAndKeepsTheLandingUntilLift() {
+        var interactor = SurfaceInteractor()
+        let large = Region(id: "pad", name: "Pad", kind: .trackpad, shape: .circle(centre: .zero, radius: 0.2))
+        let small = Region(id: "slide", name: "Slider", kind: .slider, shape: .circle(centre: .zero, radius: 0.05))
+        var workspace = Workspace(name: "Overlap", regions: [large, small])
+        func target(_ t: Double, _ x: Double, _ down: Bool) -> String? {
+            let tip = SurfaceTouch(id: 8, at: SIMD2(x, 0), isDown: down)
+            let other = SurfaceTouch(id: 9, finger: .little, at: .zero, isDown: false)
+            let result = interactor.step(SurfaceFrame(time: t, touches: [tip, other]), workspace: workspace)
+            XCTAssertNil(result.indexTargets[9])
+            return result.indexTargets[8]
+        }
+        XCTAssertEqual(target(0, 0, false), small.id)
+        XCTAssertEqual(target(0.02, 0, true), small.id)
+        XCTAssertEqual(target(0.04, 0.10, true), small.id)
+        XCTAssertEqual(target(0.06, 0.10, false), large.id)
+        workspace.regions[0].priority = 2
+        XCTAssertEqual(target(0.08, 0, false), large.id)
+        workspace.regions[0].isEnabled = false
+        XCTAssertEqual(target(0.10, 0, false), small.id)
+        XCTAssertEqual(target(0.12, 0.3, false), Workspace.everywhere)
+    }
+
     func testLosingTheCameraDoesNotRemoveAThingOrLeaveItsButtonActive() {
         let card = Thing(id: "card", name: "Card")
         let button = Region(id: "control", name: "Play", kind: .button,

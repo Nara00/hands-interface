@@ -41,9 +41,11 @@ extension SurfaceModel {
         deskPhoto.area(for: workspace.deskArea) ?? DeskArea(lo: extent.lo, hi: extent.hi)
     }
 
-    func editorSetArea(_ area: DeskArea?) {
+    func editorSetArea(_ area: DeskArea?, undoManager: UndoManager? = nil) {
         guard !workspace.isLocked else { return }
+        let before = workspace
         workspace.deskArea = area
+        editorRemember(before, "Crop Desk", undoManager)
     }
 
     /// Every pixel of the inscribed crop is in view, including black paper and
@@ -77,10 +79,11 @@ extension SurfaceModel {
         let before = workspace.regions.map(\.shape)
         guard before != shapes else { return }
         let name = workspace.name
+        let generation = layoutGeneration
         let ids = workspace.regions.map(\.id)
         undoManager?.registerUndo(withTarget: self) { [weak undoManager] model in
             // Undo belongs to this layout. Never write over a newly opened workspace or a later drag.
-            guard !model.workspace.isLocked, model.workspace.name == name,
+            guard model.layoutGeneration == generation, !model.workspace.isLocked, model.workspace.name == name,
                   model.workspace.regions.map(\.id) == ids, model.workspace.regions.map(\.shape) == shapes else { return }
             model.editorReplaceShapes(before, undoManager: undoManager)
         }
@@ -88,8 +91,25 @@ extension SurfaceModel {
         for i in shapes.indices { workspace.regions[i].shape = shapes[i] }
     }
 
-    func editorDeleteRegion(_ id: String) {
+    /// One undo step per edit, even for a drag containing many positions.
+    /// Refuse stale undo entries after a file change or an unrelated edit.
+    func editorRemember(_ before: Workspace, _ action: String, _ manager: UndoManager?) {
+        guard let manager, !workspace.isLocked, before != workspace else { return }
+        let after = workspace
+        let generation = layoutGeneration
+        manager.registerUndo(withTarget: self) { [weak manager] model in
+            guard model.layoutGeneration == generation, !model.workspace.isLocked,
+                  model.workspace == after, model.fingerPlacement == nil else { return }
+            model.workspace = before
+            model.editorRemember(after, action, manager)
+        }
+        manager.setActionName(action)
+    }
+
+    func editorDeleteRegion(_ id: String, undoManager: UndoManager? = nil) {
         guard !workspace.isLocked else { return }
+        let before = workspace
+        defer { editorRemember(before, "Delete Area", undoManager) }
         workspace.regions.removeAll { $0.id == id }
         workspace.mappings.removeAll { $0.target == id }
     }
@@ -124,12 +144,13 @@ extension SurfaceModel {
     }
 
     /// A name not yet used by a region: "Button", "Button 2", ...
-    func editorFreshName(_ kind: Region.Kind) -> String {
+    func editorFreshName(_ kind: Region.Kind, preferred: String? = nil) -> String {
+        let title = preferred ?? kind.editorTitle
         let used = Set(workspace.regions.map(\.name))
-        if !used.contains(kind.editorTitle) { return kind.editorTitle }
+        if !used.contains(title) { return title }
         var n = 2
-        while used.contains("\(kind.editorTitle) \(n)") { n += 1 }
-        return "\(kind.editorTitle) \(n)"
+        while used.contains("\(title) \(n)") { n += 1 }
+        return "\(title) \(n)"
     }
 
     func editorName(target: String) -> String {

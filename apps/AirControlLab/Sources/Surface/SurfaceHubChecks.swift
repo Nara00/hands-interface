@@ -175,6 +175,18 @@ extension SurfaceHub {
               DeskAreaChoice.summary(pad, in: workspace).contains("scroll") &&
               DeskAreaChoice.summary(paper, in: workspace).contains("Draw"))
         check("layoutChangeNeedsSaving", model.hasUnsavedLayout && model.save() && !model.hasUnsavedLayout)
+        do {
+            let files = SurfaceModel(folder: folder, defaults: nil)
+            files.startLayout(named: "A/B")
+            let created = files.save()
+            files.layStarter()
+            let updated = files.save()
+            let kept = files.workspace
+            files.startLayout(named: "A:B")
+            let refused = files.conflictingLayout == "A_B" && !files.save()
+            check("similarNamesCannotOverwriteAnotherLayout", created && updated && refused &&
+                  files.load("A_B") && files.workspace == kept)
+        }
         check("deskStartsDisconnected", live.phone == "Phone disconnected" && live.desk == "Desk not found")
         do {
             let panel = NSHostingController(rootView: WorkspaceEditorView(model: model, authorize: { _ in false }))
@@ -223,6 +235,7 @@ extension SurfaceHub {
         check("deskShowsEachContact", live.desk == "Desk found" && live.actions == "Shown only"
               && live.seat.contains("Auto") && live.fingers.contains("5 fingers")
               && live.fingers.contains("Touching  index") && live.fingers.contains("Hovering  thumb, middle, ring, little"), live.fingers)
+        check("indexShowsActiveArea", model.indexFocus == .init(target: pad.id, touching: true))
         check("fingerPlacedOnTheDesk", index.map { simd_distance($0.at, SIMD2(-0.04, 0.35)) < 0.002 && $0.isDown && abs(($0.height ?? 1) - rest) < 0.002 } ?? false,
               index.map { "at \($0.at) height \($0.height ?? -1) down \($0.isDown)" } ?? "no index finger")
         check("statusOfThePhone", abs(hub.status.cameraHeight - 0.5) < 0.001 && abs(hub.status.lookingDown - 45) < 0.1 && hub.status.hasDepth && hub.status.tracking,
@@ -252,7 +265,7 @@ extension SurfaceHub {
         let notYet = hub.status.receiving && buttons().up == dragging.up
         hub.watch(now: t + 0.6)
         let letGo = buttons()
-        check("deskClearsLostContacts", live.phone == "Phone disconnected" && live.actions == "Armed"
+        check("deskClearsLostContacts", model.indexFocus == nil && model.mapTouches.isEmpty && live.phone == "Phone disconnected" && live.actions == "Armed"
               && live.fingers == "No fingers seen", live.fingers)
         check("aQuietPhoneLetsGo", dragging.down == dragging.up + 1 && notYet && !hub.status.receiving && letGo.down == dragging.down && letGo.up == letGo.down
               && model.frame.touches.isEmpty, "held: \(dragging); after 0.3 s still held: \(notYet); after 0.6 s: \(letGo), fingers shown \(model.frame.touches.count)")
@@ -583,6 +596,17 @@ extension SurfaceHub {
         check("theStarterDeskNeedsNoYes", laid.regions.count == 4 && laid.mappings.count == 3 && laid.mappings.allSatisfy { !$0.action.needsAuthorization && fresh.mayRun($0).ok }
               && fresh.workspace.regions.count == 4 && laid.regions.contains { $0.kind == .trackpad && $0.shape.contains(mid + SIMD2(-0.06, -0.11)) },
               "\(laid.regions.map(\.name)), \(laid.mappings.count) mappings")
+
+        let cropped = SurfaceModel(folder: folder, defaults: nil)
+        cropped.editorSetArea(DeskArea(lo: SIMD2(-0.55, -0.84), hi: SIMD2(-0.15, -0.50)))
+        cropped.layStarter()
+        check("starterFitsBeforeTheFirstTouch", cropped.workspace.regions.count == 4 &&
+              cropped.workspace.regions.allSatisfy { cropped.editorFootprint().contains($0.shape) })
+        cropped.startLayout(named: "Small desk")
+        cropped.editorSetArea(DeskArea(lo: .zero, hi: SIMD2(0.12, 0.12)))
+        cropped.layStarter()
+        check("tinyDeskDoesNotInstallUnreachableActions", cropped.workspace.regions.isEmpty &&
+              cropped.workspace.mappings.isEmpty && cropped.log.last?.kind == .refused)
 
         let file = RepoLocator.root()?.appendingPathComponent("apps/AirControlLab/Workspaces/Stage.json")
         let stage = file.flatMap { try? Workspace.decode(Data(contentsOf: $0)) }

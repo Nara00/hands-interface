@@ -61,6 +61,9 @@ public struct SurfaceInteractor: Sendable {
         /// Where each enabled region is on this frame (one attached to a thing that is away is absent), and
         /// each known thing on the desk under its own id.
         public var regionsNow: [String: Shape] = [:]
+        /// The editor can show the actual winner of overlapping areas. A
+        /// sliding finger stays with the control where it first landed.
+        public var indexTargets: [Int: String] = [:]
         /// The known things on the desk.
         public var present: Set<String> = []
     }
@@ -220,6 +223,9 @@ public struct SurfaceInteractor: Sendable {
             if padOwner == nil, touch.finger != .thumb, kinds[id] == .trackpad, down.filter({ $0.hand == touch.hand }).count < 5 {
                 padOwner = (id, touch.hand)
             }
+        }
+        for tip in frame.touches where tip.finger == .index && interruptedTips[tip.id] == nil {
+            out.indexTargets[tip.id] = tip.isDown ? owner[tip.id] : target(at: tip.at)
         }
         let lifted = owner.keys.filter { id in !down.contains { $0.id == id } }
 

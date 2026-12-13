@@ -107,6 +107,39 @@ public struct DeskCoverage: Sendable {
         return best(depth)
     }
 
+    /// The closest reachable translation in metres. Slide along a sloping
+    /// image boundary when the pointer goes past it, keeping the crop size.
+    public func translated(_ start: DeskArea, by delta: SIMD2<Double>) -> DeskArea {
+        guard delta.x.isFinite, delta.y.isFinite, delta != .zero else { return start }
+        let target = DeskArea(lo: start.lo + delta, hi: start.hi + delta)
+        if contains(target) { return target }
+        // Each camera edge limits how far the closest crop corner can move.
+        // Project the pointer onto each of the resulting line segments.
+        let limits = edges.map { n, limit in
+            let corner = Point(n.x > 0 ? start.hi.x : start.lo.x, n.y > 0 ? start.hi.y : start.lo.y)
+            return (n, limit - simd_dot(n, corner))
+        }
+        var best = start
+        var distance = Double.infinity
+        for (normal, limit) in limits {
+            let origin = normal * limit
+            let tangent = Point(-normal.y, normal.x)
+            var lo = -Double.infinity, hi = Double.infinity
+            for (n, bound) in limits {
+                let slope = simd_dot(n, tangent)
+                let space = bound - simd_dot(n, origin)
+                if slope > 1e-12 { hi = min(hi, space / slope) }
+                if slope < -1e-12 { lo = max(lo, space / slope) }
+            }
+            guard lo <= hi + 1e-10 else { continue }
+            let offset = origin + tangent * min(hi, max(lo, simd_dot(delta, tangent)))
+            let candidate = DeskArea(lo: start.lo + offset, hi: start.hi + offset)
+            let d = simd_distance(delta, offset)
+            if d < distance && contains(candidate) { best = candidate; distance = d }
+        }
+        return best
+    }
+
     /// Keep the opposite edges anchored. A corner can move in along one axis even
     /// when the other axis is already against a sloping edge of the picture.
     public func resized(_ start: DeskArea, side: SIMD2<Int>, by delta: SIMD2<Double>) -> DeskArea {

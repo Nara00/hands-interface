@@ -8,6 +8,7 @@ struct EditorInspector: View {
     @Binding var selection: EditorSelection?
     let authorize: (Mapping) -> Bool
 
+    @Environment(\.undoManager) private var undoManager
     @State private var expanded: String?
     @State private var adding = false
 
@@ -117,7 +118,7 @@ struct EditorInspector: View {
         } label: {
             Text("Area settings").font(EditorStyle.body(14, .semibold))
         }
-        DeleteButton(title: "Delete area", disabled: locked) { model.editorDeleteRegion(r.id); selection = nil }
+        DeleteButton(title: "Delete area", disabled: locked) { model.editorDeleteRegion(r.id, undoManager: undoManager); selection = nil }
     }
 
     private func builtIn(_ kind: Region.Kind) -> String? {

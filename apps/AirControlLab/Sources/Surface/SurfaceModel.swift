@@ -12,6 +12,18 @@ import simd
     /// The arrangement in use. Editing it takes effect on the next frame; `save()` writes it to its file.
     var workspace = Workspace(name: "Desk")
     private var savedLayout = Workspace(name: "Desk")
+    private var currentFile: URL?
+    private(set) var layoutGeneration = 0
+
+    func startLayout(named name: String) {
+        fingerPlacement = nil
+        layoutGeneration += 1
+        autoFit.reset()
+        workspace = Workspace(name: name)
+        savedLayout = workspace
+        currentFile = nil
+        unaccepted = []
+    }
     @ObservationIgnored let autoFit = DeskAutoFit()
     var hasUnsavedLayout: Bool { workspace != savedLayout }
     /// The names of the workspaces saved on this Mac.
@@ -19,6 +31,21 @@ import simd
 
     /// The latest frame.
     private(set) var frame = SurfaceFrame(time: 0)
+    // A tracking timestamp advances even on an empty desk. Only invalidate
+    // the map and object list when their visible inputs actually change.
+    private(set) var mapTouches: [SurfaceTouch] = []
+    private(set) var mapObjects: [SurfaceObject] = []
+    struct IndexFocus: Equatable {
+        let target: String
+        let touching: Bool
+    }
+    private(set) var indexFocus: IndexFocus?
+
+    func clearMapInput() {
+        mapTouches = []
+        mapObjects = []
+        indexFocus = nil
+    }
     /// Where each enabled region is on this frame: its own shape for a place on the desk, moved and turned
     /// with its thing for one that is attached (absent while the thing is away).
     private(set) var regionsNow: [String: Shape] = [:]
@@ -26,6 +53,8 @@ import simd
     private(set) var extent: (lo: SIMD2<Double>, hi: SIMD2<Double>) = (SIMD2(-0.30, 0.0), SIMD2(0.30, 0.45))
     /// The editor's crop has its own grid. The object finder still uses the full extent.
     var deskPhoto = EditorDeskPhoto()
+    // Only the visible Clean view needs Vision person segmentation.
+    @ObservationIgnored var cleanRequested = false
     var deskImage: CGImage? { deskPhoto.live?.image }
     /// What just happened, newest last, at most `logLimit` lines.
     private(set) var log: [SurfaceLogLine] = []
@@ -93,7 +122,7 @@ import simd
     }
 
     /// The things on the desk the workspace does not know yet: what "make this a control" is offered for.
-    var unknownObjects: [SurfaceObject] { frame.objects.filter { $0.identity == nil } }
+    var unknownObjects: [SurfaceObject] { mapObjects.filter { $0.identity == nil } }
 
     /// What an object on the desk looks like, for knowing it again (the object tracker's own description).
     @ObservationIgnored var appearanceOf: ((Int) -> Data?)?
@@ -129,11 +158,24 @@ import simd
         if let palm = frame.hands.first?.palm { c = palm + SIMD2(0.06, 0.11) }
         func rect(_ dx: Double, _ dy: Double, _ w: Double, _ h: Double) -> Shape { .rect(centre: c + SIMD2(dx, dy), size: SIMD2(w, h), angle: 0) }
         let pad = Region(name: "Trackpad", kind: .trackpad, shape: rect(-0.06, -0.11, 0.18, 0.12))
-        let button = Region(name: "Knock", kind: .button, shape: rect(0.105, -0.11, 0.09, 0.09))
+        let button = Region(name: "Play/Pause", kind: .button, shape: rect(0.105, -0.11, 0.09, 0.09))
         let slider = Region(name: "Volume", kind: .slider, shape: rect(0, 0.01, 0.30, 0.05))
         let canvas = Region(name: "Canvas", kind: .canvas, shape: rect(0, 0.135, 0.30, 0.13))
         // (when the bare desk is a trackpad already, a second one drawn on it would only be in the way)
-        workspace.regions = (wholeDeskIsTrackpad ? [] : [pad]) + [button, slider, canvas]
+        var areas = (wholeDeskIsTrackpad ? [] : [pad]) + [button, slider, canvas]
+        // A saved crop may be far from the camera's centre. Fit before
+        // installing any actions so a tap cannot land on a temporary layout.
+        let footprint = editorFootprint()
+        if areas.contains(where: { !footprint.contains($0.shape) }) {
+            switch footprint.bring(areas.map(\.shape)) {
+            case .success(let shapes):
+                for i in areas.indices { areas[i].shape = shapes[i] }
+            case .failure:
+                note(.refused, "Show more desk for the starter layout or add a single quick action.")
+                return
+            }
+        }
+        workspace.regions = areas
         workspace.mappings += [
             Mapping(target: button.id, trigger: .tap(count: 1, fingers: 1), action: .media(.playPause)),
             Mapping(target: button.id, trigger: .knock(count: 2), action: .system(.missionControl)),
@@ -165,10 +207,27 @@ import simd
         return folder.appendingPathComponent(String(safe).isEmpty ? "Desk" : String(safe)).appendingPathExtension("json")
     }
 
+    /// Compare the destination on disk. Names like "A/B" and "A:B"
+    /// both become A_B.json, and an imported file can have a different title.
+    var conflictingLayout: String? {
+        let destination = file(workspace.name)
+        guard destination != currentFile, FileManager.default.fileExists(atPath: destination.path) else { return nil }
+        return destination.deletingPathExtension().lastPathComponent
+    }
+
     @discardableResult func save() -> Bool {
+        guard !workspace.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            note(.refused, "Give the layout a name before saving.")
+            return false
+        }
+        if let conflict = conflictingLayout {
+            note(.refused, "“\(conflict)” already exists. Choose another layout name.")
+            return false
+        }
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try workspace.encoded().write(to: file(workspace.name), options: .atomic)
+            currentFile = file(workspace.name)
             defaults?.set(workspace.name, forKey: Self.lastWorkspaceKey)
             // saved here by the person: what they made or accepted is theirs when the file is read again
             for m in workspace.mappings where !m.action.needsAuthorization && !unaccepted.contains(SurfaceTrust.mark(m)) { trust.grant(SurfaceTrust.mark(m)) }
@@ -193,7 +252,11 @@ import simd
             w.mappings[i].isAuthorized = held && w.mappings[i].action.needsAuthorization
             if !held { strange.insert(mark) }
         }
+        fingerPlacement = nil
+        layoutGeneration += 1
+        autoFit.reset()
         workspace = w
+        currentFile = file(name)
         savedLayout = w
         unaccepted = strange
         // A copied file can have a different name from the one written inside it.
@@ -203,10 +266,21 @@ import simd
 
     // MARK: frames (filled in by the engine glue)
 
-    func show(frame f: SurfaceFrame, regionsNow r: [String: Shape]) {
+    func show(frame f: SurfaceFrame, regionsNow r: [String: Shape], indexTargets: [Int: String] = [:]) {
+        let index = f.touches.first { $0.isDown && indexTargets[$0.id] != nil }
+            ?? f.touches.first { indexTargets[$0.id] != nil }
+        let focus = index.flatMap { tip in
+            indexTargets[tip.id].map { IndexFocus(target: $0, touching: tip.isDown) }
+        }
+        if indexFocus != focus { indexFocus = focus }
         frame = f
-        regionsNow = r
-        if fingerPlacement != nil { fingerPlacement?.observe(f.touches) }
+        if mapTouches != f.touches { mapTouches = f.touches }
+        if mapObjects != f.objects { mapObjects = f.objects }
+        if regionsNow != r { regionsNow = r }
+        if var pending = fingerPlacement, pending.spot == nil {
+            pending.observe(f.touches)
+            if pending != fingerPlacement { fingerPlacement = pending }
+        }
     }
     func show(extent lo: SIMD2<Double>, _ hi: SIMD2<Double>) { extent = (lo, hi) }
 }

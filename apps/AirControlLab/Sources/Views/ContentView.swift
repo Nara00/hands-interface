@@ -14,9 +14,10 @@ struct ContentView: View {
             VStack(spacing: 0) {
                 ZStack {
                     // the map view waits here, loaded, until its screen takes it (`MapDemo.preload`)
-                    MapParking(demo: model.map)
-                    // and here every screen is shown once at launch, under the cover
-                    ScreenWarmUp()
+                    if model.preparingDemos {
+                        MapParking(demo: model.map)
+                        ScreenWarmUp()
+                    }
                     Theme.bg
                     // (no cross-fade: for its quarter second both screens were drawn, and it cost late frames: ledger A-5)
                     Self.view(for: model.screen)
@@ -82,7 +83,8 @@ private struct ScreenWarmUp: View {
 
     var body: some View {
         ZStack {
-            if let i = next, i < Screen.allCases.count, Screen.allCases[i] != model.screen {
+            if let i = next, i < Screen.allCases.count, model.screen != .surface,
+               Screen.allCases[i] != model.screen, Screen.allCases[i] != .surface {
                 ContentView.view(for: Screen.allCases[i]).id(i)
             }
         }
@@ -144,7 +146,7 @@ struct SourceStatusCard: View {
                     Circle().fill(live || desk.receiving ? Theme.pinch : Color.orange).frame(width: 8, height: 8)
                         .shadow(color: live || desk.receiving ? Theme.pinch : .orange, radius: 4)
                     Text(live ? String(format: "%.0f packets/s · %d hand%@", s.packetsPerSecond, s.hands, s.hands == 1 ? "" : "s")
-                         : (desk.receiving ? "the desk · \(desk.packetsPerSecond) pictures/s" : "no packets"))
+                         : (desk.receiving ? "Desk · \(desk.packetsPerSecond) tracking frames/s" : "no packets"))
                         .font(.caption.monospacedDigit())
                 }
                 Text(model.source.status).font(.caption2).foregroundStyle(.secondary).lineLimit(3)

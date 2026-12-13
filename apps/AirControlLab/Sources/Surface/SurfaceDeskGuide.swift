@@ -17,7 +17,7 @@ struct SurfaceDeskGuide: View {
             row("rotate.right", Theme.accent, "Face the Mac",
                 "Point your fingers toward the Mac. The bottom of the map is your side. If the angle looks wrong, choose Align desk and touch two points along the keyboard edge, left to right.")
             row("rectangle.dashed", Theme.right, "Place an area",
-                "Drag a type from Add an area onto the map. For a custom size, choose a type and drag across the map. Select an area to move or resize it.")
+                "Draw on empty space and choose an action. Or select an action first, then Place with my finger. Tap once for the centre or mark two opposite corners. Use ⌘Z to undo.")
             row("hand.tap", Theme.left, "Choose an action",
                 "Select a button, choose what a tap does and try it with Mac actions off. Check Activity for the result. Turn Mac actions on when you’re ready.")
             row("hand.point.up.left", Theme.pinch, "Use the trackpad",

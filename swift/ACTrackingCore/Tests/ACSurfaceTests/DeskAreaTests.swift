@@ -71,6 +71,25 @@ final class DeskAreaTests: XCTestCase {
         }
     }
 
+    func testMovingACropPreservesSizeAndSlidesAlongTheCameraBoundary() throws {
+        let camera = try XCTUnwrap(DeskCoverage(visible: [SIMD2(-0.2, 0), SIMD2(0.2, 0), SIMD2(0.4, 0.4), SIMD2(-0.4, 0.4)]))
+        let start = DeskArea(lo: SIMD2(-0.12, 0.1), hi: SIMD2(0.12, 0.3))
+        let free = camera.translated(start, by: SIMD2(-0.04, 0.03))
+        XCTAssertEqual(free.lo.x, -0.16, accuracy: 1e-9)
+        XCTAssertEqual(free.hi.y, 0.33, accuracy: 1e-9)
+        let slide = camera.translated(start, by: SIMD2(0.23, 0))
+        XCTAssertEqual(slide.hi.x, 0.27, accuracy: 1e-9)
+        XCTAssertEqual(slide.lo.y, 0.14, accuracy: 1e-9)
+        let corner = camera.translated(start, by: SIMD2(-1, 1))
+        XCTAssertEqual(corner.lo.x, -0.3, accuracy: 1e-9)
+        XCTAssertEqual(corner.hi.y, 0.4, accuracy: 1e-9)
+        for area in [free, slide, corner] {
+            XCTAssertTrue(camera.contains(area))
+            XCTAssertLessThan(simd_distance(start.size, area.size), 1e-9)
+        }
+        XCTAssertEqual(camera.translated(start, by: SIMD2(.nan, 1)), start)
+    }
+
     func testDraggingAnEdgeOrCornerKeepsTheAnchorAndStopsAtThePicture() throws {
         let camera = try XCTUnwrap(DeskCoverage(visible: [SIMD2(-0.2, 0), SIMD2(0.2, 0), SIMD2(0.4, 0.4), SIMD2(-0.4, 0.4)]))
         let crop = DeskArea(lo: SIMD2(-0.12, 0.1), hi: SIMD2(0.12, 0.3))

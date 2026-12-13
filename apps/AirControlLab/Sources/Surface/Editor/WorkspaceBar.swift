@@ -8,6 +8,7 @@ struct WorkspaceBar: View {
     @State private var pending = ""
     @State private var confirming = false
     @State private var renaming = false
+    @State private var conflict: String?
 
     var body: some View {
         HStack(spacing: 14) {
@@ -28,6 +29,9 @@ struct WorkspaceBar: View {
                     Image(systemName: "square.stack").foregroundStyle(Theme.accent)
                     Text(model.workspace.name.isEmpty ? "Untitled" : model.workspace.name)
                         .font(EditorStyle.title(18)).lineLimit(1)
+                    if model.hasUnsavedLayout {
+                        Circle().fill(EditorStyle.warning).frame(width: 7, height: 7).help("Unsaved changes")
+                    }
                     Image(systemName: "chevron.down").font(.caption.bold()).foregroundStyle(.secondary)
                 }
             }
@@ -40,7 +44,7 @@ struct WorkspaceBar: View {
                 }.frame(width: 270).padding(16)
             }
             Button {
-                guard model.save() else { return }
+                guard save() else { return }
                 let stamp = Date()
                 saved = stamp
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { if saved == stamp { saved = nil } }
@@ -65,10 +69,29 @@ struct WorkspaceBar: View {
         .padding(.horizontal, 18).frame(height: 62)
         .onChange(of: model.workspace) { saved = nil }
         .alert("Save this layout first?", isPresented: $confirming) {
-            Button("Save") { if model.save() { open(pending) } }
+            Button("Save") { if save() { open(pending) } }
             Button("Discard changes", role: .destructive) { open(pending) }
             Button("Cancel", role: .cancel) {}
         }
+        .alert("Layout name already in use", isPresented: Binding(
+            get: { conflict != nil }, set: { if !$0 { conflict = nil } }
+        )) {
+            Button("Rename…") { renaming = true }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Choose a different name to keep both layouts. “\(conflict ?? "")” is unchanged.")
+        }
+    }
+
+    private func save() -> Bool {
+        guard model.save() else {
+            conflict = model.conflictingLayout
+            if conflict == nil && model.workspace.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                renaming = true
+            }
+            return false
+        }
+        return true
     }
 
     private func replace(_ name: String) {
@@ -80,7 +103,7 @@ struct WorkspaceBar: View {
 
     private func open(_ name: String) {
         if name.isEmpty {
-            model.workspace = Workspace(name: freshName("Desk"))
+            model.startLayout(named: freshName("Desk"))
         } else if !model.load(name) {
             model.note(.refused, "Could not open layout", name)
             return

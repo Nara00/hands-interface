@@ -61,8 +61,8 @@ struct EditorDeskMapper: Equatable {
             let reach = min(radius, (high - low) / 3)
             return p <= low + reach ? -1 : (p >= high - reach ? 1 : 0)
         }
-        let result = SIMD2(side(q.x, box.minX, box.maxX), -side(q.y, box.minY, box.maxY))
-        return result == .zero ? nil : result
+        // Zero is the interior handle: move the whole frame without resizing.
+        return SIMD2(side(q.x, box.minX, box.maxX), -side(q.y, box.minY, box.maxY))
     }
 }
 

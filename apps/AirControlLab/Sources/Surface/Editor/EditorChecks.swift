@@ -56,7 +56,8 @@ enum EditorChecks {
             let radius = AirControls.minDiameter / 2
             check("cropEdgesAndCorners", full.areaSide(at: full.view(crop.lo), area: crop, radius: radius) == SIMD2(-1, -1)
                   && full.areaSide(at: CGPoint(x: box.midX, y: box.minY - 22), area: crop, radius: radius) == SIMD2(0, 1)
-                  && full.areaSide(at: CGPoint(x: box.midX, y: box.midY), area: crop, radius: radius) == nil)
+                  && full.areaSide(at: CGPoint(x: box.midX, y: box.midY), area: crop, radius: radius) == .zero
+                  && full.areaSide(at: CGPoint(x: box.maxX + radius + 1, y: box.midY), area: crop, radius: radius) == nil)
             let map = EditorDeskMapper(lo: crop.lo, hi: crop.hi, size: sizes[0], inset: 30)
             func place(_ x: Double, _ y: Double) -> EditorPoint { map.desk(map.view(EditorPoint(x, y))) }
             let drawn = EditorGeometry.drawn(from: place(-0.102, -0.703), to: place(0.103, -0.598), circle: false, snapping: true)
@@ -143,6 +144,78 @@ enum EditorChecks {
             let restored = desk.workspace == start
             undo.redo()
             check("moveUndoesAsOneEdit", restored && desk.workspace == moved)
+        }
+
+        do {
+            let model = SurfaceModel(defaults: nil)
+            let undo = UndoManager()
+            undo.groupsByEvent = false
+            let first = EditorPoint(-0.14, 0.12)
+            let last = EditorPoint(0.08, 0.28)
+            func point(_ p: EditorPoint?, down: Bool = true) {
+                let touches = p.map { [SurfaceTouch(id: 8, at: $0, isDown: down)] } ?? []
+                model.show(frame: SurfaceFrame(time: 1, touches: touches), regionsNow: [:])
+            }
+            model.isArmed = true
+            model.startPlacing(.slider, circle: false, quick: .volume, twoCorners: true)
+            point(first)
+            point(last)
+            let single = model.fingerPlacement?.anchor == first && model.confirmPlacement() == nil
+            point(nil)
+            point(first + EditorPoint(0.001, 0.04))
+            let refused = model.fingerPlacement?.warning != nil && model.fingerPlacement?.spot == nil
+            point(nil)
+            point(last, down: false)
+            let preview = model.fingerPlacement?.preview(model.frame.touches)
+            point(last)
+            let pinned = model.fingerPlacement?.shape
+            check("cornerPlacementNeedsTwoDistinctLandings", single && refused && pinned == preview &&
+                  !model.isArmed && model.workspace.regions.isEmpty && model.workspace.mappings.isEmpty)
+            undo.beginUndoGrouping()
+            let areaID = model.confirmPlacement(undoManager: undo)
+            undo.endUndoGrouping()
+            let result = model.workspace
+            let action = result.mappings.first
+            check("twoCornersSetExactSizeAndAction", areaID != nil && result.regions.count == 1 &&
+                  result.regions.first?.shape == pinned && action?.target == areaID && action?.drives == .volume &&
+                  near(pinned?.area ?? 0, 0.22 * 0.16) && !model.isArmed)
+            undo.undo()
+            let removed = model.workspace.regions.isEmpty && model.workspace.mappings.isEmpty
+            undo.redo()
+            check("undoRestoresAreaWithItsAction", removed && model.workspace == result)
+            if let areaID {
+                undo.beginUndoGrouping()
+                model.editorDeleteRegion(areaID, undoManager: undo)
+                undo.endUndoGrouping()
+                let deleted = model.workspace.regions.isEmpty && model.workspace.mappings.isEmpty
+                undo.undo()
+                check("deleteAreaUndoesWithItsAction", deleted && model.workspace == result)
+                model.startLayout(named: "Desk")
+                model.workspace = result
+                undo.redo()
+                check("undoCannotCrossLayoutSessions", model.workspace == result)
+            }
+            let builtIns = QuickArea.allCases.allSatisfy { item in
+                let desk = SurfaceModel(defaults: nil)
+                let shape = ACSurface.Shape.circle(centre: first, radius: 0.03)
+                let one = desk.editorPlace(item.kind, shape: shape, quick: item)
+                let two = desk.editorPlace(item.kind, shape: shape, quick: item)
+                let ids = desk.workspace.regions.map(\.id)
+                let mappings = desk.workspace.mappings
+                let names = Set(desk.workspace.regions.map(\.name))
+                desk.workspace.isLocked = true
+                let blocked = desk.editorPlace(item.kind, shape: shape, quick: item) == nil
+                return blocked && one != nil && two != nil && one != two && names.count == 2 &&
+                    mappings.map(\.target) == ids && mappings.allSatisfy { !$0.action.needsAuthorization }
+            }
+            check("quickAreasHaveUniqueNamesAndSafeMappings", builtIns)
+            let camera = EditorDeskPhoto()
+            let bounds = DeskArea(lo: EditorPoint(-0.6, -0.6), hi: EditorPoint(0.6, 0.6))
+            let projection = simd_double3x3(columns: (SIMD3(800, 600, 0), SIMD3(600, -800, 0), SIMD3(480, 360, 1)))
+            camera.checkCrop(in: bounds, projection: projection, pixels: EditorPoint(960, 720))
+            let fitted = camera.area(for: nil)
+            check("trackingOnlyCropHasNoBlindCorners", fitted.map { camera.visible?.contains($0) == true &&
+                  $0.size.x <= 0.601 && $0.size.y <= 0.401 && $0.usable } == true && camera.live == nil)
         }
 
         // handles on a turned rectangle

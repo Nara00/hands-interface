@@ -18,7 +18,7 @@ final class EditorDeskMemory {
     var flashes: [String: Double] = [:]
     var lastLogID = 0
     var primed = false
-    var lastFrameTime = -Double.infinity
+
 }
 
 /// One set of measured label boxes per paint, in view points. Keep annotations near their outlines.
@@ -59,6 +59,7 @@ struct EditorDeskLabels {
 }
 
 private enum EditorDeskDrag {
+    case deselecting(start: EditorPoint)
     case cropping(start: DeskArea, side: SIMD2<Int>, now: DeskArea)
     /// Drawing a new region; `onto`: a known thing the drag began on (the region will belong to it).
     case drawing(start: EditorPoint, now: EditorPoint, onto: String?)
@@ -71,13 +72,18 @@ struct EditorDesk: View {
     @Binding var selection: EditorSelection?
     @Binding var tool: Region.Kind?
     let circle: Bool
+    let quick: QuickArea?
+    @Binding var sketch: ACSurface.Shape?
+    @Binding var adjusting: Bool
+    @Environment(\.undoManager) private var undoManager
+    @State private var dragStart: Workspace?
     @AppStorage("surface.unrecognised.shown") private var showUnrecognised = false
 
     @State private var drag: EditorDeskDrag?
     @State private var hover: CGPoint?
     @State private var dropTargeted = false
-    @State private var adjusting = false
     @State private var live = true
+    @State private var flashing = false
     @State private var memory = EditorDeskMemory()
     @Environment(\.displayScale) private var displayScale
     @State private var renaming: String?
@@ -98,7 +104,7 @@ struct EditorDesk: View {
     }
 
     private var visibleObjects: [SurfaceObject] {
-        Self.visibleObjects(model.frame.objects, things: model.workspace.things, showUnrecognised: showUnrecognised)
+        Self.visibleObjects(model.mapObjects, things: model.workspace.things, showUnrecognised: showUnrecognised)
     }
 
     private var editingArea: Bool { adjusting && !locked && model.deskPhoto.coverage != nil }
@@ -117,21 +123,23 @@ struct EditorDesk: View {
                         let size = proposed.size * 100
                         Text(String(format: "%.0f × %.0f cm", size.x, size.y))
                             .font(EditorStyle.body(13, .semibold)).monospacedDigit()
-                        control("Fit to camera", "viewfinder") { model.editorSetArea(nil) }
-                        control("Done", "checkmark", selected: true) { adjusting = false }
+                        control("Fit to camera", "viewfinder") { model.editorSetArea(nil, undoManager: undoManager) }
                     } else {
-                        HStack(spacing: 2) {
-                            control("Clean", "sparkles", selected: !live) { live = false }
-                                .help("Hide hands from the background photo.")
-                            control("Live", "video", selected: live) { live = true }
-                                .help("Show the current desk photo, including hands.")
+                        if model.deskPhoto.live != nil {
+                            HStack(spacing: 2) {
+                                control("Clean", "sparkles", selected: !live) { live = false }
+                                    .help("Hide hands from the background photo.")
+                                control("Live", "video", selected: live) { live = true }
+                                    .help("Show the current desk photo, including hands.")
+                            }
+                            .padding(2)
+                            .background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
                         }
-                        .padding(2)
-                        .background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
-                        .disabled(model.deskPhoto.live == nil)
-                        control("Crop desk", "crop") {
+                        control(model.deskPhoto.live == nil ? "Adjust work area" : "Crop desk", "crop") {
                             if renaming != nil { commitRename() }
                             tool = nil
+                            sketch = nil
+                            selection = nil
                             adjusting = true
                         }
                         .disabled(locked || model.deskPhoto.coverage == nil)
@@ -142,8 +150,21 @@ struct EditorDesk: View {
                 .padding(.vertical, 6)
             }
         }
+        .onChange(of: model.log.last?.id) { _, id in
+            guard model.log.last?.kind != .note else { flashing = false; return }
+            flashing = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
+                if model.log.last?.id == id { flashing = false }
+            }
+        }
+        .onChange(of: live, initial: true) { model.cleanRequested = !live }
+        .onChange(of: model.deskPhoto.coverage == nil) {
+            if model.deskPhoto.coverage == nil { adjusting = false; drag = nil; dragStart = nil }
+        }
+        .onDisappear { model.cleanRequested = false }
         .onChange(of: model.workspace.deskArea) { _, _ in model.deskPhoto.crop(model.deskArea) }
-        .onChange(of: locked) { adjusting = false; drag = nil; tool = nil; renaming = nil }
+        .onChange(of: locked) { adjusting = false; drag = nil; dragStart = nil; tool = nil; renaming = nil }
+        .onChange(of: model.layoutGeneration) { adjusting = false; drag = nil; dragStart = nil; renaming = nil }
         .onChange(of: tool) {
             drag = nil
             hover = nil
@@ -174,8 +195,11 @@ struct EditorDesk: View {
             let area = editingArea ? DeskArea(lo: model.extent.lo, hi: model.extent.hi) : model.deskArea
             let m = EditorDeskMapper(lo: area.lo, hi: area.hi, size: geo.size, inset: 30)
             ZStack(alignment: .topLeading) {
-                TimelineView(.animation(minimumInterval: 1.0 / 60)) { tl in
-                    Canvas { ctx, _ in paint(ctx, m, now: tl.date.timeIntervalSinceReferenceDate) }
+                // Keep the live fingertip path at 60 Hz. When idle, a new
+                // picture, edit or gesture wakes the canvas through observation.
+                let touches = model.mapTouches
+                TimelineView(.animation(minimumInterval: 1.0 / 60, paused: touches.isEmpty && !flashing)) { _ in
+                    Canvas { ctx, _ in paint(ctx, m, touches: touches, now: Date.timeIntervalSinceReferenceDate) }
                 }
                 .contentShape(Rectangle())
                 .onContinuousHover { phase in
@@ -188,14 +212,15 @@ struct EditorDesk: View {
                     guard !locked, !editingArea, let kind = Self.droppedKind(items, at: q, in: m) else { return false }
                     if renaming != nil { commitRename() }
                     let point = m.desk(q)
-                    return place(kind, from: point, to: point, in: m, onto: knownThing(at: q, m))
+                    let dropped = QuickArea.allCases.first { $0.payload == items.first }
+                    return place(kind, from: point, to: point, in: m, onto: knownThing(at: q, m), shortcut: dropped)
                 } isTargeted: { dropTargeted = $0 }
                 .simultaneousGesture(SpatialTapGesture(count: 2).onEnded { v in
                     if !editingArea && !locked && tool == nil && m.rect.contains(v.location) { beginRename(at: v.location, m) }
                 })
-                .help(editingArea ? "Drag an edge or a corner to change the desk area." :
+                .help(editingArea ? "Drag inside the frame to move it, or drag an edge to resize." :
                       locked ? "Select a control to see what it does. Unlock the workspace to draw or move controls."
-                             : tool == nil ? "Drag an area to move it. Drag a handle to resize or rotate. Double-click to rename."
+                             : tool == nil ? "Click or draw on empty space to add an area. Drag a handle to resize. Double-click to rename."
                              : "Click to place an area or drag to size it. Hold Shift for a circle or Option to skip snapping.")
                 renameField(m)
             }
@@ -218,7 +243,26 @@ struct EditorDesk: View {
             c.clip(to: outline)
             c.draw(Image(decorative: layer.image, scale: 1), in: m.viewRect(layer.area))
             c.fill(outline.subtracting(Path(box)), with: .color(.black.opacity(0.65)))
+        } else {
+            var c = ctx
+            c.clip(to: outline)
+            c.fill(outline, with: .color(.white.opacity(0.04)))
+            c.fill(Path(box), with: .color(Theme.accent.opacity(0.12)))
+            grid(c, m)
         }
+        // Show the person which areas would be cut off before they commit.
+        let crop = proposed
+        let footprint = DeskFootprint(lo: crop.lo, hi: crop.hi)
+        var controls = ctx
+        controls.clip(to: outline)
+        for region in model.workspace.regions {
+            let shape = model.editorShape(region).shape
+            let path = shapePath(shape, m)
+            let color = footprint.contains(shape) ? region.kind.editorTint : EditorStyle.warning
+            controls.fill(path, with: .color(color.opacity(0.18)))
+            controls.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 2, dash: [5, 3]))
+        }
+        for tip in model.mapTouches { touch(ctx, tip, m, now: Date.timeIntervalSinceReferenceDate) }
         ctx.stroke(outline, with: .color(.white.opacity(0.4)), lineWidth: 1)
         ctx.stroke(Path(box), with: .color(.black.opacity(0.8)), lineWidth: 6)
         ctx.stroke(Path(box), with: .color(Theme.accent), lineWidth: 3)
@@ -238,12 +282,12 @@ struct EditorDesk: View {
         }
     }
 
-    private func paint(_ ctx: GraphicsContext, _ m: EditorDeskMapper, now: Double) {
+    private func paint(_ ctx: GraphicsContext, _ m: EditorDeskMapper, touches: [SurfaceTouch], now: Double) {
         if editingArea, let coverage = model.deskPhoto.coverage {
             adjustment(ctx, m, coverage)
             return
         }
-        remember(now)
+        remember(now, touches: touches)
         let ws = model.workspace
         let desk = Path(roundedRect: m.rect, cornerRadius: 18, style: .continuous)
 
@@ -266,7 +310,7 @@ struct EditorDesk: View {
             surface.clip(to: desk)
             grid(surface, m)
         }
-        if !locked, tool != nil || dropTargeted {
+        if !locked, tool != nil || sketch != nil || dropTargeted {
             ctx.stroke(desk, with: .color((tool?.editorTint ?? Theme.accent).opacity(0.75)),
                        style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
         } else {
@@ -320,8 +364,17 @@ struct EditorDesk: View {
             label(dc, EditorGeometry.sizeText(r.shape), at: below, color: .white.opacity(0.8), size: 12, labels: &labels)
         }
 
+        if let sketch, !locked {
+            let path = shapePath(sketch, m)
+            dc.fill(path, with: .color(Theme.accent.opacity(0.24)))
+            dc.stroke(path, with: .color(.white), style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+            var previewLabels = EditorDeskLabels(bounds: labels.bounds)
+            label(dc, EditorGeometry.sizeText(sketch), at: m.view(sketch.centre), color: .white,
+                  size: 13, labels: &previewLabels)
+        }
+
         // Preview the same size and position that a click or a drag would commit.
-        if let tool, !locked {
+        if let tool, !locked, model.fingerPlacement == nil {
             let preview: ACSurface.Shape?
             if case .drawing(let a, let b, _) = drag {
                 preview = placement(tool, from: a, to: b, in: m)
@@ -341,14 +394,20 @@ struct EditorDesk: View {
 
         scaleBar(ctx, m)
 
-        if let pending = model.fingerPlacement, let shape = pending.shape {
+        if let first = model.fingerPlacement?.anchor {
+            let at = m.view(first)
+            let dot = Path(ellipseIn: CGRect(x: at.x - 8, y: at.y - 8, width: 16, height: 16))
+            dc.fill(dot, with: .color(Theme.accent))
+            dc.stroke(dot, with: .color(.white), lineWidth: 2)
+        }
+        if let pending = model.fingerPlacement, let shape = pending.preview(touches) {
             let path = shapePath(shape, m)
             dc.fill(path, with: .color(pending.kind.editorTint.opacity(0.38)))
             dc.stroke(path, with: .color(.white), style: StrokeStyle(lineWidth: 3, dash: [6, 4]))
         }
 
         // fingertips, on top of everything
-        for t in model.frame.touches { touch(dc, t, m, now: now) }
+        for t in touches { touch(dc, t, m, now: now) }
 
         // the selection's handles
         if model.fingerPlacement == nil, tool == nil, case .region(let id)? = selection, let r = ws.regions.first(where: { $0.id == id }) {
@@ -441,6 +500,11 @@ struct EditorDesk: View {
         ctx.stroke(p, with: .color(dimmed ? tint.opacity(0.6) : tint), style: StrokeStyle(lineWidth: width, lineJoin: .round))
         if selected {
             ctx.stroke(p, with: .color(.white.opacity(0.75)), lineWidth: 1)
+        }
+        if let focus = model.indexFocus, focus.target == r.id && !dimmed {
+            let color = focus.touching ? Theme.pinch : Color.cyan
+            ctx.fill(p, with: .color(color.opacity(focus.touching ? 0.22 : 0.08)))
+            ctx.stroke(p, with: .color(color), lineWidth: focus.touching ? 4 : 2.5)
         }
         if clipped {
             ctx.stroke(p, with: .color(.black), style: StrokeStyle(lineWidth: width, dash: [5, 7]))
@@ -612,11 +676,9 @@ struct EditorDesk: View {
     }
 
     /// Touches that just landed and log lines that just named a region or a thing, for the ripples and flashes.
-    private func remember(_ now: Double) {
-        let f = model.frame
-        if f.time != memory.lastFrameTime {
-            memory.lastFrameTime = f.time
-            let down = Set(f.touches.filter(\.isDown).map(\.id))
+    private func remember(_ now: Double, touches: [SurfaceTouch]) {
+        let down = Set(touches.filter(\.isDown).map(\.id))
+        if down != memory.wasDown {
             for id in down.subtracting(memory.wasDown) { memory.landed[id] = now }
             memory.wasDown = down
             memory.landed = memory.landed.filter { down.contains($0.key) || now - $0.value < 1 }
@@ -646,18 +708,31 @@ struct EditorDesk: View {
             .onChanged { v in
                 if renaming != nil { commitRename() }
                 deskFocused = true
-                if drag == nil { drag = begin(at: v.startLocation, m) }
+                if drag == nil {
+                    drag = begin(at: v.startLocation, m)
+                    if case .editing = drag { dragStart = model.workspace }
+                }
                 let flags = NSEvent.modifierFlags
                 let snapping = !flags.contains(.option)
                 let p = m.desk(v.location)
                 let travelled = hypot(v.translation.width, v.translation.height)
+                if case .deselecting(let start) = drag, travelled >= 4 {
+                    drag = .drawing(start: start, now: p, onto: nil)
+                }
                 switch drag {
                 case .cropping(let start, let side, _):
                     guard editingArea, let coverage = model.deskPhoto.coverage else { return }
                     let delta = p - m.desk(v.startLocation)
-                    drag = .cropping(start: start, side: side, now: coverage.resized(start, side: side, by: delta))
+                    let area = side == .zero ? coverage.translated(start, by: delta) : coverage.resized(start, side: side, by: delta)
+                    drag = .cropping(start: start, side: side, now: area)
                 case .drawing(let a, _, let onto):
                     drag = .drawing(start: a, now: p, onto: onto)
+                    // Drawing first is a draft. A physical action only exists
+                    // after the person chooses what this outline should do.
+                    if tool == nil {
+                        sketch = EditorGeometry.placement(.button, from: a, to: p, in: m,
+                                                          circle: flags.contains(.shift), snapping: snapping)
+                    }
                 case .editing(let id, let h, let start, let from, let pose, let moved):
                     guard moved || travelled >= 3 else { return }
                     let shape: ACSurface.Shape
@@ -674,17 +749,22 @@ struct EditorDesk: View {
             }
             .onEnded { v in
                 if case .cropping(let start, _, let now) = drag, editingArea, now != start {
-                    model.editorSetArea(now)
+                    model.editorSetArea(now, undoManager: undoManager)
                 }
                 if case .drawing(let a, _, let onto) = drag, let kind = tool {
-                    _ = place(kind, from: a, to: m.desk(v.location), in: m, onto: onto)
+                    _ = place(kind, from: a, to: m.desk(v.location), in: m, onto: onto, shortcut: quick)
                 }
+                if case .editing(_, _, _, _, _, true) = drag, let before = dragStart {
+                    model.editorRemember(before, "Edit Area", undoManager)
+                }
+                dragStart = nil
                 drag = nil
             }
     }
 
     static func droppedKind(_ items: [String], at q: CGPoint, in m: EditorDeskMapper) -> Region.Kind? {
         guard items.count == 1, m.rect.contains(q) else { return nil }
+        if let quick = QuickArea.allCases.first(where: { $0.payload == items[0] }) { return quick.kind }
         return Region.Kind.allCases.first { items[0] == "aircontrol.area.\($0.rawValue)" }
     }
 
@@ -694,13 +774,11 @@ struct EditorDesk: View {
     }
 
     private func place(_ kind: Region.Kind, from start: EditorPoint, to end: EditorPoint,
-                       in m: EditorDeskMapper, onto: String?) -> Bool {
-        guard !locked, let shape = placement(kind, from: start, to: end, in: m) else { return false }
-        let region = Region(name: model.editorFreshName(kind), kind: kind, shape: shape)
-        model.workspace.regions.append(region)
-        if let onto { model.editorAttach(region: region.id, to: onto) }
+                       in m: EditorDeskMapper, onto: String?, shortcut: QuickArea?) -> Bool {
+        guard !locked, let shape = placement(kind, from: start, to: end, in: m),
+              let id = model.editorPlace(kind, shape: shape, quick: shortcut, onto: onto, undoManager: undoManager) else { return false }
         tool = nil
-        selection = .region(region.id)
+        selection = .region(id)
         deskFocused = true
         return true
     }
@@ -741,6 +819,13 @@ struct EditorDesk: View {
         if let o = objectAt(q, m) {
             let known = o.identity.flatMap { id in ws.things.first { $0.id == id }?.id }
             selection = known.map { .thing($0) } ?? .object(o.id)
+        } else if !locked {
+            // A click outside an existing selection still deselects it.
+            // A drag from that same point can start the next area immediately.
+            let deselecting = selection != nil
+            selection = nil
+            if deselecting { return .deselecting(start: p) }
+            return .drawing(start: p, now: p, onto: nil)
         } else {
             selection = nil
         }
@@ -773,11 +858,19 @@ struct EditorDesk: View {
             if press.key == .escape { drag = nil; adjusting = false; return .handled }
             return .ignored
         }
-        if press.key == .escape { drag = nil; tool = nil; selection = nil; return .handled }
+        if press.key == .escape {
+            if case .editing(let id, _, _, _, _, true) = drag, let before = dragStart, !locked,
+               let old = before.regions.first(where: { $0.id == id }),
+               let i = model.workspace.regions.firstIndex(where: { $0.id == id }) {
+                model.workspace.regions[i].shape = old.shape
+            }
+            drag = nil; dragStart = nil; tool = nil; sketch = nil; selection = nil
+            return .handled
+        }
         guard case .region(let id)? = selection, !locked,
               let r = model.workspace.regions.first(where: { $0.id == id }) else { return .ignored }
         if press.key == .delete || press.key == .deleteForward {
-            model.editorDeleteRegion(id); selection = nil; return .handled
+            model.editorDeleteRegion(id, undoManager: undoManager); selection = nil; return .handled
         }
         let step = press.modifiers.contains(.option) ? 0.001 : EditorGeometry.grid
         var d = EditorPoint.zero
@@ -791,7 +884,9 @@ struct EditorDesk: View {
         }
         let pose = r.attachedTo.flatMap { model.editorPose(thing: $0) }
         let s = model.editorShape(r, editing: true).shape
+        let before = model.workspace
         model.editorSetShape(region: id, display: s.moved(by: d, turnedBy: 0, about: .zero), pose: pose)
+        model.editorRemember(before, "Move Area", undoManager)
         return .handled
     }
 
@@ -932,6 +1027,13 @@ struct EditorDeskLayer {
     func checkCrop(in bounds: DeskArea, projection: simd_double3x3, pixels: EditorPoint) {
         guard live == nil else { return }
         visible = DeskCoverage(bounds: bounds, pictureFromDesk: projection, pixels: pixels)
+        coverage = visible
+        // A rotated camera's bounding box includes unreachable corners. Use
+        // its largest visible rectangle even if no JPEGs are being sent.
+        guard let visible, let fit = coverage?.fitted(), fit.usable else { fitted = nil; return }
+        if let fitted, visible.contains(fitted), simd_distance(fitted.lo, fit.lo) < 0.01,
+           simd_distance(fitted.hi, fit.hi) < 0.01 { return }
+        fitted = fit
     }
 
     func area(for requested: DeskArea?) -> DeskArea? {
@@ -957,7 +1059,7 @@ struct EditorDeskLayer {
     }
 
     func update(_ image: CGImage, rectifier: DeskRectifier, overview: DeskImage,
-                hands: [[EditorPoint]], requested: DeskArea?) {
+                hands: [[EditorPoint]], requested: DeskArea?, cleanRequested: Bool) {
         let pixels = EditorPoint(Double(image.width), Double(image.height))
         let bounds = DeskArea(lo: overview.lo, hi: overview.hi)
         let projection = rectifier.inverse
@@ -989,7 +1091,7 @@ struct EditorDeskLayer {
         context = nil
         guard let area = area(for: requested) else { return }
         longestSide = simd_reduce_max(pixels)
-        guard let desk = crop(area), !busy else { return }
+        guard let desk = crop(area), cleanRequested, !busy else { return }
 
         // At most one person mask in flight. Live pictures and touches never wait for Vision.
         busy = true

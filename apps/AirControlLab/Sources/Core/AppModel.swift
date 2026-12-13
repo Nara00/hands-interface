@@ -128,6 +128,7 @@ enum AppSwitch: String, CaseIterable {
     var screen: Screen = .home {
         didSet {
             guard screen != oldValue else { return }
+            if oldValue == .surface { prepareDemos() }
             if oldValue == .home { launcher.cancel() }
             if oldValue == .controls { switches.cancel() }
             // the demo that is no longer shown stops receiving input: what it held is let go, and a menu
@@ -278,7 +279,7 @@ enum AppSwitch: String, CaseIterable {
         // Surface Mode: a phone that looks at the desk talks to the hub (it sends no hands in the air, so the
         // pipeline above never sees it)
         network.onSurface = { [weak self] packet, time in self?.surface.ingest(packet, hostTime: time) }
-        network.onSurfacePreview = { [weak self] image in self?.surface.picture(image) }
+        network.onSurfacePreview = { [weak self] image in self?.surface.picture(image, asynchronous: true) }
         // (for a person, what is on the desk works at once, and the bare desk is a trackpad; an automated run only shows)
         // (`--desk-off`: a session recorded to study gestures must not move the real pointer)
         surface.model.isArmed = !Dictation.isAutomatedRun && !options.deskOff
@@ -290,8 +291,6 @@ enum AppSwitch: String, CaseIterable {
         RunLoop.main.add(watch, forMode: .common)
         surface.playSound = { name in SoundEngine.shared.play(name == "tick" ? .tick : .select, gain: name == "tick" ? 0.6 : 0.8) }
         surface.model.refreshProfiles()
-        map.preload()
-        reader.loadDefaultIfNeeded()        // (off the main thread) so the Reader opens on its document, not on "loading"
         switches.items = switchItems
         switches.onPress = { [weak self] id in if let s = AppSwitch(rawValue: id) { self?.flip(s) } }
         systemPointer.onPress = { [weak self] in self?.deskDictation.pressed() }
@@ -308,8 +307,17 @@ enum AppSwitch: String, CaseIterable {
         // the take asked for at launch is loading: a seek now is where that take starts, and no other
         // (it used to be a poll that seeked whichever take had packets when it woke: review 08, finding 18)
         if let seek = options.seek, sourceKind == .replay { replay.seek(to: seek) }
-        // the 3D screens' first frame is paid for now, off screen, not when one of them is opened; then every
-        // screen's first showing (`ScreenWarmUp`)
+        if screen != .surface { prepareDemos() }
+    }
+
+    // Direct Desk launches need the first camera packets immediately. Wait
+    // until leaving Desk to load map tiles, lay out the PDF and warm the demos.
+    private(set) var preparingDemos = false
+    private func prepareDemos() {
+        guard !preparingDemos else { return }
+        preparingDemos = true
+        map.preload()
+        reader.loadDefaultIfNeeded()
         Stage.warmUp([("object", object.scene, object.camera, { [object] in object.setWarm($0) }),
                       ("physics", physics.scene, physics.camera, { [physics] in physics.setWarm($0) })]) { [weak self] in
             self?.scenesWarmed = true
