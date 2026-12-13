@@ -516,6 +516,7 @@ private struct AreaRow: View {
 private struct DeskObjects: View {
     let model: SurfaceModel
     @Binding var selection: EditorSelection?
+    @State private var others = false
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
@@ -550,8 +551,22 @@ private struct DeskObjects: View {
                     }.buttonStyle(.plain)
                 }
                 if !model.workspace.isLocked {
-                    ForEach(model.unknownObjects.filter { $0.isSettled || $0.isAmbiguous }) { object in
+                    let seen = model.unknownObjects.filter { $0.isSettled || $0.isAmbiguous }
+                    let offered = seen.filter { ObjectSight.isCandidate($0) || selection == .object($0.id) }
+                    ForEach(offered) { object in
                         EditorAdoptCard(model: model, object: object, selection: $selection)
+                    }
+                    // The clutter the finder also outlines (a glass, an edge, where an arm lay): one line, opened on request.
+                    if seen.count > offered.count {
+                        DisclosureGroup(seen.count - offered.count == 1 ? "1 other thing" : "\(seen.count - offered.count) other things", isExpanded: $others) {
+                            VStack(alignment: .leading, spacing: 14) {
+                                Text("Too small or too large to be a control. Add one anyway if it is yours.").foregroundStyle(.secondary)
+                                ForEach(seen.filter { o in !offered.contains { $0.id == o.id } }) { object in
+                                    EditorAdoptCard(model: model, object: object, selection: $selection)
+                                }
+                            }.padding(.top, 8)
+                        }
+                        .foregroundStyle(.secondary)
                     }
                 }
             }
