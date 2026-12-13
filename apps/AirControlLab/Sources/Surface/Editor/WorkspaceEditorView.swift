@@ -76,6 +76,10 @@ struct WorkspaceEditorView: View {
                 if receiving, let hub {
                     MapFeedStatus(model: model, hub: hub)
                 }
+                let lost = model.editorOutOfView()
+                if !lost.isEmpty && !adjusting && model.fingerPlacement == nil {
+                    OutOfViewRow(names: lost, locked: locked) { model.editorBringControls(undoManager: undoManager) }
+                }
                 EditorDesk(model: model, selection: $selection, tool: $tool, circle: circle, quick: quick,
                            sketch: $sketch, adjusting: $adjusting)
                     .allowsHitTesting(model.fingerPlacement == nil && hub?.marking == nil)
@@ -375,6 +379,33 @@ private struct DeskFitObserver: View {
             .onChange(of: floor(hub.model.frame.time * 8)) {
                 hub.model.autoFit.update(hub, idle: idle, undoManager: undoManager)
             }
+    }
+}
+
+/// An area drawn where the phone no longer looks (the phone moved, or the work area was cropped) cannot be
+/// touched. Say which, in plain words, next to the one action that fixes it.
+struct OutOfViewRow: View {
+    let names: [String]
+    let locked: Bool
+    let bring: () -> Void
+
+    static func message(_ names: [String]) -> String {
+        let shown = names.prefix(3).joined(separator: ", ") + (names.count > 3 ? " and \(names.count - 3) more" : "")
+        return shown + (names.count == 1 ? " is" : " are") + " outside what the phone sees, so touches there do nothing."
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill")
+            Text(Self.message(names)).truncationMode(.middle)
+            Spacer(minLength: 4)
+            Button("Move areas into view", action: bring)
+                .buttonStyle(.bordered).disabled(locked)
+                .help(locked ? "Unlock the layout to move its areas."
+                             : "Moves every area inside the part of the desk the phone sees. ⌘Z undoes it. Or drag the area yourself, or move the phone.")
+        }
+        .lineLimit(1).font(.system(size: 13, weight: .semibold)).foregroundStyle(EditorStyle.warning)
+        .padding(.horizontal, 18).frame(height: 34).background(EditorStyle.warning.opacity(0.08))
     }
 }
 

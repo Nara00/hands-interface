@@ -471,6 +471,23 @@ enum EditorKeys {
 
     static func name(_ key: UInt16) -> String { names[key] ?? "Key \(key)" }
 
+    /// "Move focus to next window" as THIS Mac has it: symbolic hot key 27 of `settings` (the
+    /// `AppleSymbolicHotKeys` dictionary; its parameters are a character, a key code and the modifier flags).
+    /// The key sits in a different place on every layout (Command-` on a US keyboard, another key on a
+    /// Spanish one), so a rule that typed it in by hand worked on one Mac only. Without the setting, the US
+    /// one. `back`: the window before, which the system gives to the same key with Shift.
+    static func nextWindow(back: Bool = false, settings: [String: Any]? = DeskEvents.hotKeys()) -> KeyStroke {
+        var stroke = KeyStroke(key: 50, modifiers: [.command])
+        if let entry = settings?["27"] as? [String: Any],
+           let p = (entry["value"] as? [String: Any])?["parameters"] as? [Int], p.count >= 3, p[1] != 65535 {
+            let flags = CGEventFlags(rawValue: UInt64(p[2]))
+            stroke = Self.stroke(key: UInt16(p[1]), command: flags.contains(.maskCommand), option: flags.contains(.maskAlternate),
+                                 control: flags.contains(.maskControl), shift: flags.contains(.maskShift), function: false)
+        }
+        if back { stroke.modifiers.insert(.shift) }
+        return stroke
+    }
+
     /// Keys macOS reports with the function flag set on their own (arrows, F-keys, the navigation block): the
     /// flag is not something the person held.
     static func carriesFunctionFlag(_ key: UInt16) -> Bool {

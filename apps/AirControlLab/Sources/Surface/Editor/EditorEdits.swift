@@ -57,6 +57,14 @@ extension SurfaceModel {
         return DeskFootprint(lo: area.lo, hi: area.hi, visible: visible?.contains(area) == false ? visible?.vertices : nil)
     }
 
+    /// The areas the desk in view does not hold whole, by name: what the "outside what the phone sees" row
+    /// lists and its button brings back.
+    func editorOutOfView() -> [String] {
+        let footprint = editorFootprint()
+        return workspace.regions.filter { !footprint.contains(editorShape($0).shape) }
+            .map { $0.name.isEmpty ? $0.kind.editorTitle : $0.name }
+    }
+
     func editorBringControls(undoManager: UndoManager?) {
         guard !workspace.isLocked else {
             note(.note, "Unlock the workspace to move the controls.")

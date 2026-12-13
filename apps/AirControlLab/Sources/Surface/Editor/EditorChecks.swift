@@ -17,6 +17,38 @@ enum EditorChecks {
         func near(_ a: EditorPoint, _ b: EditorPoint, _ eps: Double = 1e-9) -> Bool { simd_length(a - b) <= eps }
         func f(_ v: Double) -> String { String(format: "%.4f", v) }
 
+        // The phone's link in words: never sent, sending, stopped (with how long), sending again.
+        do {
+            var link = PhoneLink()
+            link.see(receiving: false, now: 10)
+            let never = link.words(now: 50)
+            link.see(receiving: true, now: 60)
+            let sending = link.stoppedAt == nil
+            link.see(receiving: false, now: 100)
+            let stopped = link.words(now: 140), later = link.words(now: 100 + 300)
+            link.see(receiving: true, now: 500)
+            check("aPhoneThatStoppedSaysSoAndForHowLong", never.head == "Waiting for iPhone" && sending
+                  && stopped.head == "iPhone stopped sending" && stopped.advice.hasPrefix("Nothing for 40 s")
+                  && later.advice.hasPrefix("Nothing for 5 min") && link.stoppedAt == nil, "\(never) \(stopped) \(later)")
+        }
+
+        // Activity in plain words: "shown only" is spelt out, anything else is left alone, and the empty bar
+        // says where a gesture will show.
+        check("activitySaysWhenAGestureWasNotSent", DeskActivityBar.plain("shown only").contains("not sent")
+              && DeskActivityBar.plain("Accessibility is off") == "Accessibility is off" && DeskActivityBar.plain("").isEmpty
+              && DeskActivityBar.waiting(armed: false).contains("nothing is sent") && !DeskActivityBar.waiting(armed: true).contains("off"))
+
+        // "Next window" is the Mac's own shortcut: a Spanish keyboard's (key 39), the US one without the
+        // setting, Shift added for the window before. (That a button offers both: the inspector's own check.)
+        do {
+            let spanish: [String: Any] = ["27": ["enabled": true, "value": ["parameters": [65535, 39, 1_048_576], "type": "standard"]]]
+            check("nextWindowIsThisMacsOwnShortcut",
+                  EditorKeys.nextWindow(settings: spanish) == KeyStroke(key: 39, modifiers: [.command])
+                  && EditorKeys.nextWindow(back: true, settings: spanish) == KeyStroke(key: 39, modifiers: [.command, .shift])
+                  && EditorKeys.nextWindow(settings: [:]) == KeyStroke(key: 50, modifiers: [.command]),
+                  EditorKeys.nextWindow(settings: spanish).title)
+        }
+
         // metres <-> points, both ways, for several extents and views
         let extents: [(EditorPoint, EditorPoint)] = [(EditorPoint(-0.30, 0), EditorPoint(0.30, 0.45)), (EditorPoint(0, 0), EditorPoint(1.2, 0.3)),
                                                  (EditorPoint(-0.1, -0.2), EditorPoint(0.1, 0.6))]
@@ -136,6 +168,12 @@ enum EditorChecks {
             desk.editorBringControls(undoManager: undo)
             undo.endUndoGrouping()
             let moved = desk.workspace
+            // Before the move both areas are outside the crop and the row names them; after it, none is.
+            let lostBefore = { desk.workspace = start; return desk.editorOutOfView() }()
+            desk.workspace = moved
+            check("outOfViewNamesWhatTheButtonBringsBack", lostBefore == ["Play", "Volume"] && desk.editorOutOfView().isEmpty
+                  && OutOfViewRow.message(lostBefore).hasPrefix("Play, Volume are outside")
+                  && OutOfViewRow.message(["Trackpad"]).hasPrefix("Trackpad is outside"), lostBefore)
             check("bringUsesOnlyTheCrop", moved.regions.allSatisfy { desk.editorFootprint().contains($0.shape) }
                   && near(moved.regions[0].shape.centre.x, 0.12) && desk.workspace.deskArea == crop)
             check("moveOnlyChangesShapes", moved.regions.allSatisfy { $0.shape.centre.y < -0.5 }
