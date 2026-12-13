@@ -145,14 +145,17 @@ public struct DeskFrame: Equatable, Sendable {
     }
 
     /// The part of the desk the picture shows, as a box in desk metres, no further than `reach` from the
-    /// frame's origin (an oblique camera sees the desk out to the horizon; nothing useful is out there).
+    /// phone's foot (an oblique camera sees the desk out to the horizon; nothing useful is out there).
     public func extent(seenBy view: SurfaceView, reach: Double = 0.9) -> (lo: SIMD2<Double>, hi: SIMD2<Double>)? {
+        // The tripod can move far from the original origin. Keep world coordinates
+        // stable for saved controls, but follow the camera with the working range.
+        let foot = place(view.position).at
         var lo = SIMD2(repeating: Double.infinity), hi = -lo
         for i in 0...8 { for j in 0...8 {
             guard let X = view.onDesk(SIMD2(Double(i) / 8, Double(j) / 8)) else { continue }
             var p = place(X).at
-            let far = simd_length(p)
-            if far > reach { p *= reach / far }
+            let far = simd_distance(p, foot)
+            if far > reach { p = foot + (p - foot) * (reach / far) }
             lo = simd_min(lo, p); hi = simd_max(hi, p)
         } }
         return lo.x < hi.x && lo.y < hi.y ? (lo, hi) : nil

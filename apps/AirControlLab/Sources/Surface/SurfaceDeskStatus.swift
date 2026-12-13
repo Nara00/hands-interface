@@ -40,13 +40,14 @@ struct SurfaceDeskStatus: View {
     private var message: String {
         let s = hub.status
         guard s.receiving else { return "Waiting for iPhone" }
+        if s.reframing { return "Adjusting view…" }
         guard s.deskFound || s.deskGuessed else { return s.lookingDown < 25 ? "Tilt iPhone down" : "Looking for desk" }
         return s.tracking ? "Desk connected" : "Tracking paused"
     }
 
     var body: some View {
         let s = hub.status
-        let ready = s.receiving && (s.deskFound || s.deskGuessed) && s.tracking
+        let ready = s.receiving && !s.reframing && (s.deskFound || s.deskGuessed) && s.tracking
         HStack(spacing: 9) {
             Circle().fill(ready ? Theme.pinch : EditorStyle.warning).frame(width: 8, height: 8)
             VStack(alignment: .leading, spacing: 2) {

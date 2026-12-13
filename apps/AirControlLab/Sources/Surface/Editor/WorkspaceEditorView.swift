@@ -18,7 +18,7 @@ struct WorkspaceEditorView: View {
     private var receiving: Bool { hub?.status.receiving == true }
     private var canPlace: Bool {
         guard let hub else { return false }
-        return receiving && hub.status.tracking && (hub.status.deskFound || hub.status.deskGuessed) && hub.marking == nil && !locked
+        return receiving && !hub.status.reframing && hub.status.tracking && (hub.status.deskFound || hub.status.deskGuessed) && hub.marking == nil && !locked
     }
 
     private var empty: Bool { model.workspace.regions.isEmpty && model.workspace.things.isEmpty }
@@ -331,7 +331,10 @@ private struct MapFeedStatus: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            if model.deskImage == nil {
+            if hub.status.reframing {
+                Label("Hold the phone still · Controls paused", systemImage: "camera.metering.center.weighted")
+                    .foregroundStyle(EditorStyle.warning)
+            } else if model.deskImage == nil {
                 Button { cameraHelp = true } label: {
                     Label("Tracking only", systemImage: "video.slash")
                     Image(systemName: "info.circle")

@@ -108,6 +108,8 @@ public final class ObjectFinder {
     public enum PixelClass: UInt8 { case desk = 0, thing = 1, shadow = 2, hand = 3, unlearnt = 4 }
 
     public var settings: Settings
+    /// In setup, a card may already be lying on the desk when the camera starts.
+    public var findInitialControls = false
     /// True until the empty desk has been learnt.
     public private(set) var isLearning = true
     /// The class of every pixel of the last picture (row-major, desk picture layout), for display and debugging.
@@ -133,10 +135,29 @@ public final class ObjectFinder {
     }
 
     private func reset(_ d: DeskImage) {
+        // Only the bounds changed. Keep the empty desk in the overlapping
+        // pixels so a control left in place is not learnt as background.
+        let oldW = w, oldH = h
+        let delta = (d.lo - lo) / res
+        let copy = !isLearning && res == d.metresPerPixel && simd_reduce_max(simd_abs(delta - delta.rounded(.toNearestOrAwayFromZero))) < 0.001
+            && abs(delta.x) < Double(max(w, d.width)) && abs(delta.y) < Double(max(h, d.height))
+        let old = [mR, mG, mB, vI, cnt]
         w = d.width; h = d.height; lo = d.lo; res = d.metresPerPixel
         let n = w * h
         mR = Plane(n); mG = Plane(n); mB = Plane(n); vI = Plane(n); cnt = Plane(n); cR = Plane(n); cG = Plane(n); cB = Plane(n)
         seen = Plane(n); thingMask = Plane(n); cls = Plane(n); hand = Plane(n); cand = Plane(n); scratch = Plane(n)
+        if copy {
+            let dx = Int(delta.x.rounded()), dy = oldH - h - Int(delta.y.rounded())
+            let x = max(0, -dx), count = min(w, oldW - dx) - x
+            if count > 0 && max(0, -dy) < min(h, oldH - dy) {
+                for (src, dst) in zip(old, [mR, mG, mB, vI, cnt]) {
+                    for y in max(0, -dy)..<min(h, oldH - dy) {
+                        (dst.p + y * w + x).update(from: src.p + (y + dy) * oldW + x + dx, count: count)
+                    }
+                }
+                return
+            }
+        }
         learnStart = nil; lastTime = nil; isLearning = true
     }
 
@@ -171,12 +192,70 @@ public final class ObjectFinder {
         }
         if learnStart == nil { learnStart = time }
         let learning = time - (learnStart ?? time) < settings.learnTime
+        if isLearning && !learning && findInitialControls { revealInitialControls() }
         isLearning = learning
         return d.red.withUnsafeBufferPointer { r in
             d.green.withUnsafeBufferPointer { g in
                 d.blue.withUnsafeBufferPointer { b in
                     frame(Pix(r: r.baseAddress!, g: g.baseAddress!, b: b.baseAddress!), d, hands: hands, learning: learning, dt: dt)
                 }
+            }
+        }
+    }
+
+    /// Recover small, isolated high-contrast controls from the first clear
+    /// second. Leave the background alone unless the surrounding desk agrees.
+    /// The normal finder and tracker still have to confirm a persistent object.
+    private func revealInitialControls() {
+        func rgb(_ k: Int) -> SIMD3<Float> { SIMD3(mR.p[k], mG.p[k], mB.p[k]) }
+        func differs(_ p: SIMD3<Float>, _ q: SIMD3<Float>) -> Bool {
+            let a = simd_reduce_add(p) + 0.06, b = simd_reduce_add(q) + 0.06
+            return simd_length_squared(p / a - q / b) > 0.0064 || a > 1.65 * b || a < 0.56 * b
+        }
+        var samples = [SIMD3<Float>]()
+        let strideSize = max(1, Int(0.012 / res))
+        for y in stride(from: 0, to: h, by: strideSize) {
+            for x in stride(from: 0, to: w, by: strideSize) where cnt.p[y * w + x] >= 3 {
+                samples.append(rgb(y * w + x))
+            }
+        }
+        guard samples.count >= 30 else { return }
+        let mid = samples.count / 2
+        let desk = SIMD3(samples.map(\.x).sorted()[mid], samples.map(\.y).sorted()[mid], samples.map(\.z).sorted()[mid])
+        guard samples.filter({ !differs($0, desk) }).count * 2 > samples.count else { return }
+        let mask = scratch.p
+        for k in 0..<(w * h) { mask[k] = cnt.p[k] >= 3 && differs(rgb(k), desk) ? 1 : 0 }
+        Mask.morph(mask, w, h, dilate: false)
+        Mask.morph(mask, w, h, dilate: true)
+        let gap = max(2, Int(0.008 / res))
+        for blob in Mask.components(mask, w, h) {
+            let area = Double(blob.count) * res * res
+            guard area >= 0.00045, area <= 0.025 else { continue }
+            var left = w, right = 0, top = h, bottom = 0
+            for k in blob {
+                left = min(left, k % w); right = max(right, k % w)
+                top = min(top, k / w); bottom = max(bottom, k / w)
+            }
+            guard left >= gap, top >= gap, right + gap < w, bottom + gap < h,
+                  Double(max(right - left, bottom - top)) * res < 0.22,
+                  blob.count * 4 >= (right - left + 1) * (bottom - top + 1) else { continue }
+            var ring = [Int]()
+            for x in (left - gap)...(right + gap) {
+                ring.append((top - gap) * w + x)
+                ring.append((bottom + gap) * w + x)
+            }
+            for y in top...bottom {
+                ring.append(y * w + left - gap)
+                ring.append(y * w + right + gap)
+            }
+            let clear = ring.filter { cnt.p[$0] >= 3 && !differs(rgb($0), desk) }
+            guard clear.count * 10 >= ring.count * 9 else { continue }
+            let fill = clear.reduce(SIMD3<Float>.zero) { $0 + rgb($1) } / Float(clear.count)
+            for k in blob {
+                mR.p[k] = fill.x
+                mG.p[k] = fill.y
+                mB.p[k] = fill.z
+                vI.p[k] = 0
             }
         }
     }

@@ -26,6 +26,8 @@ import simd
         var receiving = false
         /// The phone knows where it is (its world tracking is working normally).
         var tracking = false
+        var reframing = false
+        var learning = true
         /// The desk is a plane the phone found and follows; or only guessed from the depth in the middle.
         var deskFound = false
         var deskGuessed = false
@@ -128,6 +130,8 @@ import simd
     @ObservationIgnored private var lastPreviewAt: Double?
     @ObservationIgnored private var processingPreview = false
     // things on the desk: found in the phone's pictures (a few a second), carried into every frame between them
+    @ObservationIgnored private var tripod = TripodMotion()
+    @ObservationIgnored private var resumeAfter = -Double.infinity
     @ObservationIgnored private var finder = ObjectFinder()
     @ObservationIgnored private var tracker = ObjectTracker()
     @ObservationIgnored private var objects: [SurfaceObject] = []
@@ -196,12 +200,33 @@ import simd
         // (the packet's own reading of itself, shared with `acsurface-dump`: a recording worked through off
         // line sees what this saw)
         // Packets without a usable plane still keep the quiet-phone watchdog alive.
-        guard let view = p.view else {
-            if lastView != nil { forgetTheDesk(); model.clearMapInput(); extentAt = -.infinity }
+        guard let view = p.view, status.tracking else {
+            if lastView != nil {
+                resetForMotion()
+                extentAt = -.infinity
+            }
             lastView = nil
             resetContacts()
             return
         }
+        switch tripod.observe(view, time: hostTime) {
+        case .moving:
+            if !status.reframing {
+                resetForMotion()
+                status.reframing = true
+                model.note(.note, "Camera moving", "Desk controls paused")
+            }
+            lastView = nil
+            heard = []
+            return
+        case .settled:
+            status.reframing = false
+            extentAt = -.infinity
+            model.note(.note, "Camera steady", "View adjusted")
+        case .steady:
+            status.reframing = false
+        }
+        if resumeAfter == .infinity { resumeAfter = hostTime + 2.5 }
         // The desk's frame: fixed in the world while the phone knows where it is (a nudged phone does not move
         // the regions), and simply under the phone when it does not, or when the person changed sides.
         // (a frame found again by its marks is kept through a moment of lost tracking: it was the person's doing)
@@ -219,7 +244,7 @@ import simd
             appliedAngle = fineAngle
             model.autoFit.reset()
         }
-        if deskFrame == nil || (!status.tracking && !registered) {
+        if deskFrame == nil {
             initialAxes = DeskFrame.under(view)
             deskFrame = initialAxes?.aligned(by: fineAngle - Double(quarterTurns) * .pi / 2)
             registered = false
@@ -239,7 +264,7 @@ import simd
             let lo = (e.lo * 100).rounded(.down) / 100, hi = (e.hi * 100).rounded(.up) / 100
             if turning || simd_reduce_max(simd_abs(lo - model.extent.lo)) > 0.03 || simd_reduce_max(simd_abs(hi - model.extent.hi)) > 0.03 {
                 model.show(extent: lo, hi)
-                forgetTheDesk()
+                forgetTheDesk(keepBackground: !turning)
                 // (`AIRCONTROL_STARTER=1`, for a snapshot of an automated run: the starter desk, as soon as there is a desk)
                 if ProcessInfo.processInfo.environment["AIRCONTROL_STARTER"] == "1" { model.layStarter() }
             }
@@ -285,6 +310,7 @@ import simd
             let excluded = ObjectFinder.exclusions(for: hands, lo: desk.lo, hi: desk.hi)
             self.tracker.things = self.model.workspace.things
             let found = self.finder.update(desk: desk, hands: excluded, time: hostTime)
+            if self.status.learning != self.finder.isLearning { self.status.learning = self.finder.isLearning }
             self.objects = self.tracker.update(found: found, hands: excluded, time: hostTime, view: rectifier)
             if hostTime - self.pictureAt >= 0.25 {
                 self.pictureAt = hostTime
@@ -307,11 +333,31 @@ import simd
 
     /// The desk under the picture is another one (the frame moved, or the piece in view changed): what the
     /// empty desk looked like must be learnt again, and nothing seen before is where it was.
-    private func forgetTheDesk() {
+    // Keep the world basis, so moving the camera does not move a button.
+    // Discard any in-flight picture, gesture and deferred double-tap decision.
+    private func resetForMotion() {
+        waitingForLift.formUnion(wasDown)
+        resetContacts()
+        engine = MappingEngine()
+        lastHands = []
+        lastTouches = []
+        heard = []
+        marked = []
+        handPointing = .zero
+        handPointingFrames = 0
+        consensus = DeskEdgeConsensus()
+        model.autoFit.reset()
+        model.clearMapInput()
+        forgetTheDesk(keepBackground: true)
+        resumeAfter = .infinity
+    }
+
+    private func forgetTheDesk(keepBackground: Bool = false) {
         model.fingerPlacement = nil
         model.deskPhoto = EditorDeskPhoto()
         pictureAt = -.infinity
-        finder.relearn()
+        if !keepBackground { finder.relearn() }
+        status.learning = finder.isLearning
         tracker = ObjectTracker()
         objects = []
         interactor.forgetObjects()
@@ -407,6 +453,10 @@ import simd
         deskFrame = nil
         registered = false
         lastSeq = nil
+        tripod = TripodMotion()
+        status.reframing = false
+        resumeAfter = -.infinity
+        engine = MappingEngine()
         model.clearMapInput()
         lastView = nil
         clearPreview()
@@ -455,7 +505,7 @@ import simd
     }
 
     /// The desk's frame is laid under the phone again, where it is now.
-    func reanchor() { resetContacts(); deskFrame = nil; registered = false; forgetTheDesk() }
+    func reanchor() { tripod = TripodMotion(); resetContacts(); deskFrame = nil; registered = false; forgetTheDesk() }
 
     /// The next two touches on the desk are its two marks.
     func mark(_ what: Marking?) {
@@ -544,11 +594,13 @@ import simd
             input.touches.removeAll { waitingForLift.contains($0.id) }
         }
         let out = interactor.step(input, workspace: workspace)
-        let commands = engine.step(time: t, events: out.events, workspace: workspace, context: Context(frontApp: frontApp(), thingsPresent: out.present))
+        // A stationary object returning in a new picture is not a placement.
+        let events = t < resumeAfter ? out.events.filter { $0.trigger != .placed } : out.events
+        let commands = engine.step(time: t, events: events, workspace: workspace, context: Context(frontApp: frontApp(), thingsPresent: out.present))
         model.show(frame: frame, regionsNow: out.regionsNow, indexTargets: out.indexTargets)
         // Finish old strokes before undo or clear. A colour picked in this picture belongs to
         // a stroke starting in it, even when the drawing finger was reported first.
-        for e in out.events where e.trigger != .slide || e.phase != .began { seen(e, workspace: workspace) }
+        for e in events where e.trigger != .slide || e.phase != .began { seen(e, workspace: workspace) }
         for o in out.trackpad { pad(o.event) }
         for c in commands { carry(c, frame: frame, workspace: workspace) }
         for e in out.events where e.trigger == .slide && e.phase == .began { seen(e, workspace: workspace) }

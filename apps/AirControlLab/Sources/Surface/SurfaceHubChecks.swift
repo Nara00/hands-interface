@@ -577,6 +577,34 @@ extension SurfaceHub {
         check("aCardPutOnTheDeskIsFound", emptyDesk == 0 && model.frame.objects.count == 1 && card.map { simd_distance($0.centre, cardAt) < 0.005 && $0.identity == nil } ?? false,
               "empty desk: \(emptyDesk) things; then \(model.frame.objects.count)" + (card.map { " \(Int(simd_distance($0.centre, cardAt) * 10000) / 10) mm from where it was put, colour \($0.colour.map { "\($0)" } ?? "none")" } ?? ""))
 
+        // Same AR session. A hand touching during a tripod move must not
+        // land on a new button. The card remains on the original world desk.
+        let previousView = view
+        let oldBounds = model.extent
+        view.worldFromCamera.columns.3.x += 0.11
+        let oldPosts = log.posted.count
+        func sampleCamera(_ time: Double) {
+            seq += 1
+            var p = packet(seq, index: (.zero, 0.05), hand: .zero)
+            p.hands = []
+            hub.ingest(p, hostTime: time, arrived: time)
+        }
+        sampleCamera(t + 0.02)
+        let paused = hub.status.reframing && model.deskImage == nil && model.mapObjects.isEmpty
+        for i in 1...10 { sampleCamera(t + Double(i) / 10) }
+        t += 1
+        for _ in 0..<12 {
+            t += 0.12
+            if let img = photo(card: (SIMD2(0.08, 0.50), SIMD2(0.04, 0.03))) { hub.picture(img, hostTime: t) }
+            sampleCamera(t)
+        }
+        check("tripodReframesSameDesk", paused && !hub.status.reframing && model.deskImage != nil &&
+              log.posted.count == oldPosts && simd_distance(oldBounds.lo, model.extent.lo) > 0.05 &&
+              model.mapObjects.contains { simd_distance($0.centre, cardAt) < 0.006 },
+              "paused \(paused), card \(model.mapObjects.map(\.centre)) expected \(cardAt)")
+        view = previousView
+        hub.reanchor()
+
         // Tracking can continue after a person turns off the optional camera preview.
         t += 3
         hover(SIMD2(-0.25, 0.2))
