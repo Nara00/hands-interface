@@ -213,12 +213,14 @@
 
   // Click or Space replays; F toggles full screen.
   addEventListener('click', build);
+  addEventListener('message', (e) => { if (e.data === 'replay') build(); });
   addEventListener('keydown', (e) => {
     if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); build(); }
     else if (e.key === 'f' || e.key === 'F') {
       if (document.fullscreenElement) document.exitFullscreen();
       else document.documentElement.requestFullscreen?.().catch(() => {});
     }
+    else if (parent !== window) parent.postMessage({ key: e.key }, '*'); // lets the viewer page switch variants
   });
   // Re-measure the subtitle if the window is resized, then replay.
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(build, 250); });

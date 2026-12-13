@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HI · Hands Interface (pinch)</title>
+<meta name="claude:search" content="A short full-screen title animation that introduces the name HI, for Hands Interface. A pinching hand grabs the U of UI and throws it away, an H appears, and it ends on a waving hand. White letters on black; click or Space replays.">
+<!--
+  Variant B of the name intro: the hand uses the product's own gesture. It pinches the U, lifts it and throws
+  it off screen; the H appears in its place; "User Interface" becomes "Hands Interface"; it ends on a wave.
+  Click or Space: replay. F: full screen. ?t=<ms> freezes the frame at that time (for rendering video).
+-->
+<style>
+  :root { --ink: #f5f5f7; --muted: #86868b; --mark: min(30vw, 44vh); --sub: min(3.4vw, 5vh); }
+  html, body {
+    margin: 0; height: 100%; background: #000; color: var(--ink); overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
+  }
+  body.idle { cursor: none; }
+  #stage { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-weight: 400; }
+  #mark { display: flex; align-items: baseline; font-size: var(--mark); font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
+  #mark > span { display: inline-block; }
+  #slot { position: relative; }
+  #U, #H, #I { display: inline-block; opacity: 0; }
+  #H { position: absolute; left: 50%; top: 0; transform: translateX(-50%); }
+  /* The pinching hand: its fingertips sit on the top of the U. Moves are in vw/vh so hand and U travel together. */
+  .hand { position: absolute; left: 24%; top: -0.25em; font-size: 0.42em; line-height: 1; opacity: 0; }
+  #waveSlot { width: 0; position: relative; }
+  #wave { position: absolute; left: 0.16em; bottom: 0.02em; font-size: 0.6em; line-height: 1; transform-origin: 72% 82%; opacity: 0; }
+  #sub { margin-top: calc(var(--mark) * 0.12); font-size: var(--sub); font-weight: 500; color: var(--muted); white-space: nowrap; opacity: 0; }
+  #word { display: inline-block; position: relative; vertical-align: bottom; }
+  #word > span { position: absolute; left: 0; bottom: 0; white-space: nowrap; }
+  #sub .ch { display: inline-block; }
+  #hands .ch { opacity: 0; color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="mark" aria-label="HI">
+    <span id="slot"><span id="U">U</span><span id="H">H</span><span id="pinch" class="hand emoji">🤏</span><span id="open" class="hand emoji">🖐️</span></span><span id="I">I</span><span id="waveSlot"><span id="wave" class="emoji">👋</span></span>
+  </div>
+  <div id="sub"><span id="word"><span id="user"></span><span id="hands"></span></span>&nbsp;<span id="iface">Interface</span></div>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const split = (el, text) => { el.textContent = ''; return [...text].map((c) => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; el.appendChild(s); return s; }); };
+  const userCh = split($('user'), 'User');
+  const handsCh = split($('hands'), 'Hands');
+
+  const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)', INOUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
+  const IN = 'cubic-bezier(0.55, 0, 0.75, 0.25)', SOFT = 'cubic-bezier(0.25, 0.1, 0.25, 1)';
+  const THROW = 'cubic-bezier(0.3, 0.55, 0.45, 1)'; // fast off the hand, easing as it leaves the frame
+  // First animation on an element fills backwards (holds its start state from t = 0); later ones only forwards.
+  const anim = (el, frames, delay, duration, easing, first = false) => el.animate(frames, { delay, duration, easing, fill: first ? 'both' : 'forwards' });
+  let all = []; const add = (...a) => all.push(...a);
+
+  function build() {
+    all.forEach((a) => a.cancel()); all = [];
+    const wUser = $('user').getBoundingClientRect().width, wHands = $('hands').getBoundingClientRect().width;
+    $('word').style.height = $('iface').getBoundingClientRect().height + 'px';
+
+    // 1. "UI" and "User Interface" come out of a soft blur.
+    const blurIn = [{ opacity: 0, filter: 'blur(18px)', transform: 'scale(1.06)' }, { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' }];
+    add(anim($('U'), blurIn, 500, 1600, OUT, true), anim($('I'), blurIn, 500, 1600, OUT, true));
+    add(anim($('sub'), [{ opacity: 0, transform: 'translateY(0.6em)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' }], 1400, 1300, OUT, true));
+    add(anim($('word'), [{ width: wUser + 'px' }, { width: wUser + 'px' }], 0, 1, 'linear', true));
+
+    // 2. The pinching hand floats down from above and settles on the top of the U.
+    add(anim($('pinch'), [{ opacity: 0, transform: 'translate(12vw, -45vh) rotate(-12deg)' }, { opacity: 1, transform: 'translate(0, 0) rotate(0deg)' }], 2700, 1400, OUT, true));
+    // 3. Pinch: the hand closes a touch and the U gives way, as if held.
+    add(anim($('pinch'), [{ transform: 'translate(0, 0) scale(1)' }, { transform: 'translate(0, 0.6vh) scale(0.9)' }, { transform: 'translate(0, 0) scale(0.94)' }], 4150, 380, INOUT));
+    add(anim($('U'), [{ transform: 'translate(0, 0) scale(1)' }, { transform: 'translate(0, 0.4vh) scale(0.97, 1.02)' }, { transform: 'translate(0, 0) scale(1)' }], 4200, 380, INOUT));
+    // 4. Both lift together, wind up, and the hand flicks: the U flies off the top-left corner, spinning.
+    add(anim($('pinch'), [
+      { opacity: 1, transform: 'translate(0, 0) scale(0.94)' },
+      { opacity: 1, transform: 'translate(2vw, -7vh) scale(0.94)', offset: 0.6 },
+      { opacity: 1, transform: 'translate(-6vw, -14vh) scale(0.94)' },
+    ], 4600, 700, INOUT));
+    add(anim($('U'), [
+      { transform: 'translate(0, 0) rotate(0deg)', filter: 'blur(0px)', opacity: 1 },
+      { transform: 'translate(2vw, -7vh) rotate(6deg)', filter: 'blur(0px)', opacity: 1, offset: 0.6 },
+      { transform: 'translate(-6vw, -14vh) rotate(-8deg)', filter: 'blur(0px)', opacity: 1 },
+    ], 4600, 700, INOUT));
+    add(anim($('U'), [
+      { transform: 'translate(-6vw, -14vh) rotate(-8deg)', filter: 'blur(0px)', opacity: 1 },
+      { transform: 'translate(-75vw, -95vh) rotate(-140deg)', filter: 'blur(8px)', opacity: 0.6 },
+    ], 5300, 900, THROW));
+    // 5. On release the hand opens and drifts away.
+    add(anim($('pinch'), [{ opacity: 1 }, { opacity: 0 }], 5250, 150, SOFT));
+    add(anim($('open'), [{ opacity: 0, transform: 'translate(-6vw, -14vh) scale(0.9)' }, { opacity: 1, transform: 'translate(-6vw, -14vh) scale(1)' }], 5250, 150, SOFT, true));
+    add(anim($('open'), [{ opacity: 1, transform: 'translate(-6vw, -14vh) scale(1)' }, { opacity: 0, transform: 'translate(8vw, -40vh) scale(1)' }], 5600, 1000, IN));
+
+    // 6. The H appears where the U was.
+    add(anim($('H'), [{ opacity: 0, filter: 'blur(16px)', transform: 'translate(-50%, 0) scale(0.82)' }, { opacity: 1, filter: 'blur(0px)', transform: 'translate(-50%, 0) scale(1)' }], 5650, 1300, OUT, true));
+
+    // 7. "User" erases right to left; "Hands" writes in, in white.
+    userCh.slice().reverse().forEach((c, i) => add(anim(c, [{ opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' }, { opacity: 0, filter: 'blur(4px)', transform: 'translateY(-0.15em)' }], 6200 + i * 75, 380, SOFT, true)));
+    add(anim($('word'), [{ width: wUser + 'px' }, { width: wHands + 'px' }], 6500, 650, INOUT));
+    handsCh.forEach((c, i) => add(anim(c, [{ opacity: 0, filter: 'blur(4px)', transform: 'translateY(0.15em)' }, { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' }], 6750 + i * 85, 520, OUT, true)));
+
+    // 8. The subtitle leaves; "HI" glides left and the hand waves hello.
+    add(anim($('sub'), [{ opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' }, { opacity: 0, filter: 'blur(6px)', transform: 'translateY(0.3em)' }], 8500, 1000, SOFT));
+    add(anim($('waveSlot'), [{ width: '0em' }, { width: '0.8em' }], 9300, 1200, INOUT, true));
+    add(anim($('wave'), [{ opacity: 0, filter: 'blur(12px)', transform: 'scale(0.6) translateY(0.15em)' }, { opacity: 1, filter: 'blur(0px)', transform: 'scale(1) translateY(0)' }], 9700, 900, OUT, true));
+    add(anim($('wave'), [0, 16, -8, 16, -6, 10, 0].map((d) => ({ transform: `rotate(${d}deg)` })), 10400, 1900, INOUT));
+  }
+
+  window.__seek = (t) => all.forEach((a) => { a.pause(); a.currentTime = t; });
+  window.__duration = 12600;
+  const t = new URLSearchParams(location.search).get('t');
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { build(); if (t !== null) window.__seek(Number(t)); });
+
+  addEventListener('click', build);
+  addEventListener('message', (e) => { if (e.data === 'replay') build(); });
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); build(); }
+    else if (e.key === 'f' || e.key === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
+    else if (parent !== window) parent.postMessage({ key: e.key }, '*'); // lets the viewer page switch variants
+  });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(build, 250); });
+  let idle; addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 1500); });
+})();
+</script>
+</body>
+</html>

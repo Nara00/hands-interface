@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HI · Hands Interface (gestures)</title>
+<meta name="claude:search" content="A short full-screen title animation that introduces the name HI, for Hands Interface. On a white background the U of UI dissolves into a quick run of hand gestures that settles on an H, the subtitle becomes Hands Interface, and it ends on a waving hand. Click or Space replays.">
+<!--
+  Variant D of the name intro, on white: the U turns into a run of hand gestures (point, pinch, peace, open hand)
+  that lands on an H, while "User" becomes "Hands" in the subtitle. Ends on a waving hand.
+  Click or Space: replay. F: full screen. ?t=<ms> freezes the frame at that time (for rendering video).
+-->
+<style>
+  :root { --ink: #1d1d1f; --muted: #6e6e73; --mark: min(30vw, 44vh); --sub: min(3.4vw, 5vh); }
+  html, body {
+    margin: 0; height: 100%; background: #fff; color: var(--ink); overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
+  }
+  body.idle { cursor: none; }
+  #stage { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-weight: 400; }
+  #mark { display: flex; align-items: baseline; font-size: var(--mark); font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
+  #mark > span { display: inline-block; }
+  #slot { position: relative; }
+  #U, #H, #I { display: inline-block; opacity: 0; }
+  #H { position: absolute; left: 50%; top: 0; transform: translateX(-50%); }
+  /* The gestures take turns in the letter's place, centred on it. */
+  .g { position: absolute; left: 50%; top: 50%; font-size: 0.62em; line-height: 1; margin: -0.5em 0 0 -0.5em; width: 1em; text-align: center; opacity: 0; }
+  #waveSlot { width: 0; position: relative; }
+  #wave { position: absolute; left: 0.16em; bottom: 0.02em; font-size: 0.6em; line-height: 1; transform-origin: 72% 82%; opacity: 0; }
+  #sub { margin-top: calc(var(--mark) * 0.12); font-size: var(--sub); font-weight: 500; color: var(--muted); white-space: nowrap; opacity: 0; }
+  #word { display: inline-block; position: relative; vertical-align: bottom; }
+  #word > span { position: absolute; left: 0; bottom: 0; white-space: nowrap; }
+  #sub .ch { display: inline-block; }
+  #hands .ch { opacity: 0; color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="mark" aria-label="HI">
+    <span id="slot"><span id="U">U</span><span id="H">H</span><span class="g emoji">☝️</span><span class="g emoji">🤏</span><span class="g emoji">✌️</span><span class="g emoji">🖐️</span></span><span id="I">I</span><span id="waveSlot"><span id="wave" class="emoji">👋</span></span>
+  </div>
+  <div id="sub"><span id="word"><span id="user"></span><span id="hands"></span></span>&nbsp;<span id="iface">Interface</span></div>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const split = (el, text) => { el.textContent = ''; return [...text].map((c) => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; el.appendChild(s); return s; }); };
+  const userCh = split($('user'), 'User');
+  const handsCh = split($('hands'), 'Hands');
+  const gestures = [...document.querySelectorAll('.g')];
+
+  const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)', INOUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
+  const SOFT = 'cubic-bezier(0.25, 0.1, 0.25, 1)';
+  // First animation on an element fills backwards (holds its start state from t = 0); later ones only forwards.
+  const anim = (el, frames, delay, duration, easing, first = false) => el.animate(frames, { delay, duration, easing, fill: first ? 'both' : 'forwards' });
+  let all = []; const add = (...a) => all.push(...a);
+
+  function build() {
+    all.forEach((a) => a.cancel()); all = [];
+    const wUser = $('user').getBoundingClientRect().width, wHands = $('hands').getBoundingClientRect().width;
+    $('word').style.height = $('iface').getBoundingClientRect().height + 'px';
+
+    // 1. "UI" and "User Interface" come out of a soft blur.
+    const blurIn = [{ opacity: 0, filter: 'blur(18px)', transform: 'scale(1.06)' }, { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' }];
+    add(anim($('U'), blurIn, 500, 1600, OUT, true), anim($('I'), blurIn, 500, 1600, OUT, true));
+    add(anim($('sub'), [{ opacity: 0, transform: 'translateY(0.6em)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' }], 1400, 1300, OUT, true));
+    add(anim($('word'), [{ width: wUser + 'px' }, { width: wUser + 'px' }], 0, 1, 'linear', true));
+
+    // 2. The U melts away, and in its place a run of hand gestures, each one a beat, without hurry.
+    add(anim($('U'), [{ opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' }, { opacity: 0, filter: 'blur(16px)', transform: 'scale(0.9)' }], 3000, 600, SOFT));
+    const beat = 520, start = 3300;
+    gestures.forEach((g, i) => add(anim(g, [
+      { opacity: 0, filter: 'blur(10px)', transform: 'scale(0.7)' },
+      { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)', offset: 0.3 },
+      { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)', offset: 0.72 },
+      { opacity: 0, filter: 'blur(10px)', transform: 'scale(1.15)' },
+    ], start + i * beat, beat * 1.35, SOFT, true)));
+
+    // 3. Meanwhile the subtitle rewrites itself: "User" erases, "Hands" writes in, in bold.
+    userCh.slice().reverse().forEach((c, i) => add(anim(c, [{ opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' }, { opacity: 0, filter: 'blur(4px)', transform: 'translateY(-0.15em)' }], 3500 + i * 75, 380, SOFT, true)));
+    add(anim($('word'), [{ width: wUser + 'px' }, { width: wHands + 'px' }], 3800, 650, INOUT));
+    handsCh.forEach((c, i) => add(anim(c, [{ opacity: 0, filter: 'blur(4px)', transform: 'translateY(0.15em)' }, { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' }], 4050 + i * 85, 520, OUT, true)));
+
+    // 4. The last gesture resolves into the H.
+    const hAt = start + gestures.length * beat + 80;
+    add(anim($('H'), [{ opacity: 0, filter: 'blur(16px)', transform: 'translate(-50%, 0) scale(1.08)' }, { opacity: 1, filter: 'blur(0px)', transform: 'translate(-50%, 0) scale(1)' }], hAt, 1200, OUT, true));
+
+    // 5. Hold on "HI / Hands Interface", then the subtitle leaves and the hand waves hello.
+    add(anim($('sub'), [{ opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' }, { opacity: 0, filter: 'blur(6px)', transform: 'translateY(0.3em)' }], 8200, 1000, SOFT));
+    add(anim($('waveSlot'), [{ width: '0em' }, { width: '0.8em' }], 9000, 1200, INOUT, true));
+    add(anim($('wave'), [{ opacity: 0, filter: 'blur(12px)', transform: 'scale(0.6) translateY(0.15em)' }, { opacity: 1, filter: 'blur(0px)', transform: 'scale(1) translateY(0)' }], 9400, 900, OUT, true));
+    add(anim($('wave'), [0, 16, -8, 16, -6, 10, 0].map((d) => ({ transform: `rotate(${d}deg)` })), 10100, 1900, INOUT));
+  }
+
+  window.__seek = (t) => all.forEach((a) => { a.pause(); a.currentTime = t; });
+  window.__duration = 12300;
+  const t = new URLSearchParams(location.search).get('t');
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { build(); if (t !== null) window.__seek(Number(t)); });
+
+  addEventListener('click', build);
+  addEventListener('message', (e) => { if (e.data === 'replay') build(); });
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); build(); }
+    else if (e.key === 'f' || e.key === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
+    else if (parent !== window) parent.postMessage({ key: e.key }, '*'); // lets the viewer page switch variants
+  });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(build, 250); });
+  let idle; addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 1500); });
+})();
+</script>
+</body>
+</html>
