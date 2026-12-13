@@ -114,6 +114,13 @@ public struct SurfaceInteractor: Sendable {
 
     public init(tuning: Tuning = Tuning()) { self.tuning = tuning }
 
+    /// Losing the camera or changing its coordinate frame is not a removal.
+    /// Forget the object poses without disturbing touch-only controls.
+    public mutating func forgetObjects() {
+        things.removeAll()
+        started = nil
+    }
+
     /// A tuning edit invalidates relative anchors. Resting fingers keep their region until they lift.
     public mutating func cancelTrackpads() -> [TrackpadOutput] {
         var ended: [TrackpadOutput] = []

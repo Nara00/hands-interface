@@ -122,6 +122,7 @@ import simd
     @ObservationIgnored private var packetsSince = 0.0
     @ObservationIgnored private var extentAt = -Double.infinity
     @ObservationIgnored private var pictureAt = -Double.infinity
+    @ObservationIgnored private var lastPreviewAt: Double?
     // things on the desk: found in the phone's pictures (a few a second), carried into every frame between them
     @ObservationIgnored private var finder = ObjectFinder()
     @ObservationIgnored private var tracker = ObjectTracker()
@@ -191,7 +192,12 @@ import simd
         // (the packet's own reading of itself, shared with `acsurface-dump`: a recording worked through off
         // line sees what this saw)
         // Packets without a usable plane still keep the quiet-phone watchdog alive.
-        guard let view = p.view else { resetContacts(); return }
+        guard let view = p.view else {
+            if lastView != nil { forgetTheDesk(); extentAt = -.infinity }
+            lastView = nil
+            resetContacts()
+            return
+        }
         // The desk's frame: fixed in the world while the phone knows where it is (a nudged phone does not move
         // the regions), and simply under the phone when it does not, or when the person changed sides.
         // (a frame found again by its marks is kept through a moment of lost tracking: it was the person's doing)
@@ -243,7 +249,9 @@ import simd
     /// A picture from the phone (a few a second): the desk seen from straight above, for the editor to draw on,
     /// and what has been put on it.
     func picture(_ image: CGImage, hostTime: Double = CACurrentMediaTime()) {
+        guard status.receiving else { return }
         phonePicture = image
+        lastPreviewAt = hostTime
         guard let view = lastView, let frame = deskFrame else { return }
         let extent = model.extent
         // desk metres -> pixels of THIS picture (it is the camera's picture made smaller, not turned or cropped)
@@ -279,6 +287,17 @@ import simd
         finder.relearn()
         tracker = ObjectTracker()
         objects = []
+        interactor.forgetObjects()
+    }
+
+    /// Tracking and JPEGs arrive independently. A tracking-only session must
+    /// not keep a frozen preview or let the old picture drive object actions.
+    private func clearPreview() {
+        phonePicture = nil
+        lastPreviewAt = nil
+        consensus = DeskEdgeConsensus()
+        forgetTheDesk()
+        extentAt = -.infinity
     }
 
     /// "The desk is empty now": learn it again (after the light changed, or things were left on it when it was learnt).
@@ -361,7 +380,11 @@ import simd
         deskFrame = nil
         registered = false
         lastSeq = nil
-        forgetTheDesk()
+        lastView = nil
+        clearPreview()
+        model.autoFit.reset()
+        waitingForLift.removeAll()
+        wasDown.removeAll()
         forgetTheSeat()
         if seatIsAutomatic { quarterTurns = 0 }
         else { quarterTurns = tuning.seat }
@@ -373,6 +396,7 @@ import simd
     /// Asked a few times a second: a phone that has sent nothing for half a second is gone.
     func watch(now: Double = CACurrentMediaTime()) {
         if !armed, held != nil { cancelTrackpads() }
+        if let lastPreviewAt, now - lastPreviewAt > 2 { clearPreview() }
         guard status.receiving, let a = arrivedAt, now - a > 0.5 else { return }
         lost(quietFor: now - a)
     }
@@ -384,6 +408,7 @@ import simd
     func lost(quietFor quiet: Double = 0.5) {
         guard status.receiving else { return }
         cancelTrackpads()
+        clearPreview()
         if let t = steppedAt { for k in 0..<4 { step(time: t + max(quiet, 0.5) + Double(k) * 0.1, touches: [], hands: []) } }
         status = Status()
         model.note(.note, "The phone stopped sending")
@@ -465,6 +490,11 @@ import simd
         let decided = estimator.step(time: t, touches: touches, onsets: onsets)
         let frame = SurfaceFrame(time: t, touches: decided, hands: hands, objects: objects, onsets: onsets)
         defer { wasDown = Set(decided.filter(\.isDown).map(\.id)) }
+        // Confirming or cancelling with a finger still down must not turn
+        // that editor contact into a new stroke, tap or trackpad press.
+        if marking != nil || model.fingerPlacement != nil {
+            waitingForLift.formUnion(decided.filter(\.isDown).map(\.id))
+        }
         if marking != nil {
             marks(decided, time: t)
             model.show(frame: frame, regionsNow: model.regionsNow)

@@ -428,6 +428,23 @@ final class InteractorTests: XCTestCase {
         XCTAssertEqual(d.events.map(\.phase), [.began, .ended, .began, .ended, .began, .ended])
     }
 
+    func testLosingTheCameraDoesNotRemoveAThingOrLeaveItsButtonActive() {
+        let card = Thing(id: "card", name: "Card")
+        let button = Region(id: "control", name: "Play", kind: .button,
+                            shape: .circle(centre: .zero, radius: 0.04), attachedTo: card.id)
+        var d = Desk(Workspace(name: "Test", regions: [button], things: [card]))
+        d.objects = [SurfaceObject(id: 1, identity: card.id, outline: [], centre: .zero)]
+        d.rest(1.5)
+        XCTAssertNotNil(d.regionsNow[button.id])
+        d.clear()
+        d.interactor.forgetObjects()
+        d.objects = []
+        d.frame()
+        XCTAssertNil(d.regionsNow[button.id])
+        d.rest(2)
+        XCTAssertTrue(d.events.isEmpty)
+    }
+
     func testAThingIsADialAndItsButtonGoesWhereItGoes() {
         let cap = Thing(id: "cap", name: "Cap", homeCentre: SIMD2(0.1, 0.2), homeAngle: 0)
         let note = Thing(id: "note", name: "Note", homeCentre: SIMD2(-0.1, 0.2), homeAngle: 0)

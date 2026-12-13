@@ -126,6 +126,30 @@ extension SurfaceHub {
                 simd_distance($0.at, -target) < 0.004 } == true)
         }
 
+        do {
+            let test = SurfaceModel(defaults: nil)
+            let rig = SurfaceHub(model: test, effects: .recording(into: EffectLog()))
+            var n = 0
+            func sample(_ x: Double, _ height: Double, _ frames: Int) {
+                let at = SIMD2(x, 0.35)
+                for _ in 0..<frames {
+                    n += 1
+                    rig.ingest(packet(n, index: (at, height), hand: at), hostTime: Double(n) / 60)
+                }
+            }
+            sample(0, 0.05, 8)
+            test.startPlacing(.canvas, circle: false)
+            sample(0, -0.002, 14)
+            let placed = test.confirmPlacement() != nil
+            sample(0.02, -0.002, 10)
+            sample(0.02, 0.05, 24)
+            check("placingFingerCannotDraw", placed && rig.canvas.liveStrokes.isEmpty && rig.canvas.strokes.isEmpty)
+            sample(0, -0.002, 14)
+            sample(0.02, -0.002, 10)
+            sample(0.02, 0.05, 24)
+            check("nextTouchCanDraw", rig.canvas.strokes.count == 1)
+        }
+
         let pad = Region(id: "pad", name: "Trackpad", kind: .trackpad, shape: .rect(centre: SIMD2(0, 0.35), size: SIMD2(0.16, 0.10), angle: 0))
         let lamp = Region(id: "lamp", name: "Lamp", kind: .button, shape: .rect(centre: SIMD2(0.22, 0.35), size: SIMD2(0.08, 0.08), angle: 0))
         let run = Region(id: "run", name: "Run", kind: .button, shape: .rect(centre: SIMD2(-0.22, 0.35), size: SIMD2(0.08, 0.08), angle: 0))
@@ -539,6 +563,16 @@ extension SurfaceHub {
         check("theDeskFromAbove", model.deskImage != nil && model.extent.hi.y > model.extent.lo.y, model.deskImage.map { "\($0.width) x \($0.height)" } ?? "none")
         check("aCardPutOnTheDeskIsFound", emptyDesk == 0 && model.frame.objects.count == 1 && card.map { simd_distance($0.centre, cardAt) < 0.005 && $0.identity == nil } ?? false,
               "empty desk: \(emptyDesk) things; then \(model.frame.objects.count)" + (card.map { " \(Int(simd_distance($0.centre, cardAt) * 10000) / 10) mm from where it was put, colour \($0.colour.map { "\($0)" } ?? "none")" } ?? ""))
+
+        // Tracking can continue after a person turns off the optional camera preview.
+        t += 3
+        hover(SIMD2(-0.25, 0.2))
+        hub.watch(now: t)
+        check("trackingAloneExpiresPreview", hub.status.receiving && hub.phonePicture == nil && model.deskImage == nil)
+        if let image = photo(card: nil) { hub.picture(image, hostTime: t) }
+        let resumed = hub.phonePicture != nil && model.deskImage != nil
+        hub.newSender()
+        check("newPhoneCannotInheritPreview", resumed && hub.phonePicture == nil && model.deskImage == nil)
 
         // 11. the starter desk: in view, and nothing in it waits for a yes; it never lands on a desk that has something
         let fresh = SurfaceModel(folder: folder, defaults: nil)
