@@ -315,8 +315,10 @@ extension ActionDispatcher {
         d.drive(.objectSteps(ObjectSteps(.apps, trigger: .turn)), change: SIMD2(-1, 0), place: nil, phase: .changed)
         check("objectSwitchWraps", log.launched == ["com.apple.Music", "com.apple.launchpad.launcher"] && log.posted.isEmpty)
         log.clear()
+        // The window key is the Mac's own, here a Spanish keyboard's (key 39), not the US layout's 50.
+        d.windowKey = { EditorKeys.nextWindow(back: $0, settings: ["27": ["enabled": true, "value": ["parameters": [65535, 39, 1_048_576]]]]) }
         d.drive(.objectSteps(ObjectSteps(.windows, trigger: .turn)), change: SIMD2(-1, 0), place: nil, phase: .changed)
-        check("objectWindowBack", downs() == [50] && ns().allSatisfy { $0.modifierFlags.contains([.command, .shift]) })
+        check("objectWindowBack", downs() == [39] && ns().allSatisfy { $0.modifierFlags.contains([.command, .shift]) }, downs())
         log.clear()
         d.drive(.objectSteps(ObjectSteps(.numbers(count: 5), trigger: .move)), change: SIMD2(1, 0), place: 5, phase: .changed)
         check("objectNumberStep", downs() == [23] && ns().allSatisfy { $0.modifierFlags.contains(.command) })

@@ -62,6 +62,9 @@ import simd
     var zoomEvents: ((Double, InteractionEvent.Phase) -> [CGEvent])?
     /// A rotation by radians. Nil: nothing (there is no public keyboard equivalent).
     var rotationEvents: ((Double, InteractionEvent.Phase) -> [CGEvent])?
+    /// The key that goes to the app in front's next window (`back`: the one before): this Mac's own shortcut,
+    /// which sits on a different key on every keyboard layout. The checks give their own.
+    var windowKey: (_ back: Bool) -> KeyStroke = { EditorKeys.nextWindow(back: $0) }
     var onWorkspace: ((String) -> Void)?
     var onSound: ((String) -> Void)?
     weak var canvas: CanvasControlling?
@@ -238,7 +241,8 @@ import simd
                 // Never leave Command held while waiting for the next camera frame.
                 let destination = apps[(index + (change.x > 0 ? 1 : -1) + apps.count) % apps.count]
                 if !effects.launch(destination) { lastDrive = .failed("Could not activate the app") }
-            } else if let key = steps.stroke(forward: change.x > 0, number: place.flatMap(Int.init(exactly:))) {
+            } else if let key = steps.output == .windows ? windowKey(change.x < 0)
+                        : steps.stroke(forward: change.x > 0, number: place.flatMap(Int.init(exactly:))) {
                 lastDrive = post(Self.keyEvents(key, source: s))
             } else { lastDrive = .failed("Invalid object shortcut") }
         case .keys(let forward, let back, _):
