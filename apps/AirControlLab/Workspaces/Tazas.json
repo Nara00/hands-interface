@@ -1,0 +1,243 @@
+{
+  "isLocked": false,
+  "mappings": [
+    {
+      "action": {
+        "key": {
+          "_0": {
+            "key": 39,
+            "modifiers": [
+              "command"
+            ]
+          }
+        }
+      },
+      "conditions": {
+        "app": "com.google.Chrome"
+      },
+      "curve": {
+        "deadZone": 0,
+        "gain": 1,
+        "step": 0
+      },
+      "id": "chrome-next-window",
+      "isAuthorized": false,
+      "target": "cup-chrome",
+      "trigger": {
+        "tap": {
+          "count": 1,
+          "fingers": 1
+        }
+      }
+    },
+    {
+      "action": {
+        "launch": {
+          "bundleID": "com.google.Chrome"
+        }
+      },
+      "conditions": {},
+      "curve": {
+        "deadZone": 0,
+        "gain": 1,
+        "step": 0
+      },
+      "id": "chrome-to-front",
+      "isAuthorized": false,
+      "target": "cup-chrome",
+      "trigger": {
+        "tap": {
+          "count": 1,
+          "fingers": 1
+        }
+      }
+    },
+    {
+      "action": {
+        "key": {
+          "_0": {
+            "key": 39,
+            "modifiers": [
+              "command"
+            ]
+          }
+        }
+      },
+      "conditions": {
+        "app": "com.googlecode.iterm2"
+      },
+      "curve": {
+        "deadZone": 0,
+        "gain": 1,
+        "step": 0
+      },
+      "id": "iterm-next-window",
+      "isAuthorized": false,
+      "target": "cup-iterm",
+      "trigger": {
+        "tap": {
+          "count": 1,
+          "fingers": 1
+        }
+      }
+    },
+    {
+      "action": {
+        "launch": {
+          "bundleID": "com.googlecode.iterm2"
+        }
+      },
+      "conditions": {},
+      "curve": {
+        "deadZone": 0,
+        "gain": 1,
+        "step": 0
+      },
+      "id": "iterm-to-front",
+      "isAuthorized": false,
+      "target": "cup-iterm",
+      "trigger": {
+        "tap": {
+          "count": 1,
+          "fingers": 1
+        }
+      }
+    },
+    {
+      "action": {
+        "key": {
+          "_0": {
+            "key": 39,
+            "modifiers": [
+              "command"
+            ]
+          }
+        }
+      },
+      "conditions": {
+        "app": "com.todesktop.230313mzl4w4u92"
+      },
+      "curve": {
+        "deadZone": 0,
+        "gain": 1,
+        "step": 0
+      },
+      "id": "cursor-next-window",
+      "isAuthorized": false,
+      "target": "cup-cursor",
+      "trigger": {
+        "tap": {
+          "count": 1,
+          "fingers": 1
+        }
+      }
+    },
+    {
+      "action": {
+        "launch": {
+          "bundleID": "com.todesktop.230313mzl4w4u92"
+        }
+      },
+      "conditions": {},
+      "curve": {
+        "deadZone": 0,
+        "gain": 1,
+        "step": 0
+      },
+      "id": "cursor-to-front",
+      "isAuthorized": false,
+      "target": "cup-cursor",
+      "trigger": {
+        "tap": {
+          "count": 1,
+          "fingers": 1
+        }
+      }
+    }
+  ],
+  "name": "Tazas",
+  "regions": [
+    {
+      "id": "cup-chrome",
+      "isEnabled": true,
+      "kind": "button",
+      "name": "Cup 1: Chrome",
+      "priority": 0,
+      "shape": {
+        "rect": {
+          "angle": 0,
+          "centre": [
+            -0.12,
+            0.4
+          ],
+          "size": [
+            0.08,
+            0.07
+          ]
+        }
+      }
+    },
+    {
+      "id": "cup-iterm",
+      "isEnabled": true,
+      "kind": "button",
+      "name": "Cup 2: iTerm",
+      "priority": 0,
+      "shape": {
+        "rect": {
+          "angle": 0,
+          "centre": [
+            -0.12,
+            0.28
+          ],
+          "size": [
+            0.08,
+            0.07
+          ]
+        }
+      }
+    },
+    {
+      "id": "cup-cursor",
+      "isEnabled": true,
+      "kind": "button",
+      "name": "Cup 3: Cursor",
+      "priority": 0,
+      "shape": {
+        "rect": {
+          "angle": 0,
+          "centre": [
+            -0.12,
+            0.16
+          ],
+          "size": [
+            0.08,
+            0.07
+          ]
+        }
+      }
+    },
+    {
+      "id": "trackpad",
+      "isEnabled": true,
+      "kind": "trackpad",
+      "name": "Trackpad",
+      "priority": 0,
+      "shape": {
+        "rect": {
+          "angle": 0,
+          "centre": [
+            0.05,
+            0.28
+          ],
+          "size": [
+            0.22,
+            0.3
+          ]
+        }
+      }
+    }
+  ],
+  "things": [],
+  "version": 1
+}

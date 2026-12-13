@@ -111,6 +111,28 @@ extension CupDials {
         check("theNextWindowKeyIsTheSystemsOwn", nextWindowKey(settings: set) == KeyStroke(key: 39, modifiers: [.command])
               && nextWindowKey(settings: nil) == KeyStroke(key: 50, modifiers: [.command]), nextWindowKey(settings: set))
 
+        // The cups without vision (Workspaces/Tazas.json): a button area in front of each cup. A tap brings the
+        // cup's app forward; with the app in front already, the same tap is its next window.
+        let file = RepoLocator.root()?.appendingPathComponent("apps/AirControlLab/Workspaces/Tazas.json")
+        let tazas = file.flatMap { try? Workspace.decode(Data(contentsOf: $0)) }
+        func tapped(_ target: String, front: String?) -> [Action] {
+            guard let w = tazas else { return [] }
+            var engine = MappingEngine()
+            let tap = InteractionEvent(target: target, trigger: .tap(count: 1, fingers: 1), time: 1)
+            return engine.step(time: 1, events: [tap], workspace: w, context: Context(frontApp: front)).compactMap {
+                if case .perform(let a, _, _) = $0 { return a } else { return nil }
+            }
+        }
+        let cupApps = ["cup-chrome": standardApps[0], "cup-iterm": standardApps[1], "cup-cursor": standardApps[2]]
+        check("tazasWorkspaceBringsTheAppForwardThenItsNextWindow", tazas.map { w in
+            w.name == "Tazas" && w.regions.filter { $0.kind == .button }.count == 3 && w.regions.contains { $0.kind == .trackpad }
+                && w.mappings.allSatisfy { !$0.action.needsAuthorization }
+                && cupApps.allSatisfy { cup, app in
+                    tapped(cup, front: "com.apple.finder") == [.launch(bundleID: app)]
+                        && tapped(cup, front: app) == [.key(KeyStroke(key: 39, modifiers: [.command]))]
+                }
+        } ?? false, tazas?.regions.map(\.name) ?? ["Tazas.json did not decode"])
+
         out["pass"] = ok
         return out
     }
