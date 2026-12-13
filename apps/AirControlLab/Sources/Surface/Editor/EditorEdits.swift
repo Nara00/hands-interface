@@ -89,6 +89,26 @@ extension SurfaceModel {
         }
     }
 
+    /// "When turned": a seen object becomes a named control with its Turn rule (and, for an app's windows, the
+    /// binding to that app) in one choice from its card; by hand it was seven clicks. Nil, and nothing
+    /// changed, when the object cannot be added or shows no direction a turn could be read from.
+    @discardableResult func editorMakeDial(objectID: Int, _ dial: EditorDial) -> Thing? {
+        var name = newObjectName
+        if case .windows(_, let app) = dial, !app.isEmpty, !workspace.things.contains(where: { $0.name == app }) { name = app }
+        guard mapObjects.first(where: { $0.id == objectID })?.angle != nil, let thing = adopt(objectID: objectID, name: name) else { return nil }
+        let output: ObjectSteps.Output
+        switch dial {
+        case .windows: output = .windows
+        case .apps: output = .apps
+        case .numbers: output = .numbers(count: 5)
+        }
+        let rule = Mapping(target: thing.id, trigger: .turn, action: .none, drives: .objectSteps(ObjectSteps(output, trigger: .turn)),
+                           curve: EditorRules.defaultCurve(for: .turn))
+        workspace.mappings.append(rule)
+        if case .windows(let app, _) = dial { editorBindWindows(rule.id, to: app) }
+        return thing
+    }
+
     /// The areas the desk in view does not hold whole, by name: what the "outside what the phone sees" row
     /// lists and its button brings back.
     func editorOutOfView() -> [String] {
@@ -199,4 +219,14 @@ extension SurfaceModel {
         if let t = workspace.things.first(where: { $0.id == target }) { return t.name }
         return "?"
     }
+}
+
+/// What a seen object does when turned, as offered on its card.
+enum EditorDial: Equatable {
+    /// One app's windows: the app's bundle identifier and its name (the object takes the name).
+    case windows(app: String, name: String)
+    /// Through the open apps.
+    case apps
+    /// Command + 1 to 5.
+    case numbers
 }

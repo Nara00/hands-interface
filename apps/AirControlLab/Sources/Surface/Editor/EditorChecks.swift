@@ -53,6 +53,23 @@ enum EditorChecks {
                   && ObjectSight.strangers(objects: [twin, other]) == "2 things you can add", lines.map(\.state))
         }
 
+        // "When turned" on a seen object's card: one choice gives the object the app's name, the Turn rule and
+        // the pair of rules that binds it to the app; an object without a direction is left alone.
+        do {
+            let desk = SurfaceModel(defaults: nil)
+            desk.appearanceOf = { Data([UInt8($0)]) }
+            var lid = SurfaceObject(id: 1, outline: [], centre: .zero, angle: 0), disc = SurfaceObject(id: 2, outline: [], centre: .zero)
+            lid.hasAppearance = true; disc.hasAppearance = true
+            desk.show(frame: SurfaceFrame(time: 1, objects: [lid, disc]), regionsNow: [:])
+            let none = desk.editorMakeDial(objectID: 2, .apps)
+            let made = desk.editorMakeDial(objectID: 1, .windows(app: "com.google.Chrome", name: "Chrome"))
+            let rules = desk.workspace.mappings.filter { $0.target == made?.id && $0.trigger == .turn }
+            check("oneChoiceMakesAnObjectAnAppsDial", none == nil && desk.workspace.things.map(\.name) == ["Chrome"]
+                  && rules.map(\.conditions.app) == ["com.google.Chrome", nil]
+                  && rules.first?.drives == .objectSteps(ObjectSteps(.windows, trigger: .turn))
+                  && rules.last?.action == .launch(bundleID: "com.google.Chrome"), rules.map(\.title))
+        }
+
         // Activity in plain words: "shown only" is spelt out, anything else is left alone, and the empty bar
         // says where a gesture will show.
         check("activitySaysWhenAGestureWasNotSent", DeskActivityBar.plain("shown only").contains("not sent")
