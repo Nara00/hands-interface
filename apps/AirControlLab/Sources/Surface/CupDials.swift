@@ -136,8 +136,10 @@ struct CupDialReader {
 
         lastLook = objects.map { o -> String in
             guard let a = Self.axis(of: o.outline) else { return "#\(o.id) no outline" }
-            return String(format: "#%d at %.0f,%.0f cm %.1fx%.1f cm %.0f°%@%@%@", o.id, o.centre.x * 100, o.centre.y * 100, a.length * 100, a.width * 100,
-                          a.angle * 180 / .pi, o.isSettled ? "" : " moving", o.isCovered ? " covered" : "", isClear(o.centre, of: hands) ? "" : " hand-near")
+            // (the colour too: a white spoon and a sliver of wood grain can be the same size)
+            let c = o.colour.map { String(format: " rgb %.2f %.2f %.2f", $0.x, $0.y, $0.z) } ?? ""
+            return String(format: "#%d at %.0f,%.0f cm %.1fx%.1f cm %.0f°%@%@%@%@", o.id, o.centre.x * 100, o.centre.y * 100, a.length * 100, a.width * 100,
+                          a.angle * 180 / .pi, c, o.isSettled ? "" : " moving", o.isCovered ? " covered" : "", isClear(o.centre, of: hands) ? "" : " hand-near")
         }.joined(separator: " | ")
 
         if cups.isEmpty {
