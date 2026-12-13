@@ -251,23 +251,10 @@ private struct SurfaceAimView: View {
     let done: () -> Void
     @State private var raw = false
 
-    private var words: (head: String, advice: String) {
-        let s = hub.status
-        guard s.receiving else { return ("Waiting for iPhone", "Choose iPhone as the source, then aim the rear camera at your desk and start Desk.") }
-        if s.deskFound || s.deskGuessed {
-            let low = s.lookingDown < 30 ? " Tilt the phone a little further down for better coverage." : ""
-            return ("Desk detected", String(format: "The phone is %.0f cm above it, looking %.0f° down. Keep your work area in front of the rear camera.", s.cameraHeight * 100, s.lookingDown) + low)
-        }
-        if s.lookingDown < 25 {
-            return ("Tilt the phone down", "It looks only \(Int(s.lookingDown.rounded()))° below level and sees the room more than the desk. Aim the rear camera at your work area.")
-        }
-        return ("Looking for the desk", "Point the rear camera at the desk. Keep the phone still for a moment.")
-    }
-
     var body: some View {
         VStack(spacing: 12) {
-            Text(words.head).font(.system(size: 26, weight: .bold))
-            Text(words.advice).font(.system(size: 15)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 760)
+            // What to move and which way, and the flat-hand check (its own view: it follows the fingers).
+            DeskPlacementGuide(hub: hub)
             if hub.status.receiving, let picture = hub.phonePicture {
                 HStack(spacing: 16) {
                     if hub.model.deskImage != nil {
