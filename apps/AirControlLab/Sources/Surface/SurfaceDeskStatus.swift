@@ -44,6 +44,17 @@ struct SurfaceDeskStatus: View {
         return hub.seatIsAutomatic ? "Seat · Auto (\(side))" : "Seat · \(side)"
     }
 
+    /// The tooltip, in words that need no glossary: the status properties above keep the short forms.
+    var summary: String {
+        let s = hub.status
+        let found = s.deskFound ? "Desk found." : s.deskGuessed ? "Desk found from depth alone (less steady: keep the phone still)." : "Looking for the desk."
+        let side = ["behind the phone", "left of the phone", "facing the phone", "right of the phone"][hub.quarterTurns]
+        let sitting = "You sit \(side)" + (hub.seatIsAutomatic ? " (detected; change it under Desk settings › My seat)." : ".")
+        let sending = hub.model.isArmed && !hub.standIn ? "Mac actions are on: gestures control this Mac."
+                                                        : "Mac actions are off: gestures are shown in Activity, not sent."
+        return "\(found) \(sitting)\n\(fingers)\n\(sending)"
+    }
+
     var fingers: String {
         // A packet without a desk plane can leave the last good frame in the model.
         guard hub.status.receiving, hub.status.deskFound || hub.status.deskGuessed else { return "No fingers seen" }
@@ -92,7 +103,7 @@ struct SurfaceDeskStatus: View {
             }
         }
         .lineLimit(1)
-        .help(s.receiving ? "\(desk) • \(seat)\n\(fingers)\n\(actions)"
+        .help(s.receiving ? summary
               : link.stoppedAt != nil ? PhoneLink.stoppedHelp : "Start Desk on the iPhone. You can edit areas while offline.")
         .onChange(of: s.receiving, initial: true) { _, receiving in
             link.see(receiving: receiving, now: Date.timeIntervalSinceReferenceDate)
