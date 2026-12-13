@@ -433,7 +433,10 @@ private struct InspectorActionPicker: View {
                 Choice(title: "Play / Pause", icon: "playpause.fill", action: .media(.playPause)),
                 Choice(title: "Next track", icon: "forward.end.fill", action: .media(.next)),
                 Choice(title: "Toggle mute", icon: "speaker.slash", action: .volume(.toggleMute)),
-                Choice(title: "Mission Control", icon: "macwindow", action: .system(.missionControl))
+                Choice(title: "Mission Control", icon: "macwindow", action: .system(.missionControl)),
+                // The app in front's windows, with this Mac's own shortcut for them (it moves with the layout).
+                Choice(title: "Next window", icon: "macwindow.on.rectangle", action: .key(EditorKeys.nextWindow())),
+                Choice(title: "Previous window", icon: "rectangle.on.rectangle", action: .key(EditorKeys.nextWindow(back: true)))
             ]
         }
     }
@@ -538,7 +541,12 @@ extension EditorInspector {
             }
             for gesture in offered {
                 let choices = InspectorActionPicker.choices(kind, gesture)
-                if choices.count != 4 { failures.append("Incomplete choices for \(gesture.title)") }
+                if kind == .region(.button), gesture == .tap(count: 1, fingers: 1),
+                   !Set(["Next window", "Previous window"]).isSubset(of: choices.map(\.title)) {
+                    failures.append("A tapped button does not offer the app's next and previous window")
+                }
+                // The grid has two columns: full rows only, and at least two of them.
+                if choices.count < 4 || choices.count % 2 != 0 { failures.append("Incomplete choices for \(gesture.title)") }
                 for choice in choices {
                     checked += 1
                     let m = choice.mapping("area", gesture)

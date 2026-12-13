@@ -32,6 +32,17 @@ enum EditorChecks {
                   && later.advice.hasPrefix("Nothing for 5 min") && link.stoppedAt == nil, "\(never) \(stopped) \(later)")
         }
 
+        // "Next window" is the Mac's own shortcut: a Spanish keyboard's (key 39), the US one without the
+        // setting, Shift added for the window before. (That a button offers both: the inspector's own check.)
+        do {
+            let spanish: [String: Any] = ["27": ["enabled": true, "value": ["parameters": [65535, 39, 1_048_576], "type": "standard"]]]
+            check("nextWindowIsThisMacsOwnShortcut",
+                  EditorKeys.nextWindow(settings: spanish) == KeyStroke(key: 39, modifiers: [.command])
+                  && EditorKeys.nextWindow(back: true, settings: spanish) == KeyStroke(key: 39, modifiers: [.command, .shift])
+                  && EditorKeys.nextWindow(settings: [:]) == KeyStroke(key: 50, modifiers: [.command]),
+                  EditorKeys.nextWindow(settings: spanish).title)
+        }
+
         // metres <-> points, both ways, for several extents and views
         let extents: [(EditorPoint, EditorPoint)] = [(EditorPoint(-0.30, 0), EditorPoint(0.30, 0.45)), (EditorPoint(0, 0), EditorPoint(1.2, 0.3)),
                                                  (EditorPoint(-0.1, -0.2), EditorPoint(0.1, 0.6))]
