@@ -75,6 +75,7 @@ struct WorkspaceEditorView: View {
                 }
                 if receiving, let hub {
                     MapFeedStatus(model: model, hub: hub)
+                    ObjectSightRow(model: model)
                 }
                 let lost = model.editorOutOfView()
                 if !lost.isEmpty && !adjusting && model.fingerPlacement == nil {

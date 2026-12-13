@@ -32,6 +32,27 @@ enum EditorChecks {
                   && later.advice.hasPrefix("Nothing for 5 min") && link.stoppedAt == nil, "\(never) \(stopped) \(later)")
         }
 
+        // What the desk sees of its objects, in words: seen with its angle (clockwise positive), under a hand,
+        // without a direction, lost among look-alikes, not there; and the things nobody named.
+        do {
+            let cup = Thing(name: "Cup 1"), card = Thing(name: "Card"), lid = Thing(name: "Lid"), gone = Thing(name: "Gone")
+            func object(_ id: Int, _ identity: String?, angle: Double? = 0, covered: Bool = false) -> SurfaceObject {
+                var o = SurfaceObject(id: id, identity: identity, outline: [], centre: .zero, angle: angle, isCovered: covered)
+                o.isSettled = true; o.hasAppearance = true
+                return o
+            }
+            var twin = object(5, nil), other = object(6, nil), fresh = object(7, nil)
+            twin.isAmbiguous = true; other.isAmbiguous = true; fresh.isSettled = false
+            let seen = [object(1, cup.id, angle: -0.6109), object(2, card.id, covered: true), object(3, lid.id, angle: nil), object(4, nil), fresh]
+            let lines = ObjectSight.lines(objects: seen, things: [cup, card, lid, gone])
+            let alike = ObjectSight.lines(objects: [twin, other], things: [cup])
+            check("objectsSeenInWords", lines.map(\.state) == ["seen, 35°", "under a hand", "seen, no direction: a turn cannot be read", "not seen"]
+                  && lines.map(\.ok) == [true, true, false, false]
+                  && alike == [ObjectSight.Line(name: "Cup 1", state: "one of 2 look-alikes: cannot tell which", ok: false)]
+                  && ObjectSight.strangers(objects: seen) == "1 thing without a name, 1 still being looked at"
+                  && ObjectSight.strangers(objects: [twin, other]) == nil, lines.map(\.state))
+        }
+
         // Activity in plain words: "shown only" is spelt out, anything else is left alone, and the empty bar
         // says where a gesture will show.
         check("activitySaysWhenAGestureWasNotSent", DeskActivityBar.plain("shown only").contains("not sent")
