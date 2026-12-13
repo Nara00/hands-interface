@@ -151,8 +151,7 @@ struct DeskActivityBar: View {
             if let line = model.log.last {
                 row(line).lineLimit(1)
             } else {
-                Text(model.isArmed ? "Gestures and actions will appear here." : "Preview only · Mac actions are off")
-                    .lineLimit(1).foregroundStyle(.secondary)
+                Text(Self.waiting(armed: model.isArmed)).lineLimit(1).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
         }
@@ -161,13 +160,24 @@ struct DeskActivityBar: View {
         .overlay(alignment: .top) { Divider() }
     }
 
+    /// What the bar says before any gesture: where to look to see a rule working, and whether it will be sent.
+    static func waiting(armed: Bool) -> String {
+        armed ? "Touch an area on your desk: the gesture and what it did show here."
+              : "Touch an area on your desk: what it would do shows here. Mac actions are off, so nothing is sent."
+    }
+
+    /// The hub marks an action it recognised but did not send with "shown only": say what that means.
+    static func plain(_ detail: String) -> String {
+        detail == "shown only" ? "recognised, not sent · turn on Mac actions to run it" : detail
+    }
+
     private func row(_ line: SurfaceLogLine) -> some View {
         HStack(spacing: 6) {
             Image(systemName: line.kind == .refused ? "exclamationmark.triangle" : line.kind == .action ? "bolt.fill" : "circle.fill")
                 .foregroundStyle(line.kind == .refused ? EditorStyle.warning : Theme.accent)
                 .font(.system(size: line.kind == .event || line.kind == .note ? 6 : 12))
             Text(line.text).fontWeight(.medium)
-            if !line.detail.isEmpty { Text(line.detail).foregroundStyle(.secondary) }
+            if !line.detail.isEmpty { Text(Self.plain(line.detail)).foregroundStyle(.secondary) }
         }
     }
 }

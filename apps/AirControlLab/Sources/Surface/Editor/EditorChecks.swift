@@ -32,6 +32,12 @@ enum EditorChecks {
                   && later.advice.hasPrefix("Nothing for 5 min") && link.stoppedAt == nil, "\(never) \(stopped) \(later)")
         }
 
+        // Activity in plain words: "shown only" is spelt out, anything else is left alone, and the empty bar
+        // says where a gesture will show.
+        check("activitySaysWhenAGestureWasNotSent", DeskActivityBar.plain("shown only").contains("not sent")
+              && DeskActivityBar.plain("Accessibility is off") == "Accessibility is off" && DeskActivityBar.plain("").isEmpty
+              && DeskActivityBar.waiting(armed: false).contains("nothing is sent") && !DeskActivityBar.waiting(armed: true).contains("off"))
+
         // "Next window" is the Mac's own shortcut: a Spanish keyboard's (key 39), the US one without the
         // setting, Shift added for the window before. (That a button offers both: the inspector's own check.)
         do {
