@@ -29,6 +29,7 @@ import SwiftUI
     static let ringRadius: CGFloat = 0.17
     static let ringRadiusRange: ClosedRange<CGFloat> = 124...170
     static let itemSize: CGFloat = 72
+    private static let capacity = 9  // six demo actions plus Mac control, Reset and Home
     /// The middle is Close: taken inside `closeRadius`, given up `closeGive` farther out.
     static let closeRadius: CGFloat = 40, closeGive: CGFloat = 12
     /// The ring is taken up to its outer edge plus `take` and given up `give` beyond it (as an `AirControls` button).
@@ -145,9 +146,8 @@ import SwiftUI
         keys.menuOpen = phase == .open
         countSamples(input, dt: dt)
 
-        // Escape; or nothing to offer any more (another app came to the front while the hand is on the Mac): an
-        // open menu would hold the Mac's pointer still for nobody
-        if phase == .open, keys.escape || offered.isEmpty { close() }
+        // A different app can come to the front with a pinch already held over an app-only choice.
+        if phase == .open, keys.escape || !items.elementsEqual(offered.prefix(Self.capacity), by: { $0.id == $1.id }) { close() }
         keys.escape = false
         // a palm turned up opens the menu at that hand, or brings the open one to it
         if let p = pointers.first(where: { canOpen($0, offered: offered) }) { open(p, size: size, items: offered) }
@@ -210,7 +210,8 @@ import SwiftUI
                 }
             }
             focus = next
-            leadAt = lead.flatMap { id in pointers.first { $0.id == id }?.px(size) }
+            // Outside the app there is no demo cursor. Keep the hand visible between the targets too.
+            leadAt = (lead.flatMap { id in pointers.first { $0.id == id } } ?? pointers.first)?.px(size)
         }
         if let t = act { carryOut(t, perform: perform) }
         animate(dt)
@@ -285,7 +286,7 @@ import SwiftUI
     }
 
     private func open(_ p: Pointer, size: CGSize, items offered: [MenuItem]) {
-        items = Array(offered.prefix(8))
+        items = Array(offered.prefix(Self.capacity))
         anchor = p.px(size)
         needsRelease.insert(p.id)        // it must turn back down before it can bring the menu to itself again
         armSince.removeAll()
@@ -329,6 +330,12 @@ import SwiftUI
         if case .item(let f)? = current { onItem = f }
         guard r <= ring + Self.itemSize / 2 + (onItem != nil ? Self.give : Self.take) else { return nil }
         let theta = atan2(Double(d.y), Double(d.x)), sector = 2 * Double.pi / Double(n)
+        // On Home and over the desktop a single choice would take the entire circle. The Mac
+        // switch must be aimed at explicitly, even if there is no neighbouring choice.
+        if n <= 3, items[0] == AppModel.controlMacItem || items[0] == AppModel.returnToAppItem {
+            let delta = abs(angleDelta(theta, itemAngle(0)))
+            if delta <= sector / 2 { return delta <= .pi / 4 ? .item(0) : nil }
+        }
         if let f = onItem, f < n, abs(angleDelta(theta, itemAngle(f))) <= sector / 2 + Self.hysteresis * sector { return .item(f) }
         var best = 0, bestD = Double.infinity
         for i in 0..<n { let a = abs(angleDelta(theta, itemAngle(i))); if a < bestD { bestD = a; best = i } }
@@ -425,6 +432,9 @@ import SwiftUI
         v.handStrength = leadAt != nil ? o : 0
         v.sectorAngle = sectorAngle.x
         v.sectorWidth = 2 * .pi / Double(n)
+        if let i = onItem ?? chosenIndex, items[i] == AppModel.controlMacItem || items[i] == AppModel.returnToAppItem {
+            v.sectorWidth = min(v.sectorWidth, .pi / 2)
+        }
         v.sectorStrength = sectorOn.x * o
         v.closeFocus = closeSpring.x
         v.confirm = chosenSpring.x

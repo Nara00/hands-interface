@@ -138,6 +138,7 @@ func onMainNow(_ body: @escaping @MainActor () -> Void) {
     func setEnabled(_ on: Bool) {
         if !on { stop(.off); return }
         if real {
+            guard !Dictation.isAutomatedRun, !HandMenu.scripted else { return }
             let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
             guard AXIsProcessTrustedWithOptions(opts) else { isEnabled = false; status = .needsPermission; return }
         }

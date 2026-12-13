@@ -145,6 +145,7 @@ enum AppSwitch: String, CaseIterable {
     var pointerControl = false {
         didSet {
             guard pointerControl != oldValue else { return }
+            handMenu.cancelPending()
             if pointerControl != systemPointer.isEnabled { systemPointer.setEnabled(pointerControl); syncPointer() }
             destinationMayHaveChanged()
         }
@@ -207,8 +208,12 @@ enum AppSwitch: String, CaseIterable {
     @ObservationIgnored let systemPointer = SystemPointer()
     @ObservationIgnored private let deskHUD = DeskHUD()
     let handMenu = HandMenu()
+    @ObservationIgnored private let desktopMenu = DesktopHandMenu()
+    private(set) var handMenuOnDesktop = false
     static let resetItem = MenuItem(id: "shell.reset", title: "Reset", symbol: "arrow.counterclockwise")
     static let homeItem = MenuItem(id: "shell.home", title: "Home", symbol: "square.grid.2x2")
+    static let controlMacItem = MenuItem(id: "shell.mac", title: "Control Mac", symbol: "cursorarrow.motionlines")
+    static let returnToAppItem = MenuItem(id: "shell.app", title: "Back to app", symbol: "macwindow")
     @ObservationIgnored var mouse = MouseState()
     @ObservationIgnored private(set) var input = InputFrame.empty
     @ObservationIgnored private(set) var snapshot: PipelineSnapshot?
@@ -410,25 +415,68 @@ enum AppSwitch: String, CaseIterable {
         input = tracker.update(snapshot: s, mouse: &mouse, mouseEnabled: mouseEnabled && !systemPointer.isEnabled, mapping: mapping, time: now, now: now)
         particles.mapping = mapping          // the field needs every landmark where the canvas shows it
         water.mapping = mapping
-        // the palm-up menu: the demo's own choices, Reset, and the way back to Home (so a session needs no mouse)
-        var items: [MenuItem] = switch screen {
-        case .home: []
-        case .live, .controls: [Self.homeItem]
-        default: (actions?.menuItems ?? []) + [Self.resetItem, Self.homeItem]
+        // Live and Desk have no DemoContainer. Other apps can cover the window while the hand drives
+        // the Mac. In both cases the ring needs its own display-sized, click-through panel.
+        let live = sourceKind != .replay && !Dictation.isAutomatedRun && !HandMenu.scripted
+        // A minimized window can leave its app active but without a main window. Keep scripted
+        // replays on the app canvas even when a headless run has no front window.
+        let inApp = !live || (NSApp.isActive && NSApp.mainWindow?.isVisible == true && NSApp.mainWindow?.isMiniaturized == false)
+        let desktop = live && (inApp ? screen == .live || screen == .surface : systemPointer.isEnabled)
+        if desktop != handMenuOnDesktop {
+            handMenu.cancelPending()
+            handMenuOnDesktop = desktop
         }
-        // While the hand is on the Mac and another app is in front, this window is behind it: a menu nobody
-        // can see must not open there (it would choose for the demo, and hold the hand's gestures while open).
-        // The palm-up menu over the desktop is still to be built (ADR-0002).
-        if systemPointer.isEnabled, !NSApp.isActive { items = [] }
+        let items = Self.palmChoices(screen: screen, demo: actions?.menuItems ?? [], live: live,
+                                     controlling: systemPointer.isEnabled, inApp: inApp)
+        let frame = desktop ? NSScreen.screens.first?.frame : nil
         let shown = screen
-        Self.route(input, menu: handMenu, items: items, dt: dt, size: canvasSize, pointer: systemPointer, live: sourceKind != .replay, now: now,
+        Self.route(input, menu: handMenu, items: items, dt: dt, size: frame?.size ?? canvasSize, pointer: systemPointer, live: live, now: now,
                    perform: { [weak self] item in
-                       if item == Self.homeItem { self?.screen = .home }
+                       if item == Self.controlMacItem || item == Self.returnToAppItem {
+                           if live { self?.chooseMacControl(item) }
+                       } else if item == Self.homeItem { self?.screen = .home }
                        else if item == Self.resetItem { self?.resetCurrentDemo() } else { self?.actions?.perform(item) }
                    },
                    demo: { [weak self] forDemo in self?.step(shown, input: forDemo, dt: dt, size: self?.canvasSize ?? .zero) })
+        desktopMenu.update(handMenu, display: frame)
         syncPointer()       // every frame: the pointer can switch itself off (Escape, the trackpad), and that is a change too
         deskDictation.update(now: now)
+    }
+
+    /// Keep the same top target from Home through every demo. Outside our window only the way
+    /// back belongs to us. A recorded hand can never grant control of the Mac.
+    static func palmChoices(screen: Screen, demo: [MenuItem], live: Bool, controlling: Bool, inApp: Bool) -> [MenuItem] {
+        if !inApp { return live && controlling ? [returnToAppItem] : [] }
+        var choices = live ? [controlling ? returnToAppItem : controlMacItem] : []
+        switch screen {
+        case .home: break
+        case .live, .surface, .controls: choices.append(homeItem)
+        default: choices += demo + [resetItem, homeItem]
+        }
+        return choices
+    }
+
+    private func chooseMacControl(_ item: MenuItem) {
+        if item == Self.returnToAppItem {
+            pointerControl = false
+            let window = NSApp.windows.first { $0.canBecomeMain && !($0 is NSPanel) }
+            if window?.isMiniaturized == true { window?.deminiaturize(nil) }
+            NSApp.activate(ignoringOtherApps: true)
+            window?.makeKeyAndOrderFront(nil)
+            return
+        }
+        guard NSApp.isActive, !systemPointer.isEnabled else { return }
+        pointerControl = true
+        guard systemPointer.isEnabled else {
+            if systemPointer.status == .needsPermission { showPointerPanel = true }
+            return
+        }
+        // Rule two lets a closing fist take back a provisional pinch. Dictation remains separate.
+        if !pinchRuleTwo { pinchRuleTwo = true }
+        handPoints = true
+        pointerClicks = true
+        pointerScroll = true
+        pointerPulls = true
     }
 
     /// Who gets one frame's input, in which order. The palm-up menu sees it first and takes what is its own:
@@ -448,11 +496,14 @@ enum AppSwitch: String, CaseIterable {
     /// (`RoutingSelfCheck`).
     static func route(_ input: InputFrame, menu: HandMenu, items: [MenuItem], dt: Double, size: CGSize, pointer: SystemPointer,
                       live: Bool, now: Double, perform: (MenuItem) -> Void, demo: (InputFrame) -> Void) {
+        let wasEnabled = pointer.isEnabled
         let rest = menu.update(input, dt: dt, size: size, items: items, perform: perform)
+        // A second hand may be pinching at the instant of the switch. Neither destination owns it.
+        let switched = wasEnabled != pointer.isEnabled
         let desktopHasThePinches = pointer.isEnabled && pointer.does.takesHands && live
-        demo(desktopHasThePinches ? rest.withoutHands() : rest)
+        demo(desktopHasThePinches || switched ? rest.withoutHands() : rest)
         // always called: a release the desktop is still owed is retried there, switched on or not
-        pointer.update(pointers: rest.pointers, live: live, suspended: menu.isOpen, now: now)
+        pointer.update(pointers: rest.pointers, live: live, suspended: menu.isOpen || switched, now: now)
     }
 
     /// Keeps the observed switch and status text in step with the pointer driver (it can switch itself off).

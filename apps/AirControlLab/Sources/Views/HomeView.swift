@@ -14,7 +14,11 @@ struct HomeView: View {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Air Control").font(.system(size: 26, weight: .bold, design: .rounded))
-                            Text("Point at one and pinch · turn a palm up on any screen for its menu and the way back")
+                            Text(model.sourceKind == .replay
+                                 ? "Point and pinch to open a demo. Use live hands to control the Mac."
+                                 : model.pointerControl
+                                    ? "Controlling your Mac. Turn a palm up and pinch Back to app, or press Esc."
+                                    : "Point and pinch to open a demo. Turn a palm up and pinch Control Mac to use any app.")
                                 .font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary)
                         }
                         Spacer()

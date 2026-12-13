@@ -28,8 +28,6 @@ struct DemoContainer<Content: View, Chrome: View>: View {
                 .allowsHitTesting(false)
                 MouseCatcher()
                 chrome
-                // above the chrome: the ring opens wherever the hand is, over a screen's own buttons too
-                HandMenuOverlay(menu: model.handMenu).allowsHitTesting(false)
                 VStack {
                     Spacer()
                     HStack(alignment: .bottom) {
@@ -39,6 +37,10 @@ struct DemoContainer<Content: View, Chrome: View>: View {
                 }
                 .padding(16)
                 .allowsHitTesting(false)
+                // The desktop panel takes over when another app covers the window.
+                if !model.handMenuOnDesktop {
+                    HandMenuOverlay(menu: model.handMenu).allowsHitTesting(false)
+                }
             }
             .onAppear { model.canvasSize = geo.size }
             .onChange(of: geo.size) { _, s in model.canvasSize = s }

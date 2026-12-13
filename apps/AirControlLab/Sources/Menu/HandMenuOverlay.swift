@@ -1,4 +1,36 @@
+import AppKit
 import SwiftUI
+
+/// The pointer is suspended while the ring is open. Keep the return action visible over the
+/// app the hand is using without taking focus or intercepting the user's mouse.
+@MainActor final class DesktopHandMenu {
+    private var panel: NSPanel?
+
+    func update(_ menu: HandMenu, display: CGRect?) {
+        guard let display, menu.isVisible else {
+            if panel?.isVisible == true { panel?.orderOut(nil) }
+            return
+        }
+        if panel == nil {
+            let p = NSPanel(contentRect: display, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+            p.isOpaque = false
+            p.backgroundColor = .clear
+            p.hasShadow = false
+            p.ignoresMouseEvents = true
+            p.hidesOnDeactivate = false
+            p.animationBehavior = .none
+            p.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.assistiveTechHighWindow)))
+            p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+            let host = NSHostingView(rootView: HandMenuOverlay(menu: menu))
+            host.sizingOptions = []
+            p.contentView = host
+            panel = p
+        }
+        guard let panel else { return }
+        if panel.frame != display { panel.setFrame(display, display: false) }
+        if !panel.isVisible { panel.orderFrontRegardless() }
+    }
+}
 
 /// Drawn above the visible demo, across the whole canvas. Mounted always; while the menu is hidden it is an empty
 /// view (no timeline). While visible, a display-rate timeline redraws it from `menu.visual`, which `HandMenu.update`
@@ -138,6 +170,7 @@ private struct MenuBubble: View {
     var body: some View {
         let f = min(max(item.focus, 0), 1)
         let flash = confirm > 0 ? max(0, 1 - confirm) * min(confirm * 6, 1) : 0
+        let mac = item.item == AppModel.controlMacItem || item.item == AppModel.returnToAppItem
         ZStack {
             // glow behind
             Circle()
@@ -146,7 +179,7 @@ private struct MenuBubble: View {
                 .blur(radius: 16)
                 .opacity(0.5 * f + 0.4 * flash)
             Circle().fill(.ultraThinMaterial)
-            Circle().fill(Color.white.opacity(0.05 + 0.17 * f + 0.45 * flash))
+            Circle().fill(mac ? Color.teal.opacity(0.56 + 0.24 * f) : Color.white.opacity(0.05 + 0.17 * f + 0.45 * flash))
             Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.5 + 0.4 * f), .white.opacity(0.06 + 0.2 * f)],
                                                  startPoint: .top, endPoint: .bottom), lineWidth: 0.9 + 1.2 * f)
             VStack(spacing: 2) {

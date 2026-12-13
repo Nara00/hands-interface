@@ -49,6 +49,7 @@ import Foundation
                 },
                 bounds: { CGRect(x: 0, y: 0, width: 1001, height: 1001) }))
             let targets = TargetsDemo()
+            var choices: [MenuItem]?
             var performed: [String] = []
             var commitsSeenByDemo = 0, pinchFramesSeenByDemo = 0, handFramesSeenByDemo = 0
             var t = 0.0
@@ -74,8 +75,12 @@ import Foundation
                 }
                 p.pinchIsProvisional = p.isPinching && !w.committed
                 let input = InputFrame(time: w.t, pointers: [p] + (other.map { [$0] } ?? []), imageSize: CGSize(width: 1920, height: 1080), engineTwoHand: nil)
-                AppModel.route(input, menu: w.menu, items: items, dt: dt, size: size, pointer: w.pointer, live: true, now: w.t,
-                               perform: { w.performed.append($0.id) },
+                AppModel.route(input, menu: w.menu, items: w.choices ?? items, dt: dt, size: size, pointer: w.pointer, live: true, now: w.t,
+                               perform: { item in
+                                   w.performed.append(item.id)
+                                   if item == AppModel.controlMacItem { w.pointer.setEnabled(true) }
+                                   if item == AppModel.returnToAppItem { w.pointer.setEnabled(false) }
+                               },
                                demo: { rest in
                                    for q in rest.pointers {
                                        w.handFramesSeenByDemo += 1
@@ -99,6 +104,54 @@ import Foundation
             run(w, 0.5) { _ in hand(c) }
             run(w, 0.25) { _ in hand(c, up: true) }
             run(w, 0.3) { s in hand(CGPoint(x: 640, y: 400 - 70 * min(s / 0.1, 1)), up: true) }
+        }
+
+        // No live source means no Mac shortcut. The largest demos still fit all nine items.
+        do {
+            let w = World()
+            let six = (0..<6).map { MenuItem(id: "demo.\($0)", title: "Demo", symbol: "star") }
+            let replay = AppModel.palmChoices(screen: .map, demo: six, live: false, controlling: false, inApp: true)
+            let hidden = AppModel.palmChoices(screen: .home, demo: [], live: true, controlling: false, inApp: false)
+            let live = AppModel.palmChoices(screen: .map, demo: six, live: true, controlling: false, inApp: true)
+            w.choices = live
+            openAndFocus(w)
+            check("macChoiceOnlyForLiveVisibleHands", hidden.isEmpty && replay == six + [AppModel.resetItem, AppModel.homeItem]
+                  && live == [AppModel.controlMacItem] + replay && w.menu.visual.items.map(\.item) == live)
+        }
+        do {
+            let w = world()
+            w.choices = AppModel.palmChoices(screen: .surface, demo: [], live: true, controlling: true, inApp: true)
+            openAndFocus(w)
+            let home = CGPoint(x: 640, y: 500)
+            run(w, dt) { _ in hand(home, pinch: true, began: true) }
+            let open = w.menu.isOpen && w.menu.visual.items.map(\.item) == [AppModel.returnToAppItem, AppModel.homeItem]
+            w.choices = AppModel.palmChoices(screen: .surface, demo: [], live: true, controlling: true, inApp: false)
+            run(w, dt) { _ in hand(home, ended: true) }
+            check("changingAppsCancelsDeskChoice", open && !w.menu.isOpen && w.performed.isEmpty && w.posted.isEmpty)
+        }
+        do {
+            let w = World()
+            w.pointer.does = .init(clicks: true, scrolls: true, pulls: true, points: true)
+            w.choices = AppModel.palmChoices(screen: .home, demo: [], live: true, controlling: false, inApp: true)
+            openAndFocus(w)
+            // With one item, pinching below the ring's centre must never start desktop control.
+            let away = CGPoint(x: 640, y: 500)
+            run(w, dt) { _ in hand(away, pinch: true, began: true) }
+            run(w, dt) { _ in hand(away, ended: true) }
+            let stillOff = !w.pointer.isEnabled && w.menu.isOpen
+            func choose() {
+                run(w, dt) { _ in hand(top, pinch: true, began: true) }
+                run(w, 0.2) { _ in hand(top, pinch: true) }
+                run(w, dt) { _ in hand(top, ended: true) }
+            }
+            choose()
+            let on = w.pointer.isEnabled
+            w.choices = AppModel.palmChoices(screen: .home, demo: [], live: true, controlling: true, inApp: false)
+            openAndFocus(w)
+            choose()
+            check("palmSwitchAndReturnWithoutDesktopClicks", stillOff && on && !w.pointer.isEnabled && w.moves > 0
+                  && w.performed == [AppModel.controlMacItem.id, AppModel.returnToAppItem.id] && w.posted.isEmpty,
+                  "off \(stillOff) on \(on) choices \(w.performed) events \(w.posted)")
         }
 
         // 1. A held pinch confirms a menu item. The commit, the frame the menu closes on, the rest of the hold
