@@ -179,6 +179,8 @@ struct SurfaceDeskPanel: View {
             }
             Toggle("Show finger measurements", isOn: $numbers)
             Toggle("Outline unassigned objects", isOn: $showUnrecognised)
+            Toggle("Cups with a spoon are dials for app windows", isOn: Binding(get: { hub.model.cupDials.isOn }, set: { hub.model.cupDials.isOn = $0 }))
+                .help("Three cups in a row, a spoon on each lid: turn one and let go. First cup Chrome, second iTerm, third Cursor. The first turn brings the app forward; after that, right is its next window and left the one before.")
             Toggle("Experimental zoom and rotation", isOn: Binding(
                 get: { DeskGestures.allowUndocumentedEvents }, set: { DeskGestures.allowUndocumentedEvents = $0 }))
         } label: {

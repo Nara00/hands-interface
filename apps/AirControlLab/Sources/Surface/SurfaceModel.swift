@@ -70,6 +70,12 @@ import simd
     /// What has been drawn on the canvas, for showing it where it was drawn: on the desk.
     @ObservationIgnored var canvasStrokes: () -> [CanvasStroke] = { [] }
 
+    /// Cups with a spoon on the lid as dials for the windows of an app (`CupDials`): they look at every frame.
+    @ObservationIgnored let cupDials: CupDials
+    /// Carries out an action that came from no mapping (the cup dials). The hub sets it to its own dispatcher,
+    /// behind the same "armed" switch as the mappings; until then nothing is carried out.
+    @ObservationIgnored var carryOut: ((Action) -> Bool)?
+
     /// Where the workspaces are kept. The checks pass a temporary folder.
     let folder: URL
     private let defaults: UserDefaults?
@@ -94,6 +100,9 @@ import simd
             .appendingPathComponent("AirControlLab/workspaces", isDirectory: true)
         self.defaults = defaults
         self.trust = SurfaceTrust(defaults: defaults)
+        cupDials = CupDials(defaults: defaults)
+        cupDials.perform = { [weak self] in self?.carryOut?($0) ?? false }
+        cupDials.note = { [weak self] text, detail in self?.note(.action, text, detail) }
     }
 
     /// May this mapping be carried out, and if not, why in a few words. What a workspace FILE says about
@@ -281,6 +290,7 @@ import simd
             pending.observe(f.touches)
             if pending != fingerPlacement { fingerPlacement = pending }
         }
+        cupDials.see(f)
     }
     func show(extent lo: SIMD2<Double>, _ hi: SIMD2<Double>) { extent = (lo, hi) }
 }

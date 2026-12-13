@@ -151,6 +151,7 @@ import simd
         // what a thing looked like when it was made a control, for knowing it again
         model.appearanceOf = { [weak self] id in self?.tracker.appearance(of: id)?.encoded() }
         model.canvasStrokes = { [weak self] in (self?.canvas.strokes ?? []) + (self?.canvas.liveStrokes ?? []) }
+        model.carryOut = { [weak self] action in self.map { $0.armed && $0.dispatcher.perform(action, authorized: false) == .done } ?? false }   // the cup dials (CupDials.swift)
     }
 
     private func applyTuning() {
